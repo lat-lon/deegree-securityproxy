@@ -56,26 +56,54 @@
     </dependency>
   </dependencies>
 
-  <build>
-    <finalName>deegree-securityproxy-webservice</finalName>
-  </build>
-
   <profiles>
     <profile>
       <id>docker</id>
+      <properties>
+        <docker-image.namePrefix>latlon</docker-image.namePrefix>
+        <docker-image.name>deegree-security-proxy</docker-image.name>
+      </properties>
       <build>
         <plugins>
           <plugin>
             <groupId>io.fabric8</groupId>
-            <artifactId>fabric8-maven-plugin</artifactId>
-            <version>3.5.42</version>
+            <artifactId>docker-maven-plugin</artifactId>
+            <version>0.49.0</version>
+            <configuration>
+              <images>
+                <image>
+                  <name>${docker-image.namePrefix}/${docker-image.name}</name>
+                  <build>
+                    <dockerFileDir>${project.basedir}</dockerFileDir>
+                    <args>
+                      <BUILD_DATE>'${build-date-utc}'</BUILD_DATE>
+                      <DOCKER_IMAGE_NAME>${docker-image.name}</DOCKER_IMAGE_NAME>
+                      <GIT_REVISION>${git.commit.id}</GIT_REVISION>
+                      <WEB_CONTEXT>${project.artifactId}</WEB_CONTEXT>
+                      <DSP_VERSION>${project.version}</DSP_VERSION>
+                      <IMAGE_NAME_PREFIX>${docker-image.namePrefix}</IMAGE_NAME_PREFIX>
+                    </args>
+                    <tags>
+                      <tag>${project.version}</tag>
+                    </tags>
+                  </build>
+                </image>
+              </images>
+            </configuration>
             <executions>
               <execution>
+                <id>default</id>
                 <goals>
-                  <goal>resource</goal>
                   <goal>build</goal>
                 </goals>
-                <phase>install</phase>
+                <phase>package</phase>
+              </execution>
+              <execution>
+                <id>release</id>
+                <goals>
+                  <goal>push</goal>
+                </goals>
+                <phase>deploy</phase>
               </execution>
             </executions>
           </plugin>

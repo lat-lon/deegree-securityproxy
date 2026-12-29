@@ -323,18 +323,20 @@
   <scm>
     <connection>scm:git:git@github.com:lat-lon/deegree-securityproxy.git</connection>
     <developerConnection>scm:git:git@github.com:lat-lon/deegree-securityproxy.git</developerConnection>
-    <url>https://github.com/lat-lon/deegree-securityproxy.git</url>
+    <url>https://github.com/lat-lon/deegree-securityproxy</url>
+    <tag>HEAD</tag>
   </scm>
 
   <repositories>
     <repository>
-      <id>opengeo</id>
-      <url>http://repo.opengeo.org/</url>
+      <id>geotools-releases</id>
+      <name>OSGeo Repository - GeoTools</name>
+      <url>https://repo.osgeo.org/repository/geotools-releases/</url>
     </repository>
     <repository>
-      <id>osgeo</id>
-      <name>Open Source Geospatial Foundation Repository</name>
-      <url>http://download.osgeo.org/webdav/geotools/</url>
+      <id>j2ep-releases</id>
+      <name>GitHub packages - j2ep</name>
+      <url>https://maven.pkg.github.com/lat-lon/j2ep</url>
     </repository>
   </repositories>
 
