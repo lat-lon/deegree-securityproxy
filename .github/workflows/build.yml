@@ -27,10 +27,10 @@ jobs:
           server-id: j2ep-releases
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build with Maven
         run: mvn -B verify --file pom.xml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish artifacts
         uses: actions/upload-artifact@v7
         with:
