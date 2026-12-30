@@ -243,14 +243,14 @@ public class PathUtilsTest {
 
     private List<StartElement> createSimpleVisitedElementsWithAttribute( String value ) {
         List<StartElement> startElements = new ArrayList<StartElement>();
-        Iterator<?> attributes = singletonList( EVENT_FACTORY.createAttribute( "zAtt", "zValue" ) ).iterator();
+        Iterator<Attribute> attributes = singletonList( EVENT_FACTORY.createAttribute( "zAtt", "zValue" ) ).iterator();
         startElements.add( EVENT_FACTORY.createStartElement( new QName( "A" ), attributes, null ) );
         return startElements;
     }
 
     private List<StartElement> createSimpleVisitedElementsWithNamespaceAndAttribute() {
         List<StartElement> startElements = new ArrayList<StartElement>();
-        Iterator<?> attributes = singletonList( EVENT_FACTORY.createAttribute( "zAtt", "zValue" ) ).iterator();
+        Iterator<Attribute> attributes = singletonList( EVENT_FACTORY.createAttribute( "zAtt", "zValue" ) ).iterator();
         startElements.add( EVENT_FACTORY.createStartElement( new QName( NS_URL, "A" ), attributes, null ) );
         return startElements;
     }
