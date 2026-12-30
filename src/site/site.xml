@@ -11,8 +11,8 @@
     </skin>
     <body>
         <links>
-            <item name="deegree" href="http://www.deegree.org/" />
-            <item name="Spring Security" href="http://projects.spring.io/spring-security/"/>
+            <item name="deegree" href="https://www.deegree.org/" />
+            <item name="Spring Security" href="https://projects.spring.io/spring-security/"/>
         </links>
         <menu name="Documentation">
             <item href="README.html" name="User documentation" />
