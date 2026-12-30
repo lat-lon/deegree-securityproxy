@@ -31,7 +31,7 @@ of the following confidential channels:
 - GitHub Private Vulnerability Reporting:
   https://github.com/lat-lon/deegree-securityproxy/security/advisories/new
 
-- Email: [security@lat-lon.de] - Please include "deegree security proxy security report" in the
+- Email: [security AT lat-lon.de](mailto:security@lat-lon.de) - Please include "deegree security proxy security report" in the
 email subject.
 
 ## Information to Include
