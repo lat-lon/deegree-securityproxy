@@ -5,7 +5,7 @@ The deegree security proxy (DSP) is lightweight security framework for protectin
 
 # Continuous Integration
 We are using github actions to build the software frequently and to verify each pull request. The current status for the `main` branch is:
-[![Build Status]([![Java CI with Maven](https://github.com/lat-lon/deegree-securityproxy/actions/workflows/build.yml/badge.svg)](https://github.com/lat-lon/deegree-securityproxy/actions/workflows/build.yml))](https://github.com/lat-lon/deegree-securityproxy)
+[![Build Status](https://github.com/lat-lon/deegree-securityproxy/actions/workflows/build.yml/badge.svg)](https://github.com/lat-lon/deegree-securityproxy/actions/workflows/build.yml)
 
 # Support
 There is commercial and community support available. For commercial support, please contact [lat/lon](https://www.lat-lon.de/) the company which employs the people who wrote the deegree security proxy, and lead the development of the project. For community support, please use the github issue tracker.
