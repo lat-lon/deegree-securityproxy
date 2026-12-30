@@ -349,12 +349,12 @@
 
   <distributionManagement>
     <repository>
-      <id>secproxy-releases</id>
-      <url>http://repo.lat-lon/nexus/content/repositories/deegree-securityproxy/</url>
+      <id>github-releases</id>
+      <url>https://maven.pkg.github.com/lat-lon/deegree-securityproxy</url>
     </repository>
     <snapshotRepository>
-      <id>secproxy-snapshots</id>
-      <url>http://repo.lat-lon/nexus/content/repositories/deegree-securityproxy-snapshots/</url>
+      <id>github-snapshots</id>
+      <url>https://maven.pkg.github.com/lat-lon/deegree-securityproxy</url>
     </snapshotRepository>
   </distributionManagement>
 
