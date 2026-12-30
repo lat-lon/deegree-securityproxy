@@ -21,9 +21,9 @@ import org.deegree.securityproxy.service.commons.responsefilter.clipping.excepti
 import org.deegree.securityproxy.wms.request.WmsRequest;
 import org.junit.Test;
 
-import com.vividsolutions.jts.geom.Envelope;
-import com.vividsolutions.jts.geom.Geometry;
-import com.vividsolutions.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.Envelope;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryFactory;
 
 /**
  * Tests for {@link SimpleRasterClipper}.

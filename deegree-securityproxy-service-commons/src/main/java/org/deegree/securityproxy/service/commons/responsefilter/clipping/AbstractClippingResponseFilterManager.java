@@ -61,9 +61,9 @@ import org.deegree.securityproxy.service.commons.responsefilter.clipping.excepti
 import org.deegree.securityproxy.service.commons.responsefilter.clipping.geometry.GeometryRetriever;
 import org.springframework.security.core.Authentication;
 
-import com.vividsolutions.jts.geom.Geometry;
-import com.vividsolutions.jts.io.ParseException;
-import com.vividsolutions.jts.io.WKTWriter;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.io.ParseException;
+import org.locationtech.jts.io.WKTWriter;
 
 /**
  * Provides filtering of {@link OwsRequest}s.

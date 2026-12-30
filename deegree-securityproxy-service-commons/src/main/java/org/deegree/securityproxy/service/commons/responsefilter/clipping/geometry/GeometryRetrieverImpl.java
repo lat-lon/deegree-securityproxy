@@ -39,9 +39,9 @@ import java.util.List;
 
 import org.deegree.securityproxy.authentication.ows.raster.GeometryFilterInfo;
 
-import com.vividsolutions.jts.geom.Geometry;
-import com.vividsolutions.jts.io.ParseException;
-import com.vividsolutions.jts.io.WKTReader;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.io.ParseException;
+import org.locationtech.jts.io.WKTReader;
 
 /**
  * The union of all layers with clipping area is calculated. If multiple {@link GeometryFilterInfo} for one layer exist
