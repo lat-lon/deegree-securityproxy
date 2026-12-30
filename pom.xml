@@ -337,6 +337,13 @@
       <id>j2ep-releases</id>
       <name>GitHub packages - j2ep</name>
       <url>https://maven.pkg.github.com/lat-lon/j2ep</url>
+      <releases>
+        <enabled>true</enabled>
+        <updatePolicy>never</updatePolicy>
+      </releases>
+      <snapshots>
+        <enabled>true</enabled>
+      </snapshots>
     </repository>
   </repositories>
 
