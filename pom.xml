@@ -20,6 +20,10 @@
     <name>lat-lon</name>
     <url>https://www.lat-lon.de</url>
   </organization>
+  <issueManagement>
+    <system>github</system>
+    <url>https://github.com/lat-lon/deegree-securityproxy/issues</url>
+  </issueManagement>
 
   <properties>
     <maven.compiler.source>1.8</maven.compiler.source>
