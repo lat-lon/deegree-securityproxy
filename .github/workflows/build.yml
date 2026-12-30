@@ -47,6 +47,9 @@ jobs:
           java-version: '11'
           distribution: 'temurin'
           cache: maven
+          server-id: j2ep-releases
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
       - name: Import GPG key
         uses: crazy-max/ghaction-import-gpg@v7
         with:
