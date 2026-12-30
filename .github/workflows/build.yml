@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Set up JDK 11
+      - name: Set up JDK 1.8
         uses: actions/setup-java@v6
         with:
-          java-version: '11'
+          java-version: '1.8'
           distribution: 'temurin'
           cache: maven
           server-id: j2ep-releases
@@ -41,10 +41,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Set up JDK 11
+      - name: Set up JDK 1.8
         uses: actions/setup-java@v6
         with:
-          java-version: '11'
+          java-version: '1.8'
           distribution: 'temurin'
           cache: maven
           server-id: j2ep-releases
