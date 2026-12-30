@@ -39,8 +39,8 @@ import java.util.List;
 
 import org.deegree.securityproxy.authentication.ows.raster.GeometryFilterInfo;
 
-import com.vividsolutions.jts.geom.Geometry;
-import com.vividsolutions.jts.io.ParseException;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.io.ParseException;
 
 /**
  * Contains method to retrieve the clipping geometry from a list of {@link GeometryFilterInfo}s

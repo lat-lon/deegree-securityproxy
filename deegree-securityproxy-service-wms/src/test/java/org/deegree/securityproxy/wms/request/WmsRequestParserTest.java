@@ -35,7 +35,7 @@
  ----------------------------------------------------------------------------*/
 package org.deegree.securityproxy.wms.request;
 
-import com.vividsolutions.jts.geom.Envelope;
+import org.locationtech.jts.geom.Envelope;
 import org.deegree.securityproxy.request.UnsupportedRequestTypeException;
 import org.junit.Test;
 import org.mockito.Mockito;

@@ -1,6 +1,6 @@
 package org.deegree.securityproxy.responsefilter.logging;
 
-import com.vividsolutions.jts.geom.Geometry;
+import org.locationtech.jts.geom.Geometry;
 
 /**
  * Encapsulates detailed information about the clipping result (geometry as well as failures).
