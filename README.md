@@ -17,7 +17,7 @@ Contributions are very welcome. Please get in contact with us via pull requests 
 deegree security proxy is distributed under the [GNU Affero General Public License, Version 3.0 (AGPL)](http://www.gnu.org/licenses/agpl-3.0.html).
 
 # User documentation
-The deegree security proxy requires Spring 3.2 with Spring Security 3.1 as a minimum and also requires Java SE 8 or higher. It can be installed on every Java EE 5 compliant web container such as Apache Tomcat 6.x. The deegree security proxy provides protection against unauthorised access for OGC Web Services such as WMS, WMTS, WCS, WFS, WPS, CSW served by deegree, GeoServer, MapServer or any other blackbox system. 
+The deegree security proxy requires Spring 3.2 with Spring Security 3.1 as a minimum and also requires Java SE 8 or higher. It can be installed on every Java EE 5 compliant web container such as Apache Tomcat 6.x. The deegree security proxy provides protection against unauthorised access for OGC Web Services such as WMS, WMTS, WCS, WFS, WPS, CSW served by deegree, GeoServer, MapServer or any other blackbox system. Read further in [user documentation](https://github.com/lat-lon/deegree-securityproxy/wiki/User-Documentation).
 
 # Developer documentation
 To build the DSP use Apache Maven with `mvn clean install`.
