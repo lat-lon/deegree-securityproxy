@@ -30,6 +30,7 @@ import org.geotools.coverage.grid.io.imageio.geotiff.CRS2GeoTiffMetadataAdapter;
 import org.geotools.coverage.grid.io.imageio.geotiff.GeoTiffConstants;
 import org.geotools.coverage.grid.io.imageio.geotiff.GeoTiffException;
 import org.geotools.coverage.grid.io.imageio.geotiff.GeoTiffIIOMetadataEncoder;
+import org.geotools.coverage.util.CoverageUtilities;
 import org.geotools.gce.geotiff.GeoTiffFormat;
 import org.geotools.gce.geotiff.GeoTiffWriteParams;
 import org.geotools.gce.geotiff.GeoTiffWriter;
@@ -38,7 +39,6 @@ import org.geotools.parameter.Parameter;
 import org.geotools.referencing.CRS;
 import org.geotools.referencing.CRS.AxisOrder;
 import org.geotools.referencing.operation.matrix.XAffineTransform;
-import org.geotools.resources.coverage.CoverageUtilities;
 import org.opengis.coverage.grid.GridCoverage;
 import org.opengis.parameter.GeneralParameterValue;
 import org.opengis.referencing.ReferenceIdentifier;
@@ -174,7 +174,7 @@ class GeoTiffWriterModified extends GeoTiffWriter {
         // write image
         // writing ALWAYS the geophysics vew of the data
         //
-        RenderedImage renderedImage = ( (GridCoverage2D) gc ).geophysics( true ).getRenderedImage();
+        RenderedImage renderedImage = ( (GridCoverage2D) gc ).getRenderedImage();
         writeImage( renderedImage, this.outStream, metadata, gtParams, listener );
 
         //
