@@ -40,9 +40,8 @@
     </dependency>
     <!--hsqldb-->
     <dependency>
-      <groupId>hsqldb</groupId>
+      <groupId>org.hsqldb</groupId>
       <artifactId>hsqldb</artifactId>
-      <scope>test</scope>
     </dependency>
     <!-- Logging -->
     <dependency>
