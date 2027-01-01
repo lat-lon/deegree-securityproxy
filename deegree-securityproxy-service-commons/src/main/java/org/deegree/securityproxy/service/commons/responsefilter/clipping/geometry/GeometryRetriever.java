@@ -43,31 +43,29 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.ParseException;
 
 /**
- * Contains method to retrieve the clipping geometry from a list of {@link GeometryFilterInfo}s
- * 
+ * Contains method to retrieve the clipping geometry from a list of
+ * {@link GeometryFilterInfo}s
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface GeometryRetriever {
 
-    /**
-     * Retrieves or calculates the parsed geometry to use from the list of {@link GeometryFilterInfo}s identified by the
-     * given layer names. The algorithm to detect or calculate the geometry is left to the implementations.
-     * 
-     * @param layerNames
-     *            the names of the layers the geometries should be retrieved for, never <code>null</code>
-     * @param geometryFilterInfos
-     *            the list of {@link GeometryFilterInfo}s containing the geometries, never <code>null</code> may be
-     *            empty
-     * @return the parsed geometry, <code>null</code> if no geometry can be found for the requested coverage name
-     * @throws IllegalArgumentException
-     *             if one of the parameters <code>null</code>
-     * @throws ParseException
-     *             if the geometry could not be parsed or calculated
-     */
-    Geometry retrieveGeometry( List<String> layerNames, List<GeometryFilterInfo> geometryFilterInfos )
-                            throws IllegalArgumentException, ParseException;
+	/**
+	 * Retrieves or calculates the parsed geometry to use from the list of
+	 * {@link GeometryFilterInfo}s identified by the given layer names. The algorithm to
+	 * detect or calculate the geometry is left to the implementations.
+	 * @param layerNames the names of the layers the geometries should be retrieved for,
+	 * never <code>null</code>
+	 * @param geometryFilterInfos the list of {@link GeometryFilterInfo}s containing the
+	 * geometries, never <code>null</code> may be empty
+	 * @return the parsed geometry, <code>null</code> if no geometry can be found for the
+	 * requested coverage name
+	 * @throws IllegalArgumentException if one of the parameters <code>null</code>
+	 * @throws ParseException if the geometry could not be parsed or calculated
+	 */
+	Geometry retrieveGeometry(List<String> layerNames, List<GeometryFilterInfo> geometryFilterInfos)
+			throws IllegalArgumentException, ParseException;
 
 }

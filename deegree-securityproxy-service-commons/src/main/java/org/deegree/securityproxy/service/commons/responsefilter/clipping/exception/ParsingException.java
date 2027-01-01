@@ -37,18 +37,17 @@ package org.deegree.securityproxy.service.commons.responsefilter.clipping.except
 
 /**
  * Indicates that an exception occurred during parsing a geometry.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class ParsingException extends Exception {
 
-    private static final long serialVersionUID = -4059362131801392948L;
+	private static final long serialVersionUID = -4059362131801392948L;
 
-    public ParsingException( Throwable t ) {
-        super( t );
-    }
+	public ParsingException(Throwable t) {
+		super(t);
+	}
 
 }

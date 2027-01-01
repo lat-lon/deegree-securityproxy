@@ -49,19 +49,17 @@ import org.junit.Test;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class XmlStreamUtilsTest {
 
-    @Test
-    public void testCreateReader()
-                    throws Exception {
-        InputStream resourceAsStream = XmlStreamUtilsTest.class.getResourceAsStream( "document.xml" );
-        XMLStreamReader reader = createReader( resourceAsStream );
+	@Test
+	public void testCreateReader() throws Exception {
+		InputStream resourceAsStream = XmlStreamUtilsTest.class.getResourceAsStream("document.xml");
+		XMLStreamReader reader = createReader(resourceAsStream);
 
-        assertThat( reader.isStartElement(), is( true ) );
-        assertThat( reader.getName(), is( new QName( "Document" ) ) );
-    }
+		assertThat(reader.isStartElement(), is(true));
+		assertThat(reader.getName(), is(new QName("Document")));
+	}
 
 }

@@ -39,75 +39,67 @@ import javax.xml.namespace.QName;
 
 /**
  * Encapsulates an element, may contain one attribute and text to check as path hierarchy.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class ElementPathStep {
 
-    private final QName elementName;
+	private final QName elementName;
 
-    private final String attributeValue;
+	private final String attributeValue;
 
-    private final QName attributeName;
+	private final QName attributeName;
 
-    /**
-     * @param elementName
-     *            never <code>null</code>
-     */
-    public ElementPathStep( QName elementName ) {
-        this( elementName, null, null );
-    }
+	/**
+	 * @param elementName never <code>null</code>
+	 */
+	public ElementPathStep(QName elementName) {
+		this(elementName, null, null);
+	}
 
-    /**
-     * 
-     * @param elementName
-     *            never <code>null</code>
-     * @param attributeName
-     *            may be <code>null</code>
-     * @param attributeValue
-     *            may be <code>null</code>, but not when attributeName is not <code>null</code>
-     */
-    public ElementPathStep( QName elementName, QName attributeName ) {
-        this( elementName, attributeName, null );
-    }
+	/**
+	 * @param elementName never <code>null</code>
+	 * @param attributeName may be <code>null</code>
+	 * @param attributeValue may be <code>null</code>, but not when attributeName is not
+	 * <code>null</code>
+	 */
+	public ElementPathStep(QName elementName, QName attributeName) {
+		this(elementName, attributeName, null);
+	}
 
-    /**
-     * 
-     * @param elementName
-     *            never <code>null</code>
-     * @param attributeName
-     *            may be <code>null</code>
-     * @param attributeValue
-     *            may be <code>null</code>
-     */
-    public ElementPathStep( QName elementName, QName attributeName, String attributeValue ) {
-        this.elementName = elementName;
-        this.attributeName = attributeName;
-        this.attributeValue = attributeValue;
-    }
+	/**
+	 * @param elementName never <code>null</code>
+	 * @param attributeName may be <code>null</code>
+	 * @param attributeValue may be <code>null</code>
+	 */
+	public ElementPathStep(QName elementName, QName attributeName, String attributeValue) {
+		this.elementName = elementName;
+		this.attributeName = attributeName;
+		this.attributeValue = attributeValue;
+	}
 
-    /**
-     * @return the elementName never <code>null</code>
-     */
-    public QName getElementName() {
-        return elementName;
-    }
+	/**
+	 * @return the elementName never <code>null</code>
+	 */
+	public QName getElementName() {
+		return elementName;
+	}
 
-    /**
-     * @return the attributeName may be <code>null</code>
-     */
-    public QName getAttributeName() {
-        return attributeName;
-    }
+	/**
+	 * @return the attributeName may be <code>null</code>
+	 */
+	public QName getAttributeName() {
+		return attributeName;
+	}
 
-    /**
-     * @return the attributeValue may be <code>null</code> if attributeName is <code>null</code>
-     */
-    public String getAttributeValue() {
-        return attributeValue;
-    }
+	/**
+	 * @return the attributeValue may be <code>null</code> if attributeName is
+	 * <code>null</code>
+	 */
+	public String getAttributeValue() {
+		return attributeValue;
+	}
 
 }

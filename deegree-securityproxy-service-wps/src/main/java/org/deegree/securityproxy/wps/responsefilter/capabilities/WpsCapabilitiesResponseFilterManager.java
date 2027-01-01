@@ -47,33 +47,31 @@ import org.deegree.securityproxy.wps.request.WpsRequest;
 
 /**
  * {@link ResponseFilterManager} filtering wps capabilities documents by user permissions.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WpsCapabilitiesResponseFilterManager extends AbstractCapabilitiesResponseFilterManager {
 
-    /**
-     * @param capabilitiesFilter
-     *            used to filter the capabilities, never <code>null</code>
-     * @param xmlModificationManagerCreator
-     *            used to create the {@link XmlModificationManager}, never <code>null</code>
-     */
-    public WpsCapabilitiesResponseFilterManager( XmlFilter capabilitiesFilter,
-                                                 XmlModificationManagerCreator xmlModificationManagerCreator ) {
-        super( capabilitiesFilter, xmlModificationManagerCreator );
-    }
+	/**
+	 * @param capabilitiesFilter used to filter the capabilities, never <code>null</code>
+	 * @param xmlModificationManagerCreator used to create the
+	 * {@link XmlModificationManager}, never <code>null</code>
+	 */
+	public WpsCapabilitiesResponseFilterManager(XmlFilter capabilitiesFilter,
+			XmlModificationManagerCreator xmlModificationManagerCreator) {
+		super(capabilitiesFilter, xmlModificationManagerCreator);
+	}
 
-    @Override
-    protected boolean isCorrectServiceType( OwsRequest request ) {
-        return WpsRequest.class.equals( request.getClass() );
-    }
+	@Override
+	protected boolean isCorrectServiceType(OwsRequest request) {
+		return WpsRequest.class.equals(request.getClass());
+	}
 
-    @Override
-    protected boolean isCorrectRequestParameter( OwsRequest request ) {
-        return GETCAPABILITIES.equals( request.getOperationType() );
-    }
+	@Override
+	protected boolean isCorrectRequestParameter(OwsRequest request) {
+		return GETCAPABILITIES.equals(request.getOperationType());
+	}
 
 }

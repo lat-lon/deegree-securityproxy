@@ -57,75 +57,74 @@ import org.deegree.securityproxy.wps.request.WpsRequest;
 
 /**
  * Parses wps post requests.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WpsPostRequestParser implements OwsRequestParser {
 
-    private static final QName EXECUTE_NAME = new QName( "http://www.opengis.net/wps/1.0.0", "Execute" );
+	private static final QName EXECUTE_NAME = new QName("http://www.opengis.net/wps/1.0.0", "Execute");
 
-    private static final QName IDENTIFIER_NAME = new QName( "http://www.opengis.net/ows/1.1", "Identifier" );
+	private static final QName IDENTIFIER_NAME = new QName("http://www.opengis.net/ows/1.1", "Identifier");
 
-    @Override
-    public OwsRequest parse( HttpServletRequest request )
-                    throws UnsupportedRequestTypeException, RequestParsingException {
-        try {
-            XMLStreamReader reader = createReader( request.getInputStream() );
+	@Override
+	public OwsRequest parse(HttpServletRequest request)
+			throws UnsupportedRequestTypeException, RequestParsingException {
+		try {
+			XMLStreamReader reader = createReader(request.getInputStream());
 
-            checkElementName( reader );
-            checkServiceAttribute( reader );
+			checkElementName(reader);
+			checkServiceAttribute(reader);
 
-            return parseRequest( request, reader );
-        } catch ( IOException e ) {
-            throw new RequestParsingException( e );
-        } catch ( XMLStreamException e ) {
-            throw new RequestParsingException( e );
-        }
-    }
+			return parseRequest(request, reader);
+		}
+		catch (IOException e) {
+			throw new RequestParsingException(e);
+		}
+		catch (XMLStreamException e) {
+			throw new RequestParsingException(e);
+		}
+	}
 
-    private OwsRequest parseRequest( HttpServletRequest request, XMLStreamReader reader )
-                    throws XMLStreamException {
-        String serviceName = OwsRequestParserUtils.evaluateServiceName( request );
-        OwsServiceVersion version = parseVersion( reader );
+	private OwsRequest parseRequest(HttpServletRequest request, XMLStreamReader reader) throws XMLStreamException {
+		String serviceName = OwsRequestParserUtils.evaluateServiceName(request);
+		OwsServiceVersion version = parseVersion(reader);
 
-        List<String> identifiers = parseIdentifiers( reader );
-        return new WpsRequest( "Execute", version, serviceName, identifiers );
-    }
+		List<String> identifiers = parseIdentifiers(reader);
+		return new WpsRequest("Execute", version, serviceName, identifiers);
+	}
 
-    private OwsServiceVersion parseVersion( XMLStreamReader parser ) {
-        String versionValue = parser.getAttributeValue( null, "version" );
-        if ( versionValue != null )
-            return new OwsServiceVersion( versionValue );
-        throw new IllegalArgumentException( "version is not set" );
-    }
+	private OwsServiceVersion parseVersion(XMLStreamReader parser) {
+		String versionValue = parser.getAttributeValue(null, "version");
+		if (versionValue != null)
+			return new OwsServiceVersion(versionValue);
+		throw new IllegalArgumentException("version is not set");
+	}
 
-    private List<String> parseIdentifiers( XMLStreamReader reader )
-                    throws XMLStreamException {
-        List<String> identifiers = new ArrayList<String>();
-        while ( reader.getEventType() != XMLStreamConstants.END_DOCUMENT ) {
-            if ( reader.isStartElement() && IDENTIFIER_NAME.equals( reader.getName() ) ) {
-                String identifier = reader.getElementText();
-                identifiers.add( identifier );
-                return identifiers;
-            }
-            reader.next();
-        }
-        return identifiers;
-    }
+	private List<String> parseIdentifiers(XMLStreamReader reader) throws XMLStreamException {
+		List<String> identifiers = new ArrayList<String>();
+		while (reader.getEventType() != XMLStreamConstants.END_DOCUMENT) {
+			if (reader.isStartElement() && IDENTIFIER_NAME.equals(reader.getName())) {
+				String identifier = reader.getElementText();
+				identifiers.add(identifier);
+				return identifiers;
+			}
+			reader.next();
+		}
+		return identifiers;
+	}
 
-    private void checkServiceAttribute( XMLStreamReader parser ) {
-        String serviceValue = parser.getAttributeValue( null, "service" );
-        if ( !"WPS".equalsIgnoreCase( serviceValue ) )
-            throw new IllegalArgumentException( "Request is not WPS request!" );
-    }
+	private void checkServiceAttribute(XMLStreamReader parser) {
+		String serviceValue = parser.getAttributeValue(null, "service");
+		if (!"WPS".equalsIgnoreCase(serviceValue))
+			throw new IllegalArgumentException("Request is not WPS request!");
+	}
 
-    private void checkElementName( XMLStreamReader parser ) {
-        QName rootElementName = parser.getName();
-        if ( !EXECUTE_NAME.equals( rootElementName ) )
-            throw new IllegalArgumentException( "Request is not Execute request!" );
-    }
+	private void checkElementName(XMLStreamReader parser) {
+		QName rootElementName = parser.getName();
+		if (!EXECUTE_NAME.equals(rootElementName))
+			throw new IllegalArgumentException("Request is not Execute request!");
+	}
 
 }

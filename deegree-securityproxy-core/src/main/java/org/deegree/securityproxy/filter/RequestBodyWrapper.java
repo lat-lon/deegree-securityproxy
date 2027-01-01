@@ -48,55 +48,50 @@ import javax.servlet.http.HttpServletRequestWrapper;
 
 /**
  * Wraps a {@link HttpServletRequest} and allows reading the stream multiple times.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class RequestBodyWrapper extends HttpServletRequestWrapper {
 
-    private byte[] byteArray;
+	private byte[] byteArray;
 
-    public RequestBodyWrapper( HttpServletRequest request ) throws IOException {
-        super( request );
-        byteArray = toByteArray( request.getInputStream() );
-    }
+	public RequestBodyWrapper(HttpServletRequest request) throws IOException {
+		super(request);
+		byteArray = toByteArray(request.getInputStream());
+	}
 
-    @Override
-    public ServletInputStream getInputStream()
-                    throws IOException {
-        return new ServletInputStream() {
+	@Override
+	public ServletInputStream getInputStream() throws IOException {
+		return new ServletInputStream() {
 
-            private final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream( byteArray );
+			private final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(byteArray);
 
-            @Override
-            public int read()
-                            throws IOException {
-                return byteArrayInputStream.read();
-            }
+			@Override
+			public int read() throws IOException {
+				return byteArrayInputStream.read();
+			}
 
-            @Override
-            public void close()
-                            throws IOException {
-                super.close();
-                byteArrayInputStream.close();
-            }
-        };
-    }
+			@Override
+			public void close() throws IOException {
+				super.close();
+				byteArrayInputStream.close();
+			}
+		};
+	}
 
-    @Override
-    public BufferedReader getReader()
-                    throws IOException {
-        final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream( byteArray );
-        return new BufferedReader( new InputStreamReader( byteArrayInputStream ) ) {
+	@Override
+	public BufferedReader getReader() throws IOException {
+		final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(byteArray);
+		return new BufferedReader(new InputStreamReader(byteArrayInputStream)) {
 
-            @Override
-            public void close()
-                            throws IOException {
-                super.close();
-                byteArrayInputStream.close();
-            }
-        };
-    }
+			@Override
+			public void close() throws IOException {
+				super.close();
+				byteArrayInputStream.close();
+			}
+		};
+	}
+
 }

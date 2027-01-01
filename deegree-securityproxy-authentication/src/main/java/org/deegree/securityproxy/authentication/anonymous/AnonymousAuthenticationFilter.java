@@ -41,47 +41,46 @@ import org.springframework.security.web.authentication.preauth.AbstractPreAuthen
 
 /**
  * Pre authenticates all requests as an anonymous user.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class AnonymousAuthenticationFilter extends AbstractPreAuthenticatedProcessingFilter {
 
-    private String anonymousName;
+	private String anonymousName;
 
-    public AnonymousAuthenticationFilter() {
-        this( null );
-    }
+	public AnonymousAuthenticationFilter() {
+		this(null);
+	}
 
-    public AnonymousAuthenticationFilter( String anonymousName ) {
-        this.anonymousName = anonymousName;
-    }
+	public AnonymousAuthenticationFilter(String anonymousName) {
+		this.anonymousName = anonymousName;
+	}
 
-    @Override
-    protected Object getPreAuthenticatedPrincipal( HttpServletRequest request ) {
-        return anonymousName;
-    }
+	@Override
+	protected Object getPreAuthenticatedPrincipal(HttpServletRequest request) {
+		return anonymousName;
+	}
 
-    @Override
-    protected Object getPreAuthenticatedCredentials( HttpServletRequest request ) {
-        return anonymousName;
-    }
+	@Override
+	protected Object getPreAuthenticatedCredentials(HttpServletRequest request) {
+		return anonymousName;
+	}
 
-    /**
-     * @return the name of the anonymous user/role, should not be <code>null</code>
-     */
-    public String getAnonymousName() {
-        return anonymousName;
-    }
+	/**
+	 * @return the name of the anonymous user/role, should not be <code>null</code>
+	 */
+	public String getAnonymousName() {
+		return anonymousName;
+	}
 
-    /**
-     * @param anonymousName
-     *            the name of the anonymous user/role, should not be <code>null</code>
-     */
-    public void setAnonymousName( String anonymousName ) {
-        this.anonymousName = anonymousName;
-    }
+	/**
+	 * @param anonymousName the name of the anonymous user/role, should not be
+	 * <code>null</code>
+	 */
+	public void setAnonymousName(String anonymousName) {
+		this.anonymousName = anonymousName;
+	}
 
 }

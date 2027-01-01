@@ -43,28 +43,24 @@ import javax.xml.stream.events.XMLEvent;
 
 /**
  * Implementations can decide if an xml element, attribute ... should be ignored or not.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface DecisionMaker {
 
-    /**
-     * Checks if the passed {@link XMLEvent} should be ignored.
-     * 
-     * @param reader
-     *            the event reader currently read, never <code>null</code>
-     * @param event
-     *            the current event to filter, never <code>null</code>
-     * @param visitedElements
-     *            a list of already visited start elements, never <code>null</code>
-     * @return <code>true</code> if the passed event should be skipped, <code>false</code> otherwise
-     * @throws XMLStreamException
-     *             -if there is an error with the underlying XML
-     */
-    boolean ignore( BufferingXMLEventReader reader, XMLEvent event, List<StartElement> visitedElements )
-                            throws XMLStreamException;
+	/**
+	 * Checks if the passed {@link XMLEvent} should be ignored.
+	 * @param reader the event reader currently read, never <code>null</code>
+	 * @param event the current event to filter, never <code>null</code>
+	 * @param visitedElements a list of already visited start elements, never
+	 * <code>null</code>
+	 * @return <code>true</code> if the passed event should be skipped, <code>false</code>
+	 * otherwise
+	 * @throws XMLStreamException -if there is an error with the underlying XML
+	 */
+	boolean ignore(BufferingXMLEventReader reader, XMLEvent event, List<StartElement> visitedElements)
+			throws XMLStreamException;
 
 }

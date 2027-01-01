@@ -44,153 +44,157 @@ import org.deegree.securityproxy.request.OwsServiceVersion;
 
 /**
  * Encapsulates a version range (less than, greater than ... a specified version)
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class LimitedOwsServiceVersion implements LimitedServiceVersion {
 
-    private static final String GREATER_EQUAL = ">=";
+	private static final String GREATER_EQUAL = ">=";
 
-    private static final String GREATER = ">";
+	private static final String GREATER = ">";
 
-    private static final String LESS_EQUAL = "<=";
+	private static final String LESS_EQUAL = "<=";
 
-    private static final String LESS = "<";
+	private static final String LESS = "<";
 
-    private static final String EQUAL = "==";
+	private static final String EQUAL = "==";
 
-    private final OwsServiceVersion version;
+	private final OwsServiceVersion version;
 
-    private final String limitType;
+	private final String limitType;
 
-    /**
-     * Expects one of:
-     * 
-     * <pre>
-     *  <= X.Y.Z, same as =< X.Y.Z
-     *  < X.Y.Z
-     *  => X.Y.Z, same as >= X.Y.Z
-     *  == X.Y.Z, same as = X.Y.Z and X.Y.Z
-     * </pre>
-     * 
-     * @param limitedVersionToParse
-     *            never <code>null</code>
-     * @throws IllegalArgumentException
-     *             if the version to parse is <code>null</code> or does not match to one of the expected pattern
-     */
-    public LimitedOwsServiceVersion( String limitedVersionToParse ) {
-        if ( limitedVersionToParse == null )
-            throw new IllegalArgumentException( "Limited version to parse must not be null." );
+	/**
+	 * Expects one of:
+	 *
+	 * <pre>
+	 *  <= X.Y.Z, same as =< X.Y.Z
+	 *  < X.Y.Z
+	 *  => X.Y.Z, same as >= X.Y.Z
+	 *  == X.Y.Z, same as = X.Y.Z and X.Y.Z
+	 * </pre>
+	 * @param limitedVersionToParse never <code>null</code>
+	 * @throws IllegalArgumentException if the version to parse is <code>null</code> or
+	 * does not match to one of the expected pattern
+	 */
+	public LimitedOwsServiceVersion(String limitedVersionToParse) {
+		if (limitedVersionToParse == null)
+			throw new IllegalArgumentException("Limited version to parse must not be null.");
 
-        String versionToParse = limitedVersionToParse.trim();
-        if ( versionToParse.startsWith( ">=" ) || versionToParse.startsWith( "=>" ) ) {
-            limitType = GREATER_EQUAL;
-            version = parseAsVersion( versionToParse );
-        } else if ( versionToParse.startsWith( "<=" ) || versionToParse.startsWith( "=<" ) ) {
-            limitType = LESS_EQUAL;
-            version = parseAsVersion( versionToParse );
-        } else if ( versionToParse.startsWith( "<" ) ) {
-            limitType = LESS;
-            version = parseAsVersion( versionToParse );
-        } else if ( versionToParse.startsWith( ">" ) ) {
-            limitType = GREATER;
-            version = parseAsVersion( versionToParse );
-        } else if ( versionToParse.startsWith( "==" ) || versionToParse.startsWith( "=" ) ) {
-            limitType = EQUAL;
-            version = parseAsVersion( versionToParse );
-        } else if ( startsWithADigit( versionToParse ) ) {
-            limitType = EQUAL;
-            version = parseAsVersion( versionToParse );
-        } else {
-            String msg = "Limited version " + limitedVersionToParse
-                         + " could not be parsed (does not match the expected pattern).";
-            throw new IllegalArgumentException( msg );
-        }
-    }
+		String versionToParse = limitedVersionToParse.trim();
+		if (versionToParse.startsWith(">=") || versionToParse.startsWith("=>")) {
+			limitType = GREATER_EQUAL;
+			version = parseAsVersion(versionToParse);
+		}
+		else if (versionToParse.startsWith("<=") || versionToParse.startsWith("=<")) {
+			limitType = LESS_EQUAL;
+			version = parseAsVersion(versionToParse);
+		}
+		else if (versionToParse.startsWith("<")) {
+			limitType = LESS;
+			version = parseAsVersion(versionToParse);
+		}
+		else if (versionToParse.startsWith(">")) {
+			limitType = GREATER;
+			version = parseAsVersion(versionToParse);
+		}
+		else if (versionToParse.startsWith("==") || versionToParse.startsWith("=")) {
+			limitType = EQUAL;
+			version = parseAsVersion(versionToParse);
+		}
+		else if (startsWithADigit(versionToParse)) {
+			limitType = EQUAL;
+			version = parseAsVersion(versionToParse);
+		}
+		else {
+			String msg = "Limited version " + limitedVersionToParse
+					+ " could not be parsed (does not match the expected pattern).";
+			throw new IllegalArgumentException(msg);
+		}
+	}
 
-    /**
-     * @param limitType
-     *            never <code>null</code>
-     * @param owsServiceVersion
-     *            never <code>null</code>
-     */
-    public LimitedOwsServiceVersion( String limitType, OwsServiceVersion owsServiceVersion ) {
-        this.limitType = limitType;
-        version = owsServiceVersion;
-    }
+	/**
+	 * @param limitType never <code>null</code>
+	 * @param owsServiceVersion never <code>null</code>
+	 */
+	public LimitedOwsServiceVersion(String limitType, OwsServiceVersion owsServiceVersion) {
+		this.limitType = limitType;
+		version = owsServiceVersion;
+	}
 
-    /**
-     * @return the version, never <code>null</code>
-     */
-    public OwsServiceVersion getVersion() {
-        return version;
-    }
+	/**
+	 * @return the version, never <code>null</code>
+	 */
+	public OwsServiceVersion getVersion() {
+		return version;
+	}
 
-    /**
-     * @return the limitType, never <code>null</code>
-     */
-    public String getLimitType() {
-        return limitType;
-    }
+	/**
+	 * @return the limitType, never <code>null</code>
+	 */
+	public String getLimitType() {
+		return limitType;
+	}
 
-    @Override
-    public boolean contains( OwsServiceVersion requestedServiceVersion ) {
-        int compareTo = requestedServiceVersion.compareTo( version );
-        if ( compareTo > 0 ) {
-            return GREATER.equals( limitType ) || GREATER_EQUAL.equals( limitType );
-        } else if ( compareTo < 0 )
-            return LESS.equals( limitType ) || LESS_EQUAL.equals( limitType );
-        return EQUAL.equals( limitType ) || GREATER_EQUAL.equals( limitType ) || LESS_EQUAL.equals( limitType );
-    }
+	@Override
+	public boolean contains(OwsServiceVersion requestedServiceVersion) {
+		int compareTo = requestedServiceVersion.compareTo(version);
+		if (compareTo > 0) {
+			return GREATER.equals(limitType) || GREATER_EQUAL.equals(limitType);
+		}
+		else if (compareTo < 0)
+			return LESS.equals(limitType) || LESS_EQUAL.equals(limitType);
+		return EQUAL.equals(limitType) || GREATER_EQUAL.equals(limitType) || LESS_EQUAL.equals(limitType);
+	}
 
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ( ( limitType == null ) ? 0 : limitType.hashCode() );
-        result = prime * result + ( ( version == null ) ? 0 : version.hashCode() );
-        return result;
-    }
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((limitType == null) ? 0 : limitType.hashCode());
+		result = prime * result + ((version == null) ? 0 : version.hashCode());
+		return result;
+	}
 
-    @Override
-    public boolean equals( Object obj ) {
-        if ( this == obj )
-            return true;
-        if ( obj == null )
-            return false;
-        if ( getClass() != obj.getClass() )
-            return false;
-        LimitedOwsServiceVersion other = (LimitedOwsServiceVersion) obj;
-        if ( limitType == null ) {
-            if ( other.limitType != null )
-                return false;
-        } else if ( !limitType.equals( other.limitType ) )
-            return false;
-        if ( version == null ) {
-            if ( other.version != null )
-                return false;
-        } else if ( !version.equals( other.version ) )
-            return false;
-        return true;
-    }
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		LimitedOwsServiceVersion other = (LimitedOwsServiceVersion) obj;
+		if (limitType == null) {
+			if (other.limitType != null)
+				return false;
+		}
+		else if (!limitType.equals(other.limitType))
+			return false;
+		if (version == null) {
+			if (other.version != null)
+				return false;
+		}
+		else if (!version.equals(other.version))
+			return false;
+		return true;
+	}
 
-    private OwsServiceVersion parseAsVersion( String versionToParse ) {
-        int beginIndex = parseIndexOfFirstDigit( versionToParse );
-        String trimmedVersion = versionToParse.substring( beginIndex ).trim();
-        return new OwsServiceVersion( trimmedVersion );
-    }
+	private OwsServiceVersion parseAsVersion(String versionToParse) {
+		int beginIndex = parseIndexOfFirstDigit(versionToParse);
+		String trimmedVersion = versionToParse.substring(beginIndex).trim();
+		return new OwsServiceVersion(trimmedVersion);
+	}
 
-    private int parseIndexOfFirstDigit( String versionToParse ) {
-        Pattern pattern = Pattern.compile( "[0-9]" );
-        Matcher matcher = pattern.matcher( versionToParse );
-        return matcher.find() ? matcher.start() : -1;
-    }
+	private int parseIndexOfFirstDigit(String versionToParse) {
+		Pattern pattern = Pattern.compile("[0-9]");
+		Matcher matcher = pattern.matcher(versionToParse);
+		return matcher.find() ? matcher.start() : -1;
+	}
 
-    private boolean startsWithADigit( String versionToParse ) {
-        return !versionToParse.isEmpty() && isDigit( versionToParse.charAt( 0 ) );
-    }
+	private boolean startsWithADigit(String versionToParse) {
+		return !versionToParse.isEmpty() && isDigit(versionToParse.charAt(0));
+	}
 
 }

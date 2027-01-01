@@ -50,62 +50,60 @@ import java.util.List;
 
 /**
  * Creates {@link XmlModificationManagerCreator}s for WFS 1.1.0 capabilities requests.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WfsCapabilitiesModificationManagerCreator implements XmlModificationManagerCreator {
 
-    private String getDcpUrl;
+	private String getDcpUrl;
 
-    private String postDcpUrl;
+	private String postDcpUrl;
 
-    /**
-     * 
-     * @param getDcpUrl
-     *            the new HTTP GET DCP URL replacing all DCP urls in the capabilities document, never <code>null</code>
-     * @param postDcpUrl
-     *            the new HTTP POST DCP URL replacing all DCP urls in the capabilities document, never <code>null</code>
-     */
-    public WfsCapabilitiesModificationManagerCreator( String getDcpUrl, String postDcpUrl ) {
-        this.getDcpUrl = getDcpUrl;
-        this.postDcpUrl = postDcpUrl;
-    }
+	/**
+	 * @param getDcpUrl the new HTTP GET DCP URL replacing all DCP urls in the
+	 * capabilities document, never <code>null</code>
+	 * @param postDcpUrl the new HTTP POST DCP URL replacing all DCP urls in the
+	 * capabilities document, never <code>null</code>
+	 */
+	public WfsCapabilitiesModificationManagerCreator(String getDcpUrl, String postDcpUrl) {
+		this.getDcpUrl = getDcpUrl;
+		this.postDcpUrl = postDcpUrl;
+	}
 
-    @Override
-    public XmlModificationManager createXmlModificationManager( OwsRequest owsRequest, Authentication authentication ) {
-        return new XmlModificationManager( createAttributeModifier() );
-    }
+	@Override
+	public XmlModificationManager createXmlModificationManager(OwsRequest owsRequest, Authentication authentication) {
+		return new XmlModificationManager(createAttributeModifier());
+	}
 
-    private AttributeModifier createAttributeModifier() {
-        List<AttributeModificationRule> rules = new LinkedList<AttributeModificationRule>();
-        rules.add( createGetRule() );
-        rules.add( createPostRule() );
-        return new StaticAttributeModifier( rules );
-    }
+	private AttributeModifier createAttributeModifier() {
+		List<AttributeModificationRule> rules = new LinkedList<AttributeModificationRule>();
+		rules.add(createGetRule());
+		rules.add(createPostRule());
+		return new StaticAttributeModifier(rules);
+	}
 
-    private AttributeModificationRule createGetRule() {
-        LinkedList<ElementPathStep> path = createBasePath();
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/ows", "Get" ) ) );
-        return new AttributeModificationRule( getDcpUrl, path );
-    }
+	private AttributeModificationRule createGetRule() {
+		LinkedList<ElementPathStep> path = createBasePath();
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/ows", "Get")));
+		return new AttributeModificationRule(getDcpUrl, path);
+	}
 
-    private AttributeModificationRule createPostRule() {
-        LinkedList<ElementPathStep> path = createBasePath();
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/ows", "Post" ) ) );
-        return new AttributeModificationRule( postDcpUrl, path );
-    }
+	private AttributeModificationRule createPostRule() {
+		LinkedList<ElementPathStep> path = createBasePath();
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/ows", "Post")));
+		return new AttributeModificationRule(postDcpUrl, path);
+	}
 
-    private LinkedList<ElementPathStep> createBasePath() {
-        LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wfs", "WFS_Capabilities" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/ows", "OperationsMetadata" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/ows", "Operation" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/ows", "DCP" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/ows", "HTTP" ) ) );
-        return path;
-    }
+	private LinkedList<ElementPathStep> createBasePath() {
+		LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wfs", "WFS_Capabilities")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/ows", "OperationsMetadata")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/ows", "Operation")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/ows", "DCP")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/ows", "HTTP")));
+		return path;
+	}
 
 }

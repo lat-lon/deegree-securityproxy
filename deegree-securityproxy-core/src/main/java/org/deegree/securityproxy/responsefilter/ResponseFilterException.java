@@ -37,22 +37,21 @@ package org.deegree.securityproxy.responsefilter;
 
 /**
  * Indicates an error during filtering the response.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class ResponseFilterException extends Exception {
 
-    private static final long serialVersionUID = -2244209792001815026L;
+	private static final long serialVersionUID = -2244209792001815026L;
 
-    public ResponseFilterException( Throwable cause ) {
-        super( cause );
-    }
+	public ResponseFilterException(Throwable cause) {
+		super(cause);
+	}
 
-    public ResponseFilterException( String message, Throwable cause ) {
-        super( message, cause );
-    }
+	public ResponseFilterException(String message, Throwable cause) {
+		super(message, cause);
+	}
 
 }

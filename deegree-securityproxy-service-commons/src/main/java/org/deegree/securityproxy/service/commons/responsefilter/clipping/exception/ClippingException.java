@@ -37,22 +37,21 @@ package org.deegree.securityproxy.service.commons.responsefilter.clipping.except
 
 /**
  * Indicates that an error occurred during clipping.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class ClippingException extends Exception {
 
-    private static final long serialVersionUID = -2684310743504404279L;
+	private static final long serialVersionUID = -2684310743504404279L;
 
-    public ClippingException( String msg ) {
-        super( msg );
-    }
+	public ClippingException(String msg) {
+		super(msg);
+	}
 
-    public ClippingException( Exception e ) {
-        super( e );
-    }
+	public ClippingException(Exception e) {
+		super(e);
+	}
 
 }

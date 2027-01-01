@@ -45,33 +45,27 @@ import org.deegree.securityproxy.service.commons.responsefilter.capabilities.Buf
 
 /**
  * Encapsulates modifications of the attribute values.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface AttributeModifier {
 
-    /**
-     * Checks if the current attribute value must be modified or not and returns the new value
-     * 
-     * @param reader
-     *            the event reader currently read, never <code>null</code>
-     * @param currentStartElement
-     *            the current start element containing the attribute, never <code>null</code>
-     * @param attribute
-     *            to be filtered or not, never <code>null</code>
-     * @param visitedElements
-     *            a list of already visited start elements (does not include the current start element), never
-     *            <code>null</code>
-     * @return the new value if modification is required, <code>null</code> if modification of the attribute value is
-     *         not required
-     * @throws XMLStreamException
-     *             -if there is an error with the underlying XML
-     */
-    String determineNewAttributeValue( BufferingXMLEventReader reader, StartElement currentStartElement,
-                                       Attribute attribute, LinkedList<StartElement> visitedElements )
-                            throws XMLStreamException;
+	/**
+	 * Checks if the current attribute value must be modified or not and returns the new
+	 * value
+	 * @param reader the event reader currently read, never <code>null</code>
+	 * @param currentStartElement the current start element containing the attribute,
+	 * never <code>null</code>
+	 * @param attribute to be filtered or not, never <code>null</code>
+	 * @param visitedElements a list of already visited start elements (does not include
+	 * the current start element), never <code>null</code>
+	 * @return the new value if modification is required, <code>null</code> if
+	 * modification of the attribute value is not required
+	 * @throws XMLStreamException -if there is an error with the underlying XML
+	 */
+	String determineNewAttributeValue(BufferingXMLEventReader reader, StartElement currentStartElement,
+			Attribute attribute, LinkedList<StartElement> visitedElements) throws XMLStreamException;
 
 }

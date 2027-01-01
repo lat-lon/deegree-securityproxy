@@ -58,56 +58,52 @@ import org.junit.Test;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WfsCapabilitiesFilterTest {
 
-    @Test
-    public void testFilterWmsCapabilities110()
-                            throws Exception {
-        XmlFilter xmlFilter = new XmlFilter();
-        ByteArrayOutputStream filteredStream = new ByteArrayOutputStream();
-        XmlModificationManager xmlModifier = createModificationManager();
-        xmlFilter.filterXml( mockResponse( filteredStream ), xmlModifier );
+	@Test
+	public void testFilterWmsCapabilities110() throws Exception {
+		XmlFilter xmlFilter = new XmlFilter();
+		ByteArrayOutputStream filteredStream = new ByteArrayOutputStream();
+		XmlModificationManager xmlModifier = createModificationManager();
+		xmlFilter.filterXml(mockResponse(filteredStream), xmlModifier);
 
-        assertThat( asXml( filteredStream ), isEquivalentTo( expectedXml() ) );
-    }
+		assertThat(asXml(filteredStream), isEquivalentTo(expectedXml()));
+	}
 
-    private XmlModificationManager createModificationManager() {
-        WfsCapabilitiesModificationManagerCreator creator = new WfsCapabilitiesModificationManagerCreator(
-                                                                                                           "newGetDcpUrl?",
-                                                                                                           "newPostDcpUrl" );
-        return creator.createXmlModificationManager( null, null );
-    }
+	private XmlModificationManager createModificationManager() {
+		WfsCapabilitiesModificationManagerCreator creator = new WfsCapabilitiesModificationManagerCreator(
+				"newGetDcpUrl?", "newPostDcpUrl");
+		return creator.createXmlModificationManager(null, null);
+	}
 
-    private StatusCodeResponseBodyWrapper mockResponse( ByteArrayOutputStream filteredStream )
-                            throws IOException {
-        StatusCodeResponseBodyWrapper mockedServletResponse = mock( StatusCodeResponseBodyWrapper.class );
-        InputStream resourceToFilter = WfsCapabilitiesFilterTest.class.getResourceAsStream( "wfs_110_capabilities.xml" );
-        when( mockedServletResponse.getBufferedStream() ).thenReturn( resourceToFilter );
-        when( mockedServletResponse.getRealOutputStream() ).thenReturn( createStream( filteredStream ) );
-        return mockedServletResponse;
-    }
+	private StatusCodeResponseBodyWrapper mockResponse(ByteArrayOutputStream filteredStream) throws IOException {
+		StatusCodeResponseBodyWrapper mockedServletResponse = mock(StatusCodeResponseBodyWrapper.class);
+		InputStream resourceToFilter = WfsCapabilitiesFilterTest.class.getResourceAsStream("wfs_110_capabilities.xml");
+		when(mockedServletResponse.getBufferedStream()).thenReturn(resourceToFilter);
+		when(mockedServletResponse.getRealOutputStream()).thenReturn(createStream(filteredStream));
+		return mockedServletResponse;
+	}
 
-    private ServletOutputStream createStream( final ByteArrayOutputStream bufferingStream ) {
-        ServletOutputStream stream = new ServletOutputStream() {
-            @Override
-            public void write( int b )
-                                    throws IOException {
-                bufferingStream.write( b );
-            }
-        };
-        return stream;
-    }
+	private ServletOutputStream createStream(final ByteArrayOutputStream bufferingStream) {
+		ServletOutputStream stream = new ServletOutputStream() {
+			@Override
+			public void write(int b) throws IOException {
+				bufferingStream.write(b);
+			}
+		};
+		return stream;
+	}
 
-    public static Source expectedXml() {
-        InputStream filteredResources = WfsCapabilitiesFilterTest.class.getResourceAsStream( "wfs_110_capabilities-filtered.xml" );
-        return new StreamSource( filteredResources );
-    }
+	public static Source expectedXml() {
+		InputStream filteredResources = WfsCapabilitiesFilterTest.class
+			.getResourceAsStream("wfs_110_capabilities-filtered.xml");
+		return new StreamSource(filteredResources);
+	}
 
-    public static Source asXml( ByteArrayOutputStream bufferingStream ) {
-        return the( new StreamSource( new ByteArrayInputStream( bufferingStream.toByteArray() ) ) );
-    }
+	public static Source asXml(ByteArrayOutputStream bufferingStream) {
+		return the(new StreamSource(new ByteArrayInputStream(bufferingStream.toByteArray())));
+	}
 
 }

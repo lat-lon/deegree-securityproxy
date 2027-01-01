@@ -51,76 +51,70 @@ import org.apache.commons.io.IOUtils;
 import org.junit.Test;
 
 /**
- * 
+ *
  * TODO add class documentation here
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class RequestBodyWrapperTest {
 
-    private final String TEST_CONTENT = "ABCDEF";
+	private final String TEST_CONTENT = "ABCDEF";
 
-    @Test
-    public void testGetInputStreamReadMultipleTimes()
-                    throws Exception {
-        RequestBodyWrapper requestBodyWrapper = new RequestBodyWrapper( mockRequest() );
+	@Test
+	public void testGetInputStreamReadMultipleTimes() throws Exception {
+		RequestBodyWrapper requestBodyWrapper = new RequestBodyWrapper(mockRequest());
 
-        ServletInputStream inputStreamFirst = requestBodyWrapper.getInputStream();
-        String contentFirst = asString( inputStreamFirst );
-        assertThat( contentFirst.trim(), is( TEST_CONTENT ) );
+		ServletInputStream inputStreamFirst = requestBodyWrapper.getInputStream();
+		String contentFirst = asString(inputStreamFirst);
+		assertThat(contentFirst.trim(), is(TEST_CONTENT));
 
-        ServletInputStream inputStreamSecond = requestBodyWrapper.getInputStream();
-        String contentSecond = asString( inputStreamSecond );
-        assertThat( contentSecond.trim(), is( TEST_CONTENT ) );
-    }
+		ServletInputStream inputStreamSecond = requestBodyWrapper.getInputStream();
+		String contentSecond = asString(inputStreamSecond);
+		assertThat(contentSecond.trim(), is(TEST_CONTENT));
+	}
 
-    @Test
-    public void testGetReaderReadMultipleTimes()
-                    throws Exception {
-        RequestBodyWrapper requestBodyWrapper = new RequestBodyWrapper( mockRequest() );
+	@Test
+	public void testGetReaderReadMultipleTimes() throws Exception {
+		RequestBodyWrapper requestBodyWrapper = new RequestBodyWrapper(mockRequest());
 
-        BufferedReader readerFirst = requestBodyWrapper.getReader();
-        String contentFirst = asString( readerFirst );
-        assertThat( contentFirst.trim(), is( TEST_CONTENT ) );
+		BufferedReader readerFirst = requestBodyWrapper.getReader();
+		String contentFirst = asString(readerFirst);
+		assertThat(contentFirst.trim(), is(TEST_CONTENT));
 
-        BufferedReader readerSecond = requestBodyWrapper.getReader();
-        String contentSecond = asString( readerSecond );
-        assertThat( contentSecond.trim(), is( TEST_CONTENT ) );
-    }
+		BufferedReader readerSecond = requestBodyWrapper.getReader();
+		String contentSecond = asString(readerSecond);
+		assertThat(contentSecond.trim(), is(TEST_CONTENT));
+	}
 
-    private HttpServletRequest mockRequest()
-                    throws IOException {
-        HttpServletRequest mockRequest = mock( HttpServletRequest.class );
-        when( mockRequest.getInputStream() ).thenReturn( createServletStream() );
-        return mockRequest;
-    }
+	private HttpServletRequest mockRequest() throws IOException {
+		HttpServletRequest mockRequest = mock(HttpServletRequest.class);
+		when(mockRequest.getInputStream()).thenReturn(createServletStream());
+		return mockRequest;
+	}
 
-    private ServletInputStream createServletStream() {
-        final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream( TEST_CONTENT.getBytes() );
-        return new ServletInputStream() {
+	private ServletInputStream createServletStream() {
+		final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(TEST_CONTENT.getBytes());
+		return new ServletInputStream() {
 
-            @Override
-            public int read()
-                            throws IOException {
-                return byteArrayInputStream.read();
-            }
-        };
-    }
+			@Override
+			public int read() throws IOException {
+				return byteArrayInputStream.read();
+			}
+		};
+	}
 
-    private String asString( BufferedReader reader )
-                    throws IOException {
-        char[] buffer = new char[10];
-        IOUtils.read( reader, buffer );
-        return new String( buffer );
-    }
+	private String asString(BufferedReader reader) throws IOException {
+		char[] buffer = new char[10];
+		IOUtils.read(reader, buffer);
+		return new String(buffer);
+	}
 
-    private String asString( ServletInputStream inputStream )
-                    throws IOException {
-        byte[] buffer = new byte[10];
-        IOUtils.read( inputStream, buffer );
-        return new String( buffer );
-    }
+	private String asString(ServletInputStream inputStream) throws IOException {
+		byte[] buffer = new byte[10];
+		IOUtils.read(inputStream, buffer);
+		return new String(buffer);
+	}
+
 }

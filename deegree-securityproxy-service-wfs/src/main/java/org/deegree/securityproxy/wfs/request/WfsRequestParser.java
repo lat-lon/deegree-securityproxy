@@ -44,10 +44,10 @@ import org.deegree.securityproxy.request.parser.PostOrGetOwsRequestParser;
 import org.deegree.securityproxy.request.parser.RequestParsingException;
 
 /**
- * Parses an incoming {@link HttpServletRequest} of all supported request methods into a {@link WfsRequest}.
- * 
+ * Parses an incoming {@link HttpServletRequest} of all supported request methods into a
+ * {@link WfsRequest}.
+ *
  * @deprecated use {@link PostOrGetOwsRequestParser} instead
- * 
  * @author <a href="goltz@lat-lon.de">Lyn Goltz</a>
  * @author <a href="stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
@@ -56,26 +56,26 @@ import org.deegree.securityproxy.request.parser.RequestParsingException;
 @Deprecated
 public class WfsRequestParser implements OwsRequestParser {
 
-    @Override
-    public OwsRequest parse( HttpServletRequest request )
-                    throws UnsupportedRequestTypeException, RequestParsingException {
-        checkIfRequestIsNotNull( request );
-        OwsRequestParser parser = createParser( request );
-        return parser.parse( request );
-    }
+	@Override
+	public OwsRequest parse(HttpServletRequest request)
+			throws UnsupportedRequestTypeException, RequestParsingException {
+		checkIfRequestIsNotNull(request);
+		OwsRequestParser parser = createParser(request);
+		return parser.parse(request);
+	}
 
-    private OwsRequestParser createParser( HttpServletRequest request ) {
-        String method = request.getMethod();
-        if ( "GET".equals( method ) )
-            return new WfsGetRequestParser();
-        else if ( "POST".equals( method ) )
-            return new WfsPostRequestParser();
-        throw new IllegalArgumentException( "Could not find a parser for request method!" );
-    }
+	private OwsRequestParser createParser(HttpServletRequest request) {
+		String method = request.getMethod();
+		if ("GET".equals(method))
+			return new WfsGetRequestParser();
+		else if ("POST".equals(method))
+			return new WfsPostRequestParser();
+		throw new IllegalArgumentException("Could not find a parser for request method!");
+	}
 
-    private void checkIfRequestIsNotNull( HttpServletRequest request ) {
-        if ( request == null )
-            throw new IllegalArgumentException( "Request must not be null!" );
-    }
+	private void checkIfRequestIsNotNull(HttpServletRequest request) {
+		if (request == null)
+			throw new IllegalArgumentException("Request must not be null!");
+	}
 
 }

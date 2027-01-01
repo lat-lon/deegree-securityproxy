@@ -10,33 +10,33 @@ import org.deegree.securityproxy.service.commons.responsefilter.capabilities.Xml
 import org.deegree.securityproxy.wfs.request.WfsRequest;
 
 /**
- * {@link org.deegree.securityproxy.responsefilter.ResponseFilterManager} filtering wfs capabilities documents.
- * 
+ * {@link org.deegree.securityproxy.responsefilter.ResponseFilterManager} filtering wfs
+ * capabilities documents.
+ *
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WfsCapabilitiesResponseFilterManager extends AbstractCapabilitiesResponseFilterManager {
 
-    /**
-     * @param capabilitiesFilter
-     *            used to filter the capabilities, never <code>null</code>
-     * @param xmlModificationManagerCreator
-     *            used to create the {@link DecisionMaker}, never <code>null</code>
-     */
-    public WfsCapabilitiesResponseFilterManager( XmlFilter capabilitiesFilter, XmlModificationManagerCreator xmlModificationManagerCreator ) {
-        super( capabilitiesFilter, xmlModificationManagerCreator );
-    }
+	/**
+	 * @param capabilitiesFilter used to filter the capabilities, never <code>null</code>
+	 * @param xmlModificationManagerCreator used to create the {@link DecisionMaker},
+	 * never <code>null</code>
+	 */
+	public WfsCapabilitiesResponseFilterManager(XmlFilter capabilitiesFilter,
+			XmlModificationManagerCreator xmlModificationManagerCreator) {
+		super(capabilitiesFilter, xmlModificationManagerCreator);
+	}
 
-    @Override
-    protected boolean isCorrectServiceType( OwsRequest owsRequest ) {
-        return WfsRequest.class.equals( owsRequest.getClass() );
-    }
+	@Override
+	protected boolean isCorrectServiceType(OwsRequest owsRequest) {
+		return WfsRequest.class.equals(owsRequest.getClass());
+	}
 
-    @Override
-    protected boolean isCorrectRequestParameter( OwsRequest owsRequest ) {
-        return GETCAPABILITIES.equalsIgnoreCase( owsRequest.getOperationType() );
-    }
+	@Override
+	protected boolean isCorrectRequestParameter(OwsRequest owsRequest) {
+		return GETCAPABILITIES.equalsIgnoreCase(owsRequest.getOperationType());
+	}
 
 }

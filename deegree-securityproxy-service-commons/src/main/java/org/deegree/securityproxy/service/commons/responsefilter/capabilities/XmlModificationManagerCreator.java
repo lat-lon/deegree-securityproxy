@@ -40,28 +40,26 @@ import org.deegree.securityproxy.responsefilter.ResponseFilterException;
 import org.springframework.security.core.Authentication;
 
 /**
- * Creates the {@link XmlModificationManager} depending on the request and users permissions.
- * 
+ * Creates the {@link XmlModificationManager} depending on the request and users
+ * permissions.
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface XmlModificationManagerCreator {
 
-    /**
-     * Creates a {@link XmlModificationManager} for the requested capabilities, filtering the capabilities by user
-     * permissions.
-     * 
-     * @param owsRequest
-     *            capabilities request, never <code>null</code>
-     * @param authentication
-     *            containing the user rules to use as filters, never <code>null</code>
-     * @return the {@link XmlModificationManager} or <code>null</code>, if filtering is not required
-     * @throws ResponseFilterException
-     *             - an error occurred during filtering
-     */
-    XmlModificationManager createXmlModificationManager( OwsRequest owsRequest, Authentication authentication )
-                    throws ResponseFilterException;
+	/**
+	 * Creates a {@link XmlModificationManager} for the requested capabilities, filtering
+	 * the capabilities by user permissions.
+	 * @param owsRequest capabilities request, never <code>null</code>
+	 * @param authentication containing the user rules to use as filters, never
+	 * <code>null</code>
+	 * @return the {@link XmlModificationManager} or <code>null</code>, if filtering is
+	 * not required
+	 * @throws ResponseFilterException - an error occurred during filtering
+	 */
+	XmlModificationManager createXmlModificationManager(OwsRequest owsRequest, Authentication authentication)
+			throws ResponseFilterException;
 
 }

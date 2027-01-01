@@ -36,187 +36,187 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 
 /**
- * Servlet Filter that logs all incoming requests and their response and performs access decision.
- * 
+ * Servlet Filter that logs all incoming requests and their response and performs access
+ * decision.
+ *
  * @author <a href="erben@lat-lon.de">Alexander Erben</a>
  * @author <a href="goltz@lat-lon.de">Lyn Goltz</a>
  * @author <a href="stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: erben $
- * 
  * @version $Revision: $, $Date: $
  */
 public class SecurityFilter implements Filter {
 
-    private static final Logger LOG = Logger.getLogger( SecurityFilter.class );
+	private static final Logger LOG = Logger.getLogger(SecurityFilter.class);
 
-    private static final String UNSUPPORTED_REQUEST_ERROR_MSG = "Service type is not supported!";
+	private static final String UNSUPPORTED_REQUEST_ERROR_MSG = "Service type is not supported!";
 
-    static final String REQUEST_ATTRIBUTE_SERVICE_URL = "net.sf.j2ep.serviceurl";
+	static final String REQUEST_ATTRIBUTE_SERVICE_URL = "net.sf.j2ep.serviceurl";
 
-    private final List<ServiceManager> serviceManagers;
+	private final List<ServiceManager> serviceManagers;
 
-    private final SecurityRequestResponseLogger proxyReportLogger;
+	private final SecurityRequestResponseLogger proxyReportLogger;
 
-    private final ResponseFilterReportLogger filterReportLogger;
+	private final ResponseFilterReportLogger filterReportLogger;
 
-    private final OwsServiceExceptionHandler owsServiceExceptionHandler;
+	private final OwsServiceExceptionHandler owsServiceExceptionHandler;
 
-    public SecurityFilter( List<ServiceManager> serviceManagers, SecurityRequestResponseLogger proxyReportLogger,
-                           ResponseFilterReportLogger filterReportLogger,
-                           OwsServiceExceptionHandler owsServiceExceptionHandler ) {
-        this.serviceManagers = serviceManagers;
-        this.proxyReportLogger = proxyReportLogger;
-        this.filterReportLogger = filterReportLogger;
-        this.owsServiceExceptionHandler = owsServiceExceptionHandler;
-    }
+	public SecurityFilter(List<ServiceManager> serviceManagers, SecurityRequestResponseLogger proxyReportLogger,
+			ResponseFilterReportLogger filterReportLogger, OwsServiceExceptionHandler owsServiceExceptionHandler) {
+		this.serviceManagers = serviceManagers;
+		this.proxyReportLogger = proxyReportLogger;
+		this.filterReportLogger = filterReportLogger;
+		this.owsServiceExceptionHandler = owsServiceExceptionHandler;
+	}
 
-    @Override
-    public void init( FilterConfig filterConfig )
-                    throws ServletException {
-    }
+	@Override
+	public void init(FilterConfig filterConfig) throws ServletException {
+	}
 
-    @Override
-    public void doFilter( ServletRequest servletRequest, ServletResponse servletResponse, FilterChain chain )
-                    throws IOException, ServletException {
-        HttpServletRequest httpRequest = wrapRequest( servletRequest );
-        StatusCodeResponseBodyWrapper response = wrapResponse( servletResponse );
-        String uuid = createUuidHeader( response );
+	@Override
+	public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain chain)
+			throws IOException, ServletException {
+		HttpServletRequest httpRequest = wrapRequest(servletRequest);
+		StatusCodeResponseBodyWrapper response = wrapResponse(servletResponse);
+		String uuid = createUuidHeader(response);
 
-        try {
-            String serviceType = retrieveAndCheckServiceType( httpRequest );
-            ServiceManager serviceManager = detectServiceManager( serviceType, httpRequest );
-            handleAuthorization( chain, httpRequest, response, uuid, serviceManager );
-        } catch ( UnsupportedRequestTypeException e ) {
-            owsServiceExceptionHandler.writeException( response, INVALID_PARAMETER, "service" );
-            generateAndLogProxyReport( e.getMessage(), uuid, httpRequest, response );
-        } catch ( MissingParameterException e ) {
-            owsServiceExceptionHandler.writeException( response, MISSING_PARAMETER, e.getParameterName() );
-            generateAndLogProxyReport( e.getMessage(), uuid, httpRequest, response );
-        }
-    }
+		try {
+			String serviceType = retrieveAndCheckServiceType(httpRequest);
+			ServiceManager serviceManager = detectServiceManager(serviceType, httpRequest);
+			handleAuthorization(chain, httpRequest, response, uuid, serviceManager);
+		}
+		catch (UnsupportedRequestTypeException e) {
+			owsServiceExceptionHandler.writeException(response, INVALID_PARAMETER, "service");
+			generateAndLogProxyReport(e.getMessage(), uuid, httpRequest, response);
+		}
+		catch (MissingParameterException e) {
+			owsServiceExceptionHandler.writeException(response, MISSING_PARAMETER, e.getParameterName());
+			generateAndLogProxyReport(e.getMessage(), uuid, httpRequest, response);
+		}
+	}
 
-    @Override
-    public void destroy() {
-    }
+	@Override
+	public void destroy() {
+	}
 
-    private void handleAuthorization( FilterChain chain, HttpServletRequest httpRequest,
-                                      StatusCodeResponseBodyWrapper wrappedResponse, String uuid,
-                                      ServiceManager serviceManager )
-                    throws IOException, ServletException {
-        AuthorizationReport authorizationReport;
-        Authentication authentication = getContext().getAuthentication();
-        OwsRequest owsRequest = null;
-        try {
-            owsRequest = serviceManager.parse( httpRequest );
-            authorizationReport = serviceManager.authorize( authentication, owsRequest );
-        } catch ( UnsupportedRequestTypeException e ) {
-            authorizationReport = new AuthorizationReport( UNSUPPORTED_REQUEST_ERROR_MSG );
-        } catch ( IllegalArgumentException e ) {
-            authorizationReport = new AuthorizationReport( e.getMessage() );
-        } catch ( RequestParsingException e ) {
-            authorizationReport = new AuthorizationReport( e.getMessage() );
-        }
-        if ( authorizationReport.isAuthorized() ) {
-            attachServiceUrlAttributeToRequest( httpRequest, authorizationReport );
-            Map<String, String[]> additionalKeyValuePairs = authorizationReport.getAdditionalKeyValuePairs();
-            KvpRequestWrapper wrappedRequest = new KvpRequestWrapper( httpRequest, additionalKeyValuePairs );
-            chain.doFilter( wrappedRequest, wrappedResponse );
-            if ( serviceManager.isResponseFilterEnabled( owsRequest ) ) {
-                filterResponse( wrappedResponse, uuid, authentication, owsRequest, serviceManager, authorizationReport );
-            } else {
-                LOG.debug( "No filter configured for " + owsRequest.getClass() );
-                wrappedResponse.copyBufferedStreamToRealStream();
-            }
-        }
-        handleAuthorizationReport( uuid, httpRequest, wrappedResponse, authorizationReport );
-    }
+	private void handleAuthorization(FilterChain chain, HttpServletRequest httpRequest,
+			StatusCodeResponseBodyWrapper wrappedResponse, String uuid, ServiceManager serviceManager)
+			throws IOException, ServletException {
+		AuthorizationReport authorizationReport;
+		Authentication authentication = getContext().getAuthentication();
+		OwsRequest owsRequest = null;
+		try {
+			owsRequest = serviceManager.parse(httpRequest);
+			authorizationReport = serviceManager.authorize(authentication, owsRequest);
+		}
+		catch (UnsupportedRequestTypeException e) {
+			authorizationReport = new AuthorizationReport(UNSUPPORTED_REQUEST_ERROR_MSG);
+		}
+		catch (IllegalArgumentException e) {
+			authorizationReport = new AuthorizationReport(e.getMessage());
+		}
+		catch (RequestParsingException e) {
+			authorizationReport = new AuthorizationReport(e.getMessage());
+		}
+		if (authorizationReport.isAuthorized()) {
+			attachServiceUrlAttributeToRequest(httpRequest, authorizationReport);
+			Map<String, String[]> additionalKeyValuePairs = authorizationReport.getAdditionalKeyValuePairs();
+			KvpRequestWrapper wrappedRequest = new KvpRequestWrapper(httpRequest, additionalKeyValuePairs);
+			chain.doFilter(wrappedRequest, wrappedResponse);
+			if (serviceManager.isResponseFilterEnabled(owsRequest)) {
+				filterResponse(wrappedResponse, uuid, authentication, owsRequest, serviceManager, authorizationReport);
+			}
+			else {
+				LOG.debug("No filter configured for " + owsRequest.getClass());
+				wrappedResponse.copyBufferedStreamToRealStream();
+			}
+		}
+		handleAuthorizationReport(uuid, httpRequest, wrappedResponse, authorizationReport);
+	}
 
-    private void filterResponse( StatusCodeResponseBodyWrapper wrappedResponse, String uuid,
-                                 Authentication authentication, OwsRequest owsRequest, ServiceManager serviceManager,
-                                 AuthorizationReport authorizationReport )
-                    throws ServletException {
-        try {
-            ResponseFilterReport filterResponse = serviceManager.filterResponse( wrappedResponse, authentication,
-                                                                                 owsRequest );
-            filterReportLogger.logResponseFilterReport( filterResponse, uuid );
-            LOG.debug( "Filter was applied. Response: " + filterResponse.getMessage() );
-        } catch ( ResponseFilterException e ) {
-            LOG.error( "Response filtering failed. " + e.getMessage() );
-            LOG.trace( "Response filtering failed!", e );
-            throw new ServletException( "Response filtering failed", e );
-        }
-    }
+	private void filterResponse(StatusCodeResponseBodyWrapper wrappedResponse, String uuid,
+			Authentication authentication, OwsRequest owsRequest, ServiceManager serviceManager,
+			AuthorizationReport authorizationReport) throws ServletException {
+		try {
+			ResponseFilterReport filterResponse = serviceManager.filterResponse(wrappedResponse, authentication,
+					owsRequest);
+			filterReportLogger.logResponseFilterReport(filterResponse, uuid);
+			LOG.debug("Filter was applied. Response: " + filterResponse.getMessage());
+		}
+		catch (ResponseFilterException e) {
+			LOG.error("Response filtering failed. " + e.getMessage());
+			LOG.trace("Response filtering failed!", e);
+			throw new ServletException("Response filtering failed", e);
+		}
+	}
 
-    private void handleAuthorizationReport( String uuid, HttpServletRequest httpRequest,
-                                            StatusCodeResponseBodyWrapper wrappedResponse,
-                                            AuthorizationReport authorizationReport ) {
-        generateAndLogProxyReport( authorizationReport, uuid, httpRequest, wrappedResponse );
-        if ( !authorizationReport.isAuthorized() ) {
-            throw new AccessDeniedException( authorizationReport.getMessage() );
-        }
-    }
+	private void handleAuthorizationReport(String uuid, HttpServletRequest httpRequest,
+			StatusCodeResponseBodyWrapper wrappedResponse, AuthorizationReport authorizationReport) {
+		generateAndLogProxyReport(authorizationReport, uuid, httpRequest, wrappedResponse);
+		if (!authorizationReport.isAuthorized()) {
+			throw new AccessDeniedException(authorizationReport.getMessage());
+		}
+	}
 
-    private void generateAndLogProxyReport( AuthorizationReport authorizationReport, String uuid,
-                                            HttpServletRequest request, StatusCodeResponseBodyWrapper response ) {
-        String message = "";
-        if ( authorizationReport.getMessage() != null ) {
-            message = authorizationReport.getMessage();
-        }
-        generateAndLogProxyReport( message, uuid, request, response );
-    }
+	private void generateAndLogProxyReport(AuthorizationReport authorizationReport, String uuid,
+			HttpServletRequest request, StatusCodeResponseBodyWrapper response) {
+		String message = "";
+		if (authorizationReport.getMessage() != null) {
+			message = authorizationReport.getMessage();
+		}
+		generateAndLogProxyReport(message, uuid, request, response);
+	}
 
-    private void generateAndLogProxyReport( String message, String uuid, HttpServletRequest request,
-                                            StatusCodeResponseBodyWrapper response ) {
-        int statusCode = response.getStatus();
-        boolean isRequestSuccessful = SC_OK == statusCode;
-        String targetURI = request.getRequestURL().toString();
-        String queryString = request.getQueryString();
-        String requestURL = queryString != null ? targetURI + "?" + queryString : targetURI;
-        SecurityReport report = new SecurityReport( request.getRemoteAddr(), requestURL, isRequestSuccessful, message );
-        proxyReportLogger.logProxyReportInfo( report, uuid );
-    }
+	private void generateAndLogProxyReport(String message, String uuid, HttpServletRequest request,
+			StatusCodeResponseBodyWrapper response) {
+		int statusCode = response.getStatus();
+		boolean isRequestSuccessful = SC_OK == statusCode;
+		String targetURI = request.getRequestURL().toString();
+		String queryString = request.getQueryString();
+		String requestURL = queryString != null ? targetURI + "?" + queryString : targetURI;
+		SecurityReport report = new SecurityReport(request.getRemoteAddr(), requestURL, isRequestSuccessful, message);
+		proxyReportLogger.logProxyReportInfo(report, uuid);
+	}
 
-    private String createUuidHeader( StatusCodeResponseBodyWrapper wrappedResponse ) {
-        String uuid = UUID.randomUUID().toString();
-        wrappedResponse.addHeader( "serial_uuid", uuid );
-        return uuid;
-    }
+	private String createUuidHeader(StatusCodeResponseBodyWrapper wrappedResponse) {
+		String uuid = UUID.randomUUID().toString();
+		wrappedResponse.addHeader("serial_uuid", uuid);
+		return uuid;
+	}
 
-    private void attachServiceUrlAttributeToRequest( HttpServletRequest httpRequest,
-                                                     AuthorizationReport authorizationReport ) {
-        String serviceUrl = authorizationReport.getServiceUrl();
-        if ( serviceUrl != null )
-            httpRequest.setAttribute( REQUEST_ATTRIBUTE_SERVICE_URL, serviceUrl );
-    }
+	private void attachServiceUrlAttributeToRequest(HttpServletRequest httpRequest,
+			AuthorizationReport authorizationReport) {
+		String serviceUrl = authorizationReport.getServiceUrl();
+		if (serviceUrl != null)
+			httpRequest.setAttribute(REQUEST_ATTRIBUTE_SERVICE_URL, serviceUrl);
+	}
 
-    private String retrieveAndCheckServiceType( HttpServletRequest request )
-                    throws MissingParameterException {
-        String serviceType = new ServiceTypeParser().determineServiceType( request );
-        if ( serviceType == null && "GET".equals( request.getMethod() ) )
-            throw new MissingParameterException( "service" );
-        return serviceType;
-    }
+	private String retrieveAndCheckServiceType(HttpServletRequest request) throws MissingParameterException {
+		String serviceType = new ServiceTypeParser().determineServiceType(request);
+		if (serviceType == null && "GET".equals(request.getMethod()))
+			throw new MissingParameterException("service");
+		return serviceType;
+	}
 
-    private ServiceManager detectServiceManager( String serviceType, HttpServletRequest request )
-                    throws UnsupportedRequestTypeException {
-        if ( serviceManagers != null ) {
-            for ( ServiceManager serviceManager : serviceManagers ) {
-                if ( serviceManager.isServiceTypeSupported( serviceType, request ) )
-                    return serviceManager;
-            }
-        }
-        throw new UnsupportedRequestTypeException( UNSUPPORTED_REQUEST_ERROR_MSG );
-    }
+	private ServiceManager detectServiceManager(String serviceType, HttpServletRequest request)
+			throws UnsupportedRequestTypeException {
+		if (serviceManagers != null) {
+			for (ServiceManager serviceManager : serviceManagers) {
+				if (serviceManager.isServiceTypeSupported(serviceType, request))
+					return serviceManager;
+			}
+		}
+		throw new UnsupportedRequestTypeException(UNSUPPORTED_REQUEST_ERROR_MSG);
+	}
 
-    private HttpServletRequest wrapRequest( ServletRequest servletRequest )
-                    throws IOException {
-        HttpServletRequest httpRequest = (HttpServletRequest) servletRequest;
-        return new RequestBodyWrapper( httpRequest );
-    }
+	private HttpServletRequest wrapRequest(ServletRequest servletRequest) throws IOException {
+		HttpServletRequest httpRequest = (HttpServletRequest) servletRequest;
+		return new RequestBodyWrapper(httpRequest);
+	}
 
-    private StatusCodeResponseBodyWrapper wrapResponse( ServletResponse servletResponse ) {
-        HttpServletResponse httpResponse = (HttpServletResponse) servletResponse;
-        return new StatusCodeResponseBodyWrapper( httpResponse );
-    }
+	private StatusCodeResponseBodyWrapper wrapResponse(ServletResponse servletResponse) {
+		HttpServletResponse httpResponse = (HttpServletResponse) servletResponse;
+		return new StatusCodeResponseBodyWrapper(httpResponse);
+	}
 
 }

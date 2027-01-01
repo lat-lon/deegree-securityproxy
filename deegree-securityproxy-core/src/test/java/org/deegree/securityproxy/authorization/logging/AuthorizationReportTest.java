@@ -18,49 +18,49 @@ import static org.hamcrest.MatcherAssert.assertThat;
  */
 public class AuthorizationReportTest {
 
-    @Test
-    public void testGetAdditionalKeyValuePairs() throws Exception {
-        Map<String, String[]> requestParametersMap = createRequestParametersMap();
-        AuthorizationReport authorizationReport = new AuthorizationReport( "message", true, "serviceUrl",
-                                                                           requestParametersMap );
-        Map<String, String[]> requestParameters = authorizationReport.getAdditionalKeyValuePairs();
+	@Test
+	public void testGetAdditionalKeyValuePairs() throws Exception {
+		Map<String, String[]> requestParametersMap = createRequestParametersMap();
+		AuthorizationReport authorizationReport = new AuthorizationReport("message", true, "serviceUrl",
+				requestParametersMap);
+		Map<String, String[]> requestParameters = authorizationReport.getAdditionalKeyValuePairs();
 
-        assertThat( requestParameters, is( requestParametersMap ) );
-    }
+		assertThat(requestParameters, is(requestParametersMap));
+	}
 
-    @Test
-    public void testGetAdditionalKeyValuePairsWithNull() throws Exception {
-        AuthorizationReport authorizationReport = new AuthorizationReport( "message", true, "serviceUrl", null );
-        Map<String, String[]> emptyRequestParametersMap = createEmptyRequestParametersMap();
-        Map<String, String[]> requestParameters = authorizationReport.getAdditionalKeyValuePairs();
+	@Test
+	public void testGetAdditionalKeyValuePairsWithNull() throws Exception {
+		AuthorizationReport authorizationReport = new AuthorizationReport("message", true, "serviceUrl", null);
+		Map<String, String[]> emptyRequestParametersMap = createEmptyRequestParametersMap();
+		Map<String, String[]> requestParameters = authorizationReport.getAdditionalKeyValuePairs();
 
-        assertThat( requestParameters, is( emptyRequestParametersMap ) );
-    }
+		assertThat(requestParameters, is(emptyRequestParametersMap));
+	}
 
-    @Test
-    public void testGetAdditionalKeyValuePairsWithEmptyMap() throws Exception {
-        Map<String, String[]> emptyRequestParametersMap = createEmptyRequestParametersMap();
-        AuthorizationReport authorizationReport = new AuthorizationReport( "message", true, "serviceUrl",
-                                                                           emptyRequestParametersMap );
-        Map<String, String[]> requestParameters = authorizationReport.getAdditionalKeyValuePairs();
+	@Test
+	public void testGetAdditionalKeyValuePairsWithEmptyMap() throws Exception {
+		Map<String, String[]> emptyRequestParametersMap = createEmptyRequestParametersMap();
+		AuthorizationReport authorizationReport = new AuthorizationReport("message", true, "serviceUrl",
+				emptyRequestParametersMap);
+		Map<String, String[]> requestParameters = authorizationReport.getAdditionalKeyValuePairs();
 
-        assertThat( requestParameters, is( emptyRequestParametersMap ) );
-    }
+		assertThat(requestParameters, is(emptyRequestParametersMap));
+	}
 
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetAdditionalKeyValuePairsShouldReturnUnmodifiableFilterList() throws Exception {
-        AuthorizationReport authorizationReport = new AuthorizationReport( "message", true, "serviceUrl",
-                                                                           createRequestParametersMap() );
-        Map<String, String[]> requestParameters = authorizationReport.getAdditionalKeyValuePairs();
-        requestParameters.put( "key", new String[] { "value" } );
-    }
+	@Test(expected = UnsupportedOperationException.class)
+	public void testGetAdditionalKeyValuePairsShouldReturnUnmodifiableFilterList() throws Exception {
+		AuthorizationReport authorizationReport = new AuthorizationReport("message", true, "serviceUrl",
+				createRequestParametersMap());
+		Map<String, String[]> requestParameters = authorizationReport.getAdditionalKeyValuePairs();
+		requestParameters.put("key", new String[] { "value" });
+	}
 
-    private Map<String, String[]> createRequestParametersMap() {
-        return Collections.singletonMap( "key", new String[] { "value" } );
-    }
+	private Map<String, String[]> createRequestParametersMap() {
+		return Collections.singletonMap("key", new String[] { "value" });
+	}
 
-    private Map<String, String[]> createEmptyRequestParametersMap() {
-        return emptyMap();
-    }
+	private Map<String, String[]> createEmptyRequestParametersMap() {
+		return emptyMap();
+	}
 
 }

@@ -36,28 +36,28 @@
 package org.deegree.securityproxy.exception;
 
 /**
- * Enumeration off the exception codes from ows common 2.0.0 specification.Table 27 (Table 27).
- * 
+ * Enumeration off the exception codes from ows common 2.0.0 specification.Table 27 (Table
+ * 27).
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public enum OwsCommonException {
 
-    MISSING_PARAMETER( "MissingParameterValue" ), INVALID_PARAMETER( "InvalidParameterValue" );
+	MISSING_PARAMETER("MissingParameterValue"), INVALID_PARAMETER("InvalidParameterValue");
 
-    private final String exceptionCode;
+	private final String exceptionCode;
 
-    private OwsCommonException( String exceptionCode ) {
-        this.exceptionCode = exceptionCode;
-    }
+	private OwsCommonException(String exceptionCode) {
+		this.exceptionCode = exceptionCode;
+	}
 
-    /**
-     * @return the exceptionCode
-     */
-    public String getExceptionCode() {
-        return exceptionCode;
-    }
+	/**
+	 * @return the exceptionCode
+	 */
+	public String getExceptionCode() {
+		return exceptionCode;
+	}
 
 }

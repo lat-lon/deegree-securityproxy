@@ -50,78 +50,71 @@ import org.locationtech.jts.geom.GeometryFactory;
 
 /**
  * Contains some convenience methods for clipping.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public final class ClippingUtils {
 
-    private static final Logger LOG = Logger.getLogger( ClippingUtils.class );
+	private static final Logger LOG = Logger.getLogger(ClippingUtils.class);
 
-    private ClippingUtils() {
-    }
+	private ClippingUtils() {
+	}
 
-    /**
-     * Transforms the passed geometry into the CRS of the visible area
-     * 
-     * @param visibleAreaCrs
-     *            in coordinate system of the geometry to transform (sourceCrs), never <code>null</code>
-     * @param visibleArea
-     *            the geometry to transform to the targetCrs, never <code>null</code>
-     * @param targetCrs
-     *            the targetCrs to transform the geometry to never <code>null</code>
-     * @return the transformed geometry in targetCrs, never <code>null</code>
-     * @throws FactoryException
-     * @throws TransformException
-     */
-    public static Geometry transformGeometry( CoordinateReferenceSystem visibleAreaCrs, Geometry visibleArea,
-                                              CoordinateReferenceSystem targetCrs )
-                            throws FactoryException, TransformException {
-        if ( visibleArea != null ) {
-            MathTransform transformVisibleAreaToTargetCrs = findMathTransform( visibleAreaCrs, targetCrs );
-            Geometry visibleAreaInImageCrs = transform( visibleArea, transformVisibleAreaToTargetCrs );
-            LOG.debug( "Transformed visible geometry: " + visibleAreaInImageCrs );
-            return visibleAreaInImageCrs;
-        }
-        LOG.debug( "Visible area is null: transformation is not required!" );
-        return null;
-    }
+	/**
+	 * Transforms the passed geometry into the CRS of the visible area
+	 * @param visibleAreaCrs in coordinate system of the geometry to transform
+	 * (sourceCrs), never <code>null</code>
+	 * @param visibleArea the geometry to transform to the targetCrs, never
+	 * <code>null</code>
+	 * @param targetCrs the targetCrs to transform the geometry to never <code>null</code>
+	 * @return the transformed geometry in targetCrs, never <code>null</code>
+	 * @throws FactoryException
+	 * @throws TransformException
+	 */
+	public static Geometry transformGeometry(CoordinateReferenceSystem visibleAreaCrs, Geometry visibleArea,
+			CoordinateReferenceSystem targetCrs) throws FactoryException, TransformException {
+		if (visibleArea != null) {
+			MathTransform transformVisibleAreaToTargetCrs = findMathTransform(visibleAreaCrs, targetCrs);
+			Geometry visibleAreaInImageCrs = transform(visibleArea, transformVisibleAreaToTargetCrs);
+			LOG.debug("Transformed visible geometry: " + visibleAreaInImageCrs);
+			return visibleAreaInImageCrs;
+		}
+		LOG.debug("Visible area is null: transformation is not required!");
+		return null;
+	}
 
-    /**
-     * Calculates the geometry visible after clipping. Both geometries must be in the same crs!
-     * 
-     * @param imageGeometry
-     *            the geometry of the image, never <code>null</code>
-     * @param visibleArea
-     *            the visible area, never <code>null</code>
-     * @return the geometry visible after clipping
-     * @throws TransformException
-     * @throws FactoryException
-     */
-    public static Geometry calculateGeometryVisibleAfterClipping( Geometry imageGeometry, Geometry visibleArea )
-                            throws FactoryException, TransformException {
-        if ( visibleArea.contains( imageGeometry ) ) {
-            return imageGeometry;
-        } else if ( visibleArea.intersects( imageGeometry ) ) {
-            return visibleArea.intersection( imageGeometry );
-        }
-        return new GeometryFactory().toGeometry( new Envelope() );
-    }
+	/**
+	 * Calculates the geometry visible after clipping. Both geometries must be in the same
+	 * crs!
+	 * @param imageGeometry the geometry of the image, never <code>null</code>
+	 * @param visibleArea the visible area, never <code>null</code>
+	 * @return the geometry visible after clipping
+	 * @throws TransformException
+	 * @throws FactoryException
+	 */
+	public static Geometry calculateGeometryVisibleAfterClipping(Geometry imageGeometry, Geometry visibleArea)
+			throws FactoryException, TransformException {
+		if (visibleArea.contains(imageGeometry)) {
+			return imageGeometry;
+		}
+		else if (visibleArea.intersects(imageGeometry)) {
+			return visibleArea.intersection(imageGeometry);
+		}
+		return new GeometryFactory().toGeometry(new Envelope());
+	}
 
-    /**
-     * Clipping is required, when the visibleAreaGeometry is not null and the imageGeometry is not complete located into
-     * the visibleAreaGeometry
-     * 
-     * @param imageGeometry
-     *            the geometry of the image, never <code>null</code>
-     * @param visibleAreaGeometry
-     *            the geometry of the visible area, never <code>null</code>
-     * @return <code>true</code> if clipping is required, <code>false</code> otherwise
-     */
-    public static boolean isClippingRequired( Geometry imageGeometry, Geometry visibleAreaGeometry ) {
-        return visibleAreaGeometry != null && !visibleAreaGeometry.contains( imageGeometry );
-    }
+	/**
+	 * Clipping is required, when the visibleAreaGeometry is not null and the
+	 * imageGeometry is not complete located into the visibleAreaGeometry
+	 * @param imageGeometry the geometry of the image, never <code>null</code>
+	 * @param visibleAreaGeometry the geometry of the visible area, never
+	 * <code>null</code>
+	 * @return <code>true</code> if clipping is required, <code>false</code> otherwise
+	 */
+	public static boolean isClippingRequired(Geometry imageGeometry, Geometry visibleAreaGeometry) {
+		return visibleAreaGeometry != null && !visibleAreaGeometry.contains(imageGeometry);
+	}
 
 }

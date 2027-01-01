@@ -45,7 +45,7 @@ import org.springframework.security.core.GrantedAuthority;
 
 /**
  * Encapsulates a permission to access a secured WCS.
- * 
+ *
  * @author <a href="stenger@lat-lon.de">Dirk Stenger</a>
  * @author <a href="goltz@lat-lon.de">Lyn Goltz</a>
  * @author <a href="erben@lat-lon.de">Alexander Erben</a>
@@ -54,89 +54,90 @@ import org.springframework.security.core.GrantedAuthority;
  */
 public class OwsPermission implements GrantedAuthority {
 
-    private static final long serialVersionUID = 5184855468635810194L;
+	private static final long serialVersionUID = 5184855468635810194L;
 
-    private final String serviceType;
+	private final String serviceType;
 
-    private final String operationType;
+	private final String operationType;
 
-    private final LimitedServiceVersion serviceVersion;
+	private final LimitedServiceVersion serviceVersion;
 
-    private final String layerName;
+	private final String layerName;
 
-    private final String serviceName;
+	private final String serviceName;
 
-    private final String internalServiceUrl;
+	private final String internalServiceUrl;
 
-    private final Map<String, String[]> additionalKeyValuePairs;
+	private final Map<String, String[]> additionalKeyValuePairs;
 
-    public OwsPermission( String serviceType, String operationType, LimitedServiceVersion serviceVersion,
-                             String coverageName, String serviceName, String internalServiceUrl,
-                             Map<String, String[]> additionalKeyValuePairs ) {
-        this.serviceType = serviceType;
-        this.operationType = operationType;
-        this.serviceVersion = serviceVersion;
-        this.layerName = coverageName;
-        this.serviceName = serviceName;
-        this.internalServiceUrl = internalServiceUrl;
+	public OwsPermission(String serviceType, String operationType, LimitedServiceVersion serviceVersion,
+			String coverageName, String serviceName, String internalServiceUrl,
+			Map<String, String[]> additionalKeyValuePairs) {
+		this.serviceType = serviceType;
+		this.operationType = operationType;
+		this.serviceVersion = serviceVersion;
+		this.layerName = coverageName;
+		this.serviceName = serviceName;
+		this.internalServiceUrl = internalServiceUrl;
 
-        if ( additionalKeyValuePairs != null )
-            this.additionalKeyValuePairs = unmodifiableMap( additionalKeyValuePairs );
-        else
-            this.additionalKeyValuePairs = unmodifiableMap( Collections.<String, String[]> emptyMap() );
-    }
+		if (additionalKeyValuePairs != null)
+			this.additionalKeyValuePairs = unmodifiableMap(additionalKeyValuePairs);
+		else
+			this.additionalKeyValuePairs = unmodifiableMap(Collections.<String, String[]>emptyMap());
+	}
 
-    @Override
-    public String getAuthority() {
-        // This permission cannot be represented as a String!
-        // Spring Security requires the return value null in this case
-        return null;
-    }
+	@Override
+	public String getAuthority() {
+		// This permission cannot be represented as a String!
+		// Spring Security requires the return value null in this case
+		return null;
+	}
 
-    /**
-     * @return the serviceType
-     */
-    public String getServiceType() {
-        return serviceType;
-    }
+	/**
+	 * @return the serviceType
+	 */
+	public String getServiceType() {
+		return serviceType;
+	}
 
-    /**
-     * @return the operationType
-     */
-    public String getOperationType() {
-        return operationType;
-    }
+	/**
+	 * @return the operationType
+	 */
+	public String getOperationType() {
+		return operationType;
+	}
 
-    /**
-     * @return the serviceVersion
-     */
-    public LimitedServiceVersion getServiceVersion() {
-        return serviceVersion;
-    }
+	/**
+	 * @return the serviceVersion
+	 */
+	public LimitedServiceVersion getServiceVersion() {
+		return serviceVersion;
+	}
 
-    /**
-     * @return the layerName
-     */
-    public String getLayerName() {
-        return layerName;
-    }
+	/**
+	 * @return the layerName
+	 */
+	public String getLayerName() {
+		return layerName;
+	}
 
-    /**
-     * @return the serviceName
-     */
-    public String getServiceName() {
-        return serviceName;
-    }
+	/**
+	 * @return the serviceName
+	 */
+	public String getServiceName() {
+		return serviceName;
+	}
 
-    public String getInternalServiceUrl() {
-        return internalServiceUrl;
-    }
+	public String getInternalServiceUrl() {
+		return internalServiceUrl;
+	}
 
-    /**
-     * @return the additionalKeyValuePairs in a unmodifiable map, may be empty but never <code>null</code>
-     */
-    public Map<String, String[]> getAdditionalKeyValuePairs() {
-        return additionalKeyValuePairs;
-    }
+	/**
+	 * @return the additionalKeyValuePairs in a unmodifiable map, may be empty but never
+	 * <code>null</code>
+	 */
+	public Map<String, String[]> getAdditionalKeyValuePairs() {
+		return additionalKeyValuePairs;
+	}
 
 }

@@ -59,163 +59,160 @@ import org.deegree.securityproxy.filter.StatusCodeResponseBodyWrapper;
 
 /**
  * Filters capabilities documents.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class XmlFilter {
 
-    private static final Logger LOG = Logger.getLogger( XmlFilter.class );
+	private static final Logger LOG = Logger.getLogger(XmlFilter.class);
 
-    /**
-     * Filters the incoming response.
-     * 
-     * @param servletResponse
-     *            containing the response to filter, never <code>null</code>
-     * @param xmlModifier
-     *            decides if elements should be written or not, never <code>null</code>
-     * @throws IOException
-     *             if an error occurred during stream handling
-     * @throws XMLStreamException
-     *             if an error occurred during reading or writing the response
-     */
-    public void filterXml( StatusCodeResponseBodyWrapper servletResponse, XmlModificationManager xmlModifier )
-                            throws IOException, XMLStreamException {
-        BufferingXMLEventReader reader = null;
-        XMLEventWriter writer = null;
-        try {
-            reader = createReader( servletResponse );
-            writer = createWriter( servletResponse );
+	/**
+	 * Filters the incoming response.
+	 * @param servletResponse containing the response to filter, never <code>null</code>
+	 * @param xmlModifier decides if elements should be written or not, never
+	 * <code>null</code>
+	 * @throws IOException if an error occurred during stream handling
+	 * @throws XMLStreamException if an error occurred during reading or writing the
+	 * response
+	 */
+	public void filterXml(StatusCodeResponseBodyWrapper servletResponse, XmlModificationManager xmlModifier)
+			throws IOException, XMLStreamException {
+		BufferingXMLEventReader reader = null;
+		XMLEventWriter writer = null;
+		try {
+			reader = createReader(servletResponse);
+			writer = createWriter(servletResponse);
 
-            copyResponse( reader, writer, xmlModifier );
+			copyResponse(reader, writer, xmlModifier);
 
-        } finally {
-            closeQuietly( reader );
-            closeQuietly( writer );
-        }
-    }
+		}
+		finally {
+			closeQuietly(reader);
+			closeQuietly(writer);
+		}
+	}
 
-    private void copyResponse( BufferingXMLEventReader reader, XMLEventWriter writer, XmlModificationManager xmlModifier )
-                            throws XMLStreamException {
-        LinkedList<StartElement> visitedElements = new LinkedList<StartElement>();
-        while ( reader.hasNext() ) {
-            XMLEvent currentEvent = reader.nextEvent();
-            if ( currentEvent.isStartElement() ) {
-                processStartElement( reader, writer, currentEvent, xmlModifier, visitedElements );
-                visitedElements.add( currentEvent.asStartElement() );
-            } else {
-                if ( currentEvent.isEndElement() )
-                    visitedElements.removeLast();
-                writer.add( currentEvent );
-            }
-        }
-    }
+	private void copyResponse(BufferingXMLEventReader reader, XMLEventWriter writer, XmlModificationManager xmlModifier)
+			throws XMLStreamException {
+		LinkedList<StartElement> visitedElements = new LinkedList<StartElement>();
+		while (reader.hasNext()) {
+			XMLEvent currentEvent = reader.nextEvent();
+			if (currentEvent.isStartElement()) {
+				processStartElement(reader, writer, currentEvent, xmlModifier, visitedElements);
+				visitedElements.add(currentEvent.asStartElement());
+			}
+			else {
+				if (currentEvent.isEndElement())
+					visitedElements.removeLast();
+				writer.add(currentEvent);
+			}
+		}
+	}
 
-    private void processStartElement( BufferingXMLEventReader reader, XMLEventWriter writer, XMLEvent currentEvent,
-                                      XmlModificationManager xmlModifier, LinkedList<StartElement> visitedElements )
-                            throws XMLStreamException {
-        LOG.debug( "Found StartElement " + currentEvent );
-        if ( ignoreElement( reader, currentEvent, xmlModifier, visitedElements ) ) {
-            LOG.info( "Event " + currentEvent + " is ignored." );
-            skipElementContent( reader );
-            visitedElements.removeLast();
-        } else {
-            processAttributes( reader, writer, currentEvent.asStartElement(), xmlModifier, visitedElements );
-        }
-    }
+	private void processStartElement(BufferingXMLEventReader reader, XMLEventWriter writer, XMLEvent currentEvent,
+			XmlModificationManager xmlModifier, LinkedList<StartElement> visitedElements) throws XMLStreamException {
+		LOG.debug("Found StartElement " + currentEvent);
+		if (ignoreElement(reader, currentEvent, xmlModifier, visitedElements)) {
+			LOG.info("Event " + currentEvent + " is ignored.");
+			skipElementContent(reader);
+			visitedElements.removeLast();
+		}
+		else {
+			processAttributes(reader, writer, currentEvent.asStartElement(), xmlModifier, visitedElements);
+		}
+	}
 
-    private void processAttributes( BufferingXMLEventReader reader, XMLEventWriter writer, StartElement startElement,
-                                    XmlModificationManager xmlModifier, LinkedList<StartElement> visitedElements )
-                            throws XMLStreamException {
-        if ( xmlModifier != null ) {
-            LOG.debug( "Handle Attribute of StartElement" + startElement );
-            List<Attribute> allAttributes = new ArrayList<Attribute>();
-            Iterator<?> originalAttributes = startElement.getAttributes();
-            while ( originalAttributes.hasNext() ) {
-                Attribute processedAttribute = processAttribute( reader, writer, startElement, xmlModifier,
-                                                                 visitedElements, originalAttributes );
-                allAttributes.add( processedAttribute );
-            }
-            XMLEventFactory eventFactory = XMLEventFactory.newFactory();
-            StartElement copiedStartElement = eventFactory.createStartElement( startElement.getName(),
-                                                                               allAttributes.iterator(),
-                                                                               startElement.getNamespaces() );
-            writer.add( copiedStartElement );
-        } else {
-            writer.add( startElement );
-        }
-    }
+	private void processAttributes(BufferingXMLEventReader reader, XMLEventWriter writer, StartElement startElement,
+			XmlModificationManager xmlModifier, LinkedList<StartElement> visitedElements) throws XMLStreamException {
+		if (xmlModifier != null) {
+			LOG.debug("Handle Attribute of StartElement" + startElement);
+			List<Attribute> allAttributes = new ArrayList<Attribute>();
+			Iterator<?> originalAttributes = startElement.getAttributes();
+			while (originalAttributes.hasNext()) {
+				Attribute processedAttribute = processAttribute(reader, writer, startElement, xmlModifier,
+						visitedElements, originalAttributes);
+				allAttributes.add(processedAttribute);
+			}
+			XMLEventFactory eventFactory = XMLEventFactory.newFactory();
+			StartElement copiedStartElement = eventFactory.createStartElement(startElement.getName(),
+					allAttributes.iterator(), startElement.getNamespaces());
+			writer.add(copiedStartElement);
+		}
+		else {
+			writer.add(startElement);
+		}
+	}
 
-    private Attribute processAttribute( BufferingXMLEventReader reader, XMLEventWriter writer,
-                                        StartElement startElement, XmlModificationManager xmlModifier,
-                                        LinkedList<StartElement> visitedElements, Iterator<?> attributes )
-                            throws XMLStreamException, FactoryConfigurationError {
-        Attribute attribute = (Attribute) attributes.next();
-        LOG.debug( "Found Attribute " + attribute );
-        String newValue = xmlModifier.determineNewAttributeValue( reader, startElement, attribute, visitedElements );
-        if ( newValue != null ) {
-            LOG.debug( "New Attribute value " + newValue );
-            XMLEventFactory eventFactory = XMLEventFactory.newFactory();
-            Attribute newAttribute = eventFactory.createAttribute( attribute.getName(), newValue );
-            return newAttribute;
-        }
-        LOG.debug( "Attribute does not require modification." );
-        return attribute;
-    }
+	private Attribute processAttribute(BufferingXMLEventReader reader, XMLEventWriter writer, StartElement startElement,
+			XmlModificationManager xmlModifier, LinkedList<StartElement> visitedElements, Iterator<?> attributes)
+			throws XMLStreamException, FactoryConfigurationError {
+		Attribute attribute = (Attribute) attributes.next();
+		LOG.debug("Found Attribute " + attribute);
+		String newValue = xmlModifier.determineNewAttributeValue(reader, startElement, attribute, visitedElements);
+		if (newValue != null) {
+			LOG.debug("New Attribute value " + newValue);
+			XMLEventFactory eventFactory = XMLEventFactory.newFactory();
+			Attribute newAttribute = eventFactory.createAttribute(attribute.getName(), newValue);
+			return newAttribute;
+		}
+		LOG.debug("Attribute does not require modification.");
+		return attribute;
+	}
 
-    private boolean ignoreElement( BufferingXMLEventReader reader, XMLEvent currentEvent, XmlModificationManager xmlModifier,
-                                   LinkedList<StartElement> visitedElements )
-                            throws XMLStreamException {
-        return xmlModifier != null && xmlModifier.ignore( reader, currentEvent, visitedElements );
-    }
+	private boolean ignoreElement(BufferingXMLEventReader reader, XMLEvent currentEvent,
+			XmlModificationManager xmlModifier, LinkedList<StartElement> visitedElements) throws XMLStreamException {
+		return xmlModifier != null && xmlModifier.ignore(reader, currentEvent, visitedElements);
+	}
 
-    private XMLEventWriter createWriter( StatusCodeResponseBodyWrapper servletResponse )
-                            throws IOException, FactoryConfigurationError, XMLStreamException {
-        ServletOutputStream filteredCapabilitiesStreamToWriteIn = servletResponse.getRealOutputStream();
+	private XMLEventWriter createWriter(StatusCodeResponseBodyWrapper servletResponse)
+			throws IOException, FactoryConfigurationError, XMLStreamException {
+		ServletOutputStream filteredCapabilitiesStreamToWriteIn = servletResponse.getRealOutputStream();
 
-        XMLOutputFactory outFactory = XMLOutputFactory.newInstance();
-        return outFactory.createXMLEventWriter( filteredCapabilitiesStreamToWriteIn );
-    }
+		XMLOutputFactory outFactory = XMLOutputFactory.newInstance();
+		return outFactory.createXMLEventWriter(filteredCapabilitiesStreamToWriteIn);
+	}
 
-    private BufferingXMLEventReader createReader( StatusCodeResponseBodyWrapper servletResponse )
-                            throws FactoryConfigurationError, XMLStreamException {
-        InputStream originalCapabilities = servletResponse.getBufferedStream();
-        XMLInputFactory inFactory = XMLInputFactory.newInstance();
-        XMLEventReader reader = inFactory.createXMLEventReader( originalCapabilities );
-        return new BufferingXMLEventReader( reader );
-    }
+	private BufferingXMLEventReader createReader(StatusCodeResponseBodyWrapper servletResponse)
+			throws FactoryConfigurationError, XMLStreamException {
+		InputStream originalCapabilities = servletResponse.getBufferedStream();
+		XMLInputFactory inFactory = XMLInputFactory.newInstance();
+		XMLEventReader reader = inFactory.createXMLEventReader(originalCapabilities);
+		return new BufferingXMLEventReader(reader);
+	}
 
-    private void skipElementContent( XMLEventReader reader )
-                            throws XMLStreamException {
-        int depth = 0;
-        while ( depth >= 0 ) {
-            XMLEvent nextEvent = reader.nextEvent();
-            if ( nextEvent.isStartElement() ) {
-                depth++;
-            } else if ( nextEvent.isEndElement() ) {
-                depth--;
-            }
-        }
-    }
+	private void skipElementContent(XMLEventReader reader) throws XMLStreamException {
+		int depth = 0;
+		while (depth >= 0) {
+			XMLEvent nextEvent = reader.nextEvent();
+			if (nextEvent.isStartElement()) {
+				depth++;
+			}
+			else if (nextEvent.isEndElement()) {
+				depth--;
+			}
+		}
+	}
 
-    private void closeQuietly( XMLEventReader reader ) {
-        try {
-            if ( reader != null )
-                reader.close();
-        } catch ( XMLStreamException e ) {
-            LOG.warn( "Reader could not be closed: " + e.getMessage() );
-        }
-    }
+	private void closeQuietly(XMLEventReader reader) {
+		try {
+			if (reader != null)
+				reader.close();
+		}
+		catch (XMLStreamException e) {
+			LOG.warn("Reader could not be closed: " + e.getMessage());
+		}
+	}
 
-    private void closeQuietly( XMLEventWriter writer ) {
-        try {
-            if ( writer != null )
-                writer.close();
-        } catch ( XMLStreamException e ) {
-            LOG.warn( "Reader could not be closed: " + e.getMessage() );
-        }
-    }
+	private void closeQuietly(XMLEventWriter writer) {
+		try {
+			if (writer != null)
+				writer.close();
+		}
+		catch (XMLStreamException e) {
+			LOG.warn("Reader could not be closed: " + e.getMessage());
+		}
+	}
 
 }

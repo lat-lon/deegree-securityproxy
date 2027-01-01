@@ -51,78 +51,72 @@ import org.locationtech.jts.geom.GeometryFactory;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class ResponseClippingReportTest {
 
-    private static final boolean IS_FILTERED = true;
+	private static final boolean IS_FILTERED = true;
 
-    private static final boolean IS_NOT_FILTERED = false;
+	private static final boolean IS_NOT_FILTERED = false;
 
-    @Test
-    public void testGetMessageWithFailure()
-                            throws Exception {
-        String failure = "An error occurred";
-        ResponseClippingReport clippingReport = new ResponseClippingReport( failure );
+	@Test
+	public void testGetMessageWithFailure() throws Exception {
+		String failure = "An error occurred";
+		ResponseClippingReport clippingReport = new ResponseClippingReport(failure);
 
-        assertThat( clippingReport.getMessage(), is( failure ) );
-        assertThat( clippingReport.getReturnedVisibleArea(), is( nullValue() ) );
-        assertThat( clippingReport.isFiltered(), is( IS_NOT_FILTERED ) );
-        assertThat( clippingReport.getMessage(), contains( failure ) );
-    }
+		assertThat(clippingReport.getMessage(), is(failure));
+		assertThat(clippingReport.getReturnedVisibleArea(), is(nullValue()));
+		assertThat(clippingReport.isFiltered(), is(IS_NOT_FILTERED));
+		assertThat(clippingReport.getMessage(), contains(failure));
+	}
 
-    @Test
-    public void testGetMessageWithGeometryAndClipped()
-                            throws Exception {
-        Geometry geometry = createGeometry();
-        ResponseClippingReport clippingReport = new ResponseClippingReport( geometry, IS_FILTERED );
+	@Test
+	public void testGetMessageWithGeometryAndClipped() throws Exception {
+		Geometry geometry = createGeometry();
+		ResponseClippingReport clippingReport = new ResponseClippingReport(geometry, IS_FILTERED);
 
-        assertThat( clippingReport.getReturnedVisibleArea(), is( geometry ) );
-        assertThat( clippingReport.isFiltered(), is( IS_FILTERED ) );
-    }
+		assertThat(clippingReport.getReturnedVisibleArea(), is(geometry));
+		assertThat(clippingReport.isFiltered(), is(IS_FILTERED));
+	}
 
-    @Test
-    public void testGetMessageWithGeometryAndNotClipped()
-                            throws Exception {
-        Geometry geometry = createGeometry();
-        ResponseClippingReport clippingReport = new ResponseClippingReport( geometry, IS_NOT_FILTERED );
+	@Test
+	public void testGetMessageWithGeometryAndNotClipped() throws Exception {
+		Geometry geometry = createGeometry();
+		ResponseClippingReport clippingReport = new ResponseClippingReport(geometry, IS_NOT_FILTERED);
 
-        assertThat( clippingReport.getReturnedVisibleArea(), is( geometry ) );
-        assertThat( clippingReport.isFiltered(), is( IS_NOT_FILTERED ) );
-    }
+		assertThat(clippingReport.getReturnedVisibleArea(), is(geometry));
+		assertThat(clippingReport.isFiltered(), is(IS_NOT_FILTERED));
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testConstructorWithNullGeometryShouldFail()
-                            throws Exception {
-        new ResponseClippingReport( null, true );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testConstructorWithNullGeometryShouldFail() throws Exception {
+		new ResponseClippingReport(null, true);
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testConstructorWithFailureShouldFail()
-                            throws Exception {
-        new ResponseClippingReport( null );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testConstructorWithFailureShouldFail() throws Exception {
+		new ResponseClippingReport(null);
+	}
 
-    private Geometry createGeometry() {
-        Envelope smallEnvelope = new Envelope( 5, 5.1, 48.57, 48.93 );
-        return new GeometryFactory().toGeometry( smallEnvelope );
-    }
+	private Geometry createGeometry() {
+		Envelope smallEnvelope = new Envelope(5, 5.1, 48.57, 48.93);
+		return new GeometryFactory().toGeometry(smallEnvelope);
+	}
 
-    private Matcher<String> contains( final String toCheck ) {
-        return new BaseMatcher<String>() {
+	private Matcher<String> contains(final String toCheck) {
+		return new BaseMatcher<String>() {
 
-            @Override
-            public boolean matches( Object item ) {
-                return ( (String) item ).contains( toCheck );
-            }
+			@Override
+			public boolean matches(Object item) {
+				return ((String) item).contains(toCheck);
+			}
 
-            @Override
-            public void describeTo( Description description ) {
-                description.appendText( "Should contain " + toCheck );
+			@Override
+			public void describeTo(Description description) {
+				description.appendText("Should contain " + toCheck);
 
-            }
-        };
-    }
+			}
+		};
+	}
 
 }

@@ -42,28 +42,24 @@ import org.deegree.securityproxy.request.UnsupportedRequestTypeException;
 
 /**
  * Parsing of {@link OwsRequest}s from a {@link HttpServletRequest}
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface OwsRequestParser {
 
-    /**
-     * Parses an incoming {@link HttpServletRequest} into a {@link OwsRequest}.
-     * 
-     * @param request
-     *            never <code>null</code>. Must contain the following parameters exactly once ignoring the casing:
-     *            "request" and "service". Must contain the following parameter not more than once: "coverage". May
-     *            contain the following parameter not more than once: "version".
-     * @return {@link OwsRequest}. Never <code>null</code>
-     * @throws UnsupportedRequestTypeException
-     *             when the given request does not have the correct service type
-     * @throws RequestParsingException
-     *             - an error occurred during parsing
-     */
-    OwsRequest parse( HttpServletRequest request )
-                    throws UnsupportedRequestTypeException, RequestParsingException;
+	/**
+	 * Parses an incoming {@link HttpServletRequest} into a {@link OwsRequest}.
+	 * @param request never <code>null</code>. Must contain the following parameters
+	 * exactly once ignoring the casing: "request" and "service". Must contain the
+	 * following parameter not more than once: "coverage". May contain the following
+	 * parameter not more than once: "version".
+	 * @return {@link OwsRequest}. Never <code>null</code>
+	 * @throws UnsupportedRequestTypeException when the given request does not have the
+	 * correct service type
+	 * @throws RequestParsingException - an error occurred during parsing
+	 */
+	OwsRequest parse(HttpServletRequest request) throws UnsupportedRequestTypeException, RequestParsingException;
 
 }

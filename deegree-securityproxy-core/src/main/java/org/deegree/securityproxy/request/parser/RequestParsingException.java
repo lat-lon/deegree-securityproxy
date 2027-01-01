@@ -37,22 +37,21 @@ package org.deegree.securityproxy.request.parser;
 
 /**
  * Indicates an error during parsing.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class RequestParsingException extends Exception {
 
-    private static final long serialVersionUID = -6669926938157625497L;
+	private static final long serialVersionUID = -6669926938157625497L;
 
-    public RequestParsingException() {
-        super();
-    }
+	public RequestParsingException() {
+		super();
+	}
 
-    public RequestParsingException( Throwable cause ) {
-        super( cause );
-    }
+	public RequestParsingException(Throwable cause) {
+		super(cause);
+	}
 
 }

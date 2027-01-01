@@ -51,128 +51,118 @@ import static org.deegree.securityproxy.service.commons.responsefilter.ResponseF
 import static org.deegree.securityproxy.service.commons.responsefilter.ResponseFilterUtils.isException;
 
 /**
- * The {@link AbstractResponseFilterManager} provides filtering of the {@link StatusCodeResponseBodyWrapper} of a
- * {@link OwsRequest}s.
- * 
+ * The {@link AbstractResponseFilterManager} provides filtering of the
+ * {@link StatusCodeResponseBodyWrapper} of a {@link OwsRequest}s.
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author <a href="mailto:wanhoff@lat-lon.de">Jeronimo Wanhoff</a>
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
- * 
  * @version $Revision: $, $Date: $
  */
 public abstract class AbstractResponseFilterManager implements ResponseFilterManager {
 
-    public static final String NOT_A_CORRECT_REQUEST_MSG = "Request is not supported - filtering not required.";
+	public static final String NOT_A_CORRECT_REQUEST_MSG = "Request is not supported - filtering not required.";
 
-    public static final String SERVICE_EXCEPTION_MSG = "Response is a ServiceException.";
+	public static final String SERVICE_EXCEPTION_MSG = "Response is a ServiceException.";
 
-    private static final Logger LOG = Logger.getLogger( AbstractResponseFilterManager.class );
+	private static final Logger LOG = Logger.getLogger(AbstractResponseFilterManager.class);
 
-    @Override
-    public ResponseFilterReport filterResponse( StatusCodeResponseBodyWrapper servletResponse, OwsRequest request,
-                                                Authentication auth )
-                            throws ResponseFilterException {
-        checkParameters( servletResponse, request );
-        if ( canBeFiltered( request ) ) {
-            LOG.info( "Apply filter for response of request " + request );
-            try {
-                if ( isException( servletResponse ) ) {
-                    LOG.debug( "Response contains an exception!" );
-                    copyBufferedStream( servletResponse );
-                    return new DefaultResponseFilterReport( SERVICE_EXCEPTION_MSG );
-                }
-                return applyFilter( servletResponse, request, auth );
-            } catch ( IOException e ) {
-                return handleIOException( servletResponse, e );
-            }
-        }
-        LOG.debug( "Requested service type and operation are not supported by this filter manager and will be ignored!" );
-        copyBufferedStream( servletResponse );
-        return new DefaultResponseFilterReport( NOT_A_CORRECT_REQUEST_MSG );
-    }
+	@Override
+	public ResponseFilterReport filterResponse(StatusCodeResponseBodyWrapper servletResponse, OwsRequest request,
+			Authentication auth) throws ResponseFilterException {
+		checkParameters(servletResponse, request);
+		if (canBeFiltered(request)) {
+			LOG.info("Apply filter for response of request " + request);
+			try {
+				if (isException(servletResponse)) {
+					LOG.debug("Response contains an exception!");
+					copyBufferedStream(servletResponse);
+					return new DefaultResponseFilterReport(SERVICE_EXCEPTION_MSG);
+				}
+				return applyFilter(servletResponse, request, auth);
+			}
+			catch (IOException e) {
+				return handleIOException(servletResponse, e);
+			}
+		}
+		LOG.debug("Requested service type and operation are not supported by this filter manager and will be ignored!");
+		copyBufferedStream(servletResponse);
+		return new DefaultResponseFilterReport(NOT_A_CORRECT_REQUEST_MSG);
+	}
 
-    @Override
-    public boolean canBeFiltered( OwsRequest request ) {
-        checkIfRequestIsNull( request );
-        return isCorrectServiceType( request ) && isCorrectRequestParameter( request );
-    }
+	@Override
+	public boolean canBeFiltered(OwsRequest request) {
+		checkIfRequestIsNull(request);
+		return isCorrectServiceType(request) && isCorrectRequestParameter(request);
+	}
 
-    /**
-     * Invoked if service response was not an exception.
-     * 
-     * @param response
-     *            the wrapper around the response, never <code>null</code>
-     * @param request
-     *            containing the request parameter, never <code>null</code>
-     * @param auth
-     *            the authentication of the user, never <code>null</code>
-     * @return a {@link ResponseFilterReport} containing information about the filtering, never <code>null</code>
-     * @throws ResponseFilterException
-     * @throws IOException
-     */
-    protected abstract ResponseFilterReport applyFilter( StatusCodeResponseBodyWrapper response, OwsRequest request,
-                                                         Authentication auth )
-                            throws ResponseFilterException, IOException;
+	/**
+	 * Invoked if service response was not an exception.
+	 * @param response the wrapper around the response, never <code>null</code>
+	 * @param request containing the request parameter, never <code>null</code>
+	 * @param auth the authentication of the user, never <code>null</code>
+	 * @return a {@link ResponseFilterReport} containing information about the filtering,
+	 * never <code>null</code>
+	 * @throws ResponseFilterException
+	 * @throws IOException
+	 */
+	protected abstract ResponseFilterReport applyFilter(StatusCodeResponseBodyWrapper response, OwsRequest request,
+			Authentication auth) throws ResponseFilterException, IOException;
 
-    /**
-     * Invoked when an {@link IOException} is thrown during filtering.
-     * 
-     * @param response
-     *            the wrapper around the response, never <code>null</code>
-     * @param exception
-     *            the {@link IOException} to handle, never <code>null</code>
-     * @return a DefaultResponseFilterReport containing information about the exception.
-     * @throws ResponseFilterException
-     *             - handling the {@link IOException} forces throwing an exception
-     */
-    protected abstract ResponseFilterReport handleIOException( StatusCodeResponseBodyWrapper response,
-                                                               IOException exception )
-                            throws ResponseFilterException;
+	/**
+	 * Invoked when an {@link IOException} is thrown during filtering.
+	 * @param response the wrapper around the response, never <code>null</code>
+	 * @param exception the {@link IOException} to handle, never <code>null</code>
+	 * @return a DefaultResponseFilterReport containing information about the exception.
+	 * @throws ResponseFilterException - handling the {@link IOException} forces throwing
+	 * an exception
+	 */
+	protected abstract ResponseFilterReport handleIOException(StatusCodeResponseBodyWrapper response,
+			IOException exception) throws ResponseFilterException;
 
-    /**
-     * @param request
-     *            containing the request parameter, never <code>null</code>
-     * @return <code>true</code> if service is from the supported type, <code>false</code> otherwise
-     */
-    protected abstract boolean isCorrectServiceType( OwsRequest request );
+	/**
+	 * @param request containing the request parameter, never <code>null</code>
+	 * @return <code>true</code> if service is from the supported type, <code>false</code>
+	 * otherwise
+	 */
+	protected abstract boolean isCorrectServiceType(OwsRequest request);
 
-    /**
-     * @param request
-     *            containing the request parameter, never <code>null</code>
-     * @return <code>true</code> if request parameter is a supported request, <code>false</code> otherwise
-     */
-    protected abstract boolean isCorrectRequestParameter( OwsRequest request );
+	/**
+	 * @param request containing the request parameter, never <code>null</code>
+	 * @return <code>true</code> if request parameter is a supported request,
+	 * <code>false</code> otherwise
+	 */
+	protected abstract boolean isCorrectRequestParameter(OwsRequest request);
 
-    /**
-     * Checks if request is <code>null</code>, if <code>null</code> an {@link IllegalArgumentException} is thrown.
-     * 
-     * @param request
-     * @throws IllegalArgumentException
-     *             if request is <code>null</code>
-     */
-    protected void checkIfRequestIsNull( OwsRequest request ) {
-        if ( request == null )
-            throw new IllegalArgumentException( "Request must not be null!" );
-    }
+	/**
+	 * Checks if request is <code>null</code>, if <code>null</code> an
+	 * {@link IllegalArgumentException} is thrown.
+	 * @param request
+	 * @throws IllegalArgumentException if request is <code>null</code>
+	 */
+	protected void checkIfRequestIsNull(OwsRequest request) {
+		if (request == null)
+			throw new IllegalArgumentException("Request must not be null!");
+	}
 
-    /**
-     * Checks if {@link HttpServletResponse} and {@link OwsRequest} are valid, an {@link IllegalArgumentException} is
-     * thrown, if one of the parameter is <code>null</code> or the request is not of the supported service type.
-     * 
-     * @param servletResponse
-     * @param request
-     * @throws IllegalArgumentException
-     *             - one of the parameter is <code>null</code> of service type is not supported
-     */
-    protected void checkParameters( HttpServletResponse servletResponse, OwsRequest request ) {
-        if ( servletResponse == null )
-            throw new IllegalArgumentException( "Parameter servletResponse may not be null!" );
-        if ( request == null )
-            throw new IllegalArgumentException( "Parameter request may not be null!" );
-        if ( !isCorrectServiceType( request ) )
-            throw new IllegalArgumentException( "OwsRequest of class " + request.getClass().getCanonicalName()
-                                                + " is not supported!" );
-    }
+	/**
+	 * Checks if {@link HttpServletResponse} and {@link OwsRequest} are valid, an
+	 * {@link IllegalArgumentException} is thrown, if one of the parameter is
+	 * <code>null</code> or the request is not of the supported service type.
+	 * @param servletResponse
+	 * @param request
+	 * @throws IllegalArgumentException - one of the parameter is <code>null</code> of
+	 * service type is not supported
+	 */
+	protected void checkParameters(HttpServletResponse servletResponse, OwsRequest request) {
+		if (servletResponse == null)
+			throw new IllegalArgumentException("Parameter servletResponse may not be null!");
+		if (request == null)
+			throw new IllegalArgumentException("Parameter request may not be null!");
+		if (!isCorrectServiceType(request))
+			throw new IllegalArgumentException(
+					"OwsRequest of class " + request.getClass().getCanonicalName() + " is not supported!");
+	}
 
 }

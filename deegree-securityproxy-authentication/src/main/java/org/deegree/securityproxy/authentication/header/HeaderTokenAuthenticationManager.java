@@ -43,26 +43,27 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 
 /**
  * Simple {@link ProviderManager} providing exactly one {@link AuthenticationProvider}.
- * 
- * This class is required because of problem with the configuration of a simple authentication-manager:
- * 
+ *
+ * This class is required because of problem with the configuration of a simple
+ * authentication-manager:
+ *
  * <pre>
  *   <authentication-manager alias="headerAuthenticationManager">
  *       <authentication-provider ref="headerAuthenticationProvider" />
  *      </authentication-manager>
  * </pre>
- * 
- * The encapsulated headerAuthenticationProvider is replaced by a {@link DaoAuthenticationProvider}.
- * 
+ *
+ * The encapsulated headerAuthenticationProvider is replaced by a
+ * {@link DaoAuthenticationProvider}.
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class HeaderTokenAuthenticationManager extends ProviderManager {
 
-    public HeaderTokenAuthenticationManager( AuthenticationProvider authenticationProvider ) {
-        super( Collections.singletonList( authenticationProvider ) );
-    }
-    
+	public HeaderTokenAuthenticationManager(AuthenticationProvider authenticationProvider) {
+		super(Collections.singletonList(authenticationProvider));
+	}
+
 }

@@ -74,228 +74,216 @@ import org.springframework.security.core.Authentication;
  */
 public class WcsRequestAuthorizationManagerTest {
 
-    private static final String WCS_TYPE = "wcs";
+	private static final String WCS_TYPE = "wcs";
 
-    private static final String WMS_TYPE = "wms";
+	private static final String WMS_TYPE = "wms";
 
-    private static final boolean NOT_AUTHORIZED = false;
+	private static final boolean NOT_AUTHORIZED = false;
 
-    private static final LimitedOwsServiceVersion VERSION_LESS_EQUAL_100 = new LimitedOwsServiceVersion( "<= 1.0.0" );
+	private static final LimitedOwsServiceVersion VERSION_LESS_EQUAL_100 = new LimitedOwsServiceVersion("<= 1.0.0");
 
-    private static final String SERVICE_NAME = "serviceName";
+	private static final String SERVICE_NAME = "serviceName";
 
-    private static final String COVERAGE_NAME = "layerName";
+	private static final String COVERAGE_NAME = "layerName";
 
-    private static final String INTERNAL_SERVICE_URL = "serviceUrl";
+	private static final String INTERNAL_SERVICE_URL = "serviceUrl";
 
-    private final Map<String, String[]> ADDITIONAL_KEY_VALUE_PAIRS = createAdditionalKeyValuePairs();
+	private final Map<String, String[]> ADDITIONAL_KEY_VALUE_PAIRS = createAdditionalKeyValuePairs();
 
-    private final RequestAuthorizationManager authorizationManager = new WcsRequestAuthorizationManager();
+	private final RequestAuthorizationManager authorizationManager = new WcsRequestAuthorizationManager();
 
-    @Test
-    public void testSupportsWcsRequestShouldBeSupported()
-                            throws Exception {
-        boolean isSupported = authorizationManager.supports( WcsRequest.class );
-        assertThat( isSupported, is( true ) );
-    }
+	@Test
+	public void testSupportsWcsRequestShouldBeSupported() throws Exception {
+		boolean isSupported = authorizationManager.supports(WcsRequest.class);
+		assertThat(isSupported, is(true));
+	}
 
-    @Test
-    public void testSupportsHttpServletRequestShouldBeUnsupported()
-                            throws Exception {
-        boolean isSupported = authorizationManager.supports( HttpServletRequest.class );
-        assertThat( isSupported, is( false ) );
-    }
+	@Test
+	public void testSupportsHttpServletRequestShouldBeUnsupported() throws Exception {
+		boolean isSupported = authorizationManager.supports(HttpServletRequest.class);
+		assertThat(isSupported, is(false));
+	}
 
-    @Test
-    public void testDecideWithSingleAuthorization()
-                            throws Exception {
-        Authentication authentication = mockGetCoverageAuthentication();
-        WcsRequest request = mockGetCoverageRequest();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( AUTHORIZED ) );
-    }
+	@Test
+	public void testDecideWithSingleAuthorization() throws Exception {
+		Authentication authentication = mockGetCoverageAuthentication();
+		WcsRequest request = mockGetCoverageRequest();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(AUTHORIZED));
+	}
 
-    @Test
-    public void testDecideWithMultipleAuthorizations()
-                            throws Exception {
-        Authentication authentication = mockDefaultAuthenticationWithMultiplePermissions();
-        WcsRequest request = mockGetCapabilitiesRequest();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( AUTHORIZED ) );
-    }
+	@Test
+	public void testDecideWithMultipleAuthorizations() throws Exception {
+		Authentication authentication = mockDefaultAuthenticationWithMultiplePermissions();
+		WcsRequest request = mockGetCapabilitiesRequest();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(AUTHORIZED));
+	}
 
-    @Test
-    public void testDecideGetCoverageWithNonWcsPermissions()
-                            throws Exception {
-        Authentication authentication = mockAllAuthenticationsWithNonWcsPermission();
-        WcsRequest request = mockGetCoverageRequest();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( NOT_AUTHORIZED ) );
-    }
+	@Test
+	public void testDecideGetCoverageWithNonWcsPermissions() throws Exception {
+		Authentication authentication = mockAllAuthenticationsWithNonWcsPermission();
+		WcsRequest request = mockGetCoverageRequest();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(NOT_AUTHORIZED));
+	}
 
-    @Test
-    public void testDecideGetCapabilitiesWithNonWcsPermissions()
-                            throws Exception {
-        Authentication authentication = mockAllAuthenticationsWithNonWcsPermission();
-        WcsRequest request = mockGetCapabilitiesRequest();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( NOT_AUTHORIZED ) );
-    }
+	@Test
+	public void testDecideGetCapabilitiesWithNonWcsPermissions() throws Exception {
+		Authentication authentication = mockAllAuthenticationsWithNonWcsPermission();
+		WcsRequest request = mockGetCapabilitiesRequest();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(NOT_AUTHORIZED));
+	}
 
-    @Test
-    public void testDecideDescribeCoverageWithNonWcsPermissions()
-                            throws Exception {
-        Authentication authentication = mockAllAuthenticationsWithNonWcsPermission();
-        WcsRequest request = mockDescribeCoverageRequest();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( NOT_AUTHORIZED ) );
-    }
+	@Test
+	public void testDecideDescribeCoverageWithNonWcsPermissions() throws Exception {
+		Authentication authentication = mockAllAuthenticationsWithNonWcsPermission();
+		WcsRequest request = mockDescribeCoverageRequest();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(NOT_AUTHORIZED));
+	}
 
-    @Test
-    public void testDecideMultipleAuthorizationsShouldBeRefusedCauseOfVersion()
-                            throws Exception {
-        Authentication authentication = mockDefaultAuthenticationWithMultiplePermissions();
-        WcsRequest request = mockGetCapabilitiesRequestWithUnsupportedVersion();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( NOT_AUTHORIZED ) );
-        assertThat( report.getMessage(), is( WcsRequestAuthorizationManager.GETCAPABILITIES_UNAUTHORIZED_MSG ) );
-    }
+	@Test
+	public void testDecideMultipleAuthorizationsShouldBeRefusedCauseOfVersion() throws Exception {
+		Authentication authentication = mockDefaultAuthenticationWithMultiplePermissions();
+		WcsRequest request = mockGetCapabilitiesRequestWithUnsupportedVersion();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(NOT_AUTHORIZED));
+		assertThat(report.getMessage(), is(WcsRequestAuthorizationManager.GETCAPABILITIES_UNAUTHORIZED_MSG));
+	}
 
-    @Test
-    public void testDecideSingleAuthorizationShouldBeRefusedCauseOfVersion()
-                            throws Exception {
-        Authentication authentication = mockGetCoverageAuthentication();
-        WcsRequest request = mockRequestWithUnsupportedVersion();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( NOT_AUTHORIZED ) );
-        assertThat( report.getMessage(), is( WcsRequestAuthorizationManager.GETCOVERAGE_UNAUTHORIZED_MSG ) );
+	@Test
+	public void testDecideSingleAuthorizationShouldBeRefusedCauseOfVersion() throws Exception {
+		Authentication authentication = mockGetCoverageAuthentication();
+		WcsRequest request = mockRequestWithUnsupportedVersion();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(NOT_AUTHORIZED));
+		assertThat(report.getMessage(), is(WcsRequestAuthorizationManager.GETCOVERAGE_UNAUTHORIZED_MSG));
 
-    }
+	}
 
-    @Test
-    public void testDecideSingleAuthorizationShouldBeRefusedCauseOfOperationType()
-                            throws Exception {
-        Authentication authentication = mockGetCoverageAuthentication();
-        WcsRequest request = mockRequestWithUnsupportedOperationType();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( NOT_AUTHORIZED ) );
-    }
+	@Test
+	public void testDecideSingleAuthorizationShouldBeRefusedCauseOfOperationType() throws Exception {
+		Authentication authentication = mockGetCoverageAuthentication();
+		WcsRequest request = mockRequestWithUnsupportedOperationType();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(NOT_AUTHORIZED));
+	}
 
-    @Test
-    public void testDecideSingleAuthorizationShouldBeRefusedBecauseOfCovName()
-                            throws Exception {
-        Authentication authentication = mockGetCoverageAuthentication();
-        WcsRequest request = mockRequestWithUnsupportedLayerName();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( NOT_AUTHORIZED ) );
-        assertThat( report.getMessage(), is( WcsRequestAuthorizationManager.GETCOVERAGE_UNAUTHORIZED_MSG ) );
-    }
+	@Test
+	public void testDecideSingleAuthorizationShouldBeRefusedBecauseOfCovName() throws Exception {
+		Authentication authentication = mockGetCoverageAuthentication();
+		WcsRequest request = mockRequestWithUnsupportedLayerName();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(NOT_AUTHORIZED));
+		assertThat(report.getMessage(), is(WcsRequestAuthorizationManager.GETCOVERAGE_UNAUTHORIZED_MSG));
+	}
 
-    @Test
-    public void testDecideSingleAuthorizationShouldBeRefusedBecauseOfServiceName()
-                            throws Exception {
-        Authentication authentication = mockGetCoverageAuthentication();
-        WcsRequest request = mockRequestWithUnsupportedServiceName();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
-        assertThat( report.isAuthorized(), is( NOT_AUTHORIZED ) );
-        assertThat( report.getMessage(), is( WcsRequestAuthorizationManager.GETCOVERAGE_UNAUTHORIZED_MSG ) );
-    }
+	@Test
+	public void testDecideSingleAuthorizationShouldBeRefusedBecauseOfServiceName() throws Exception {
+		Authentication authentication = mockGetCoverageAuthentication();
+		WcsRequest request = mockRequestWithUnsupportedServiceName();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
+		assertThat(report.isAuthorized(), is(NOT_AUTHORIZED));
+		assertThat(report.getMessage(), is(WcsRequestAuthorizationManager.GETCOVERAGE_UNAUTHORIZED_MSG));
+	}
 
-    @Test
-    public void testDecideSingleAuthorizationShouldIdentifyAdditionalKeyValuePairs()
-                            throws Exception {
-        Authentication authentication = mockGetCoverageAuthentication();
-        WcsRequest request = mockGetCoverageRequest();
-        AuthorizationReport report = authorizationManager.decide( authentication, request );
+	@Test
+	public void testDecideSingleAuthorizationShouldIdentifyAdditionalKeyValuePairs() throws Exception {
+		Authentication authentication = mockGetCoverageAuthentication();
+		WcsRequest request = mockGetCoverageRequest();
+		AuthorizationReport report = authorizationManager.decide(authentication, request);
 
-        String expectedAdditionalKey = "additionalKey";
-        String[] expectedAdditionalValue = { "additionalValue" };
-        Set<String> actualKeySet = report.getAdditionalKeyValuePairs().keySet();
-        String[] actualValue = report.getAdditionalKeyValuePairs().get( expectedAdditionalKey );
+		String expectedAdditionalKey = "additionalKey";
+		String[] expectedAdditionalValue = { "additionalValue" };
+		Set<String> actualKeySet = report.getAdditionalKeyValuePairs().keySet();
+		String[] actualValue = report.getAdditionalKeyValuePairs().get(expectedAdditionalKey);
 
-        assertTrue( actualKeySet.contains( expectedAdditionalKey ) );
-        assertTrue( Arrays.equals( actualValue, expectedAdditionalValue ) );
-    }
+		assertTrue(actualKeySet.contains(expectedAdditionalKey));
+		assertTrue(Arrays.equals(actualValue, expectedAdditionalValue));
+	}
 
-    private WcsRequest mockGetCoverageRequest() {
-        return mockRequest( COVERAGE_NAME, GETCOVERAGE, SERVICE_NAME, VERSION_100 );
-    }
+	private WcsRequest mockGetCoverageRequest() {
+		return mockRequest(COVERAGE_NAME, GETCOVERAGE, SERVICE_NAME, VERSION_100);
+	}
 
-    private WcsRequest mockGetCapabilitiesRequest() {
-        return mockRequest( null, GETCAPABILITIES, SERVICE_NAME, VERSION_100 );
-    }
+	private WcsRequest mockGetCapabilitiesRequest() {
+		return mockRequest(null, GETCAPABILITIES, SERVICE_NAME, VERSION_100);
+	}
 
-    private WcsRequest mockDescribeCoverageRequest() {
-        return mockRequest( null, DESCRIBECOVERAGE, SERVICE_NAME, VERSION_100 );
-    }
+	private WcsRequest mockDescribeCoverageRequest() {
+		return mockRequest(null, DESCRIBECOVERAGE, SERVICE_NAME, VERSION_100);
+	}
 
-    private WcsRequest mockGetCapabilitiesRequestWithUnsupportedVersion() {
-        return mockRequest( null, GETCAPABILITIES, SERVICE_NAME, VERSION_200 );
-    }
+	private WcsRequest mockGetCapabilitiesRequestWithUnsupportedVersion() {
+		return mockRequest(null, GETCAPABILITIES, SERVICE_NAME, VERSION_200);
+	}
 
-    private WcsRequest mockRequestWithUnsupportedVersion() {
-        return mockRequest( COVERAGE_NAME, GETCOVERAGE, SERVICE_NAME, VERSION_200 );
-    }
+	private WcsRequest mockRequestWithUnsupportedVersion() {
+		return mockRequest(COVERAGE_NAME, GETCOVERAGE, SERVICE_NAME, VERSION_200);
+	}
 
-    private WcsRequest mockRequestWithUnsupportedOperationType() {
-        return mockRequest( COVERAGE_NAME, DESCRIBECOVERAGE, SERVICE_NAME, VERSION_100 );
-    }
+	private WcsRequest mockRequestWithUnsupportedOperationType() {
+		return mockRequest(COVERAGE_NAME, DESCRIBECOVERAGE, SERVICE_NAME, VERSION_100);
+	}
 
-    private WcsRequest mockRequestWithUnsupportedLayerName() {
-        return mockRequest( "unknown", GETCOVERAGE, SERVICE_NAME, VERSION_100 );
-    }
+	private WcsRequest mockRequestWithUnsupportedLayerName() {
+		return mockRequest("unknown", GETCOVERAGE, SERVICE_NAME, VERSION_100);
+	}
 
-    private WcsRequest mockRequestWithUnsupportedServiceName() {
-        return mockRequest( COVERAGE_NAME, GETCOVERAGE, "unknown", VERSION_100 );
-    }
+	private WcsRequest mockRequestWithUnsupportedServiceName() {
+		return mockRequest(COVERAGE_NAME, GETCOVERAGE, "unknown", VERSION_100);
+	}
 
-    private WcsRequest mockRequest( String layerName, String operationType, String serviceName,
-                                    OwsServiceVersion version ) {
-        WcsRequest mock = mock( WcsRequest.class );
-        when( mock.getCoverageNames() ).thenReturn( Collections.singletonList( layerName ) );
-        when( mock.getOperationType() ).thenReturn( operationType );
-        when( mock.getServiceVersion() ).thenReturn( version );
-        when( mock.getServiceName() ).thenReturn( serviceName );
-        when( mock.getServiceType() ).thenReturn( WCS_TYPE );
-        return mock;
-    }
+	private WcsRequest mockRequest(String layerName, String operationType, String serviceName,
+			OwsServiceVersion version) {
+		WcsRequest mock = mock(WcsRequest.class);
+		when(mock.getCoverageNames()).thenReturn(Collections.singletonList(layerName));
+		when(mock.getOperationType()).thenReturn(operationType);
+		when(mock.getServiceVersion()).thenReturn(version);
+		when(mock.getServiceName()).thenReturn(serviceName);
+		when(mock.getServiceType()).thenReturn(WCS_TYPE);
+		return mock;
+	}
 
-    private Authentication mockGetCoverageAuthentication() {
-        Authentication authentication = mock( Authentication.class );
-        Collection<OwsPermission> authorities = new ArrayList<OwsPermission>();
-        authorities.add( new OwsPermission( WCS_TYPE, GETCOVERAGE, VERSION_LESS_EQUAL_100, COVERAGE_NAME,
-                                               SERVICE_NAME, INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS ) );
-        doReturn( authorities ).when( authentication ).getAuthorities();
-        return authentication;
-    }
+	private Authentication mockGetCoverageAuthentication() {
+		Authentication authentication = mock(Authentication.class);
+		Collection<OwsPermission> authorities = new ArrayList<OwsPermission>();
+		authorities.add(new OwsPermission(WCS_TYPE, GETCOVERAGE, VERSION_LESS_EQUAL_100, COVERAGE_NAME, SERVICE_NAME,
+				INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS));
+		doReturn(authorities).when(authentication).getAuthorities();
+		return authentication;
+	}
 
-    private Authentication mockDefaultAuthenticationWithMultiplePermissions() {
-        Authentication authentication = mock( Authentication.class );
-        Collection<OwsPermission> authorities = new ArrayList<OwsPermission>();
-        authorities.add( new OwsPermission( WCS_TYPE, GETCOVERAGE, VERSION_LESS_EQUAL_100, COVERAGE_NAME,
-                                               SERVICE_NAME, INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS ) );
-        authorities.add( new OwsPermission( WCS_TYPE, GETCAPABILITIES, VERSION_LESS_EQUAL_100, null, SERVICE_NAME,
-                                               INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS ) );
-        doReturn( authorities ).when( authentication ).getAuthorities();
-        return authentication;
-    }
+	private Authentication mockDefaultAuthenticationWithMultiplePermissions() {
+		Authentication authentication = mock(Authentication.class);
+		Collection<OwsPermission> authorities = new ArrayList<OwsPermission>();
+		authorities.add(new OwsPermission(WCS_TYPE, GETCOVERAGE, VERSION_LESS_EQUAL_100, COVERAGE_NAME, SERVICE_NAME,
+				INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS));
+		authorities.add(new OwsPermission(WCS_TYPE, GETCAPABILITIES, VERSION_LESS_EQUAL_100, null, SERVICE_NAME,
+				INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS));
+		doReturn(authorities).when(authentication).getAuthorities();
+		return authentication;
+	}
 
-    private Authentication mockAllAuthenticationsWithNonWcsPermission() {
-        Authentication authentication = mock( Authentication.class );
-        Collection<OwsPermission> authorities = new ArrayList<OwsPermission>();
-        authorities.add( new OwsPermission( WMS_TYPE, GETCOVERAGE, VERSION_LESS_EQUAL_100, COVERAGE_NAME,
-                                               SERVICE_NAME, INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS ) );
-        authorities.add( new OwsPermission( WMS_TYPE, GETCAPABILITIES, VERSION_LESS_EQUAL_100, null, SERVICE_NAME,
-                                               INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS ) );
-        authorities.add( new OwsPermission( WMS_TYPE, DESCRIBECOVERAGE, VERSION_LESS_EQUAL_100, null, SERVICE_NAME,
-                                               INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS ) );
-        doReturn( authorities ).when( authentication ).getAuthorities();
-        return authentication;
-    }
+	private Authentication mockAllAuthenticationsWithNonWcsPermission() {
+		Authentication authentication = mock(Authentication.class);
+		Collection<OwsPermission> authorities = new ArrayList<OwsPermission>();
+		authorities.add(new OwsPermission(WMS_TYPE, GETCOVERAGE, VERSION_LESS_EQUAL_100, COVERAGE_NAME, SERVICE_NAME,
+				INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS));
+		authorities.add(new OwsPermission(WMS_TYPE, GETCAPABILITIES, VERSION_LESS_EQUAL_100, null, SERVICE_NAME,
+				INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS));
+		authorities.add(new OwsPermission(WMS_TYPE, DESCRIBECOVERAGE, VERSION_LESS_EQUAL_100, null, SERVICE_NAME,
+				INTERNAL_SERVICE_URL, ADDITIONAL_KEY_VALUE_PAIRS));
+		doReturn(authorities).when(authentication).getAuthorities();
+		return authentication;
+	}
 
-    private Map<String, String[]> createAdditionalKeyValuePairs() {
-        Map<String, String[]> additionalKeyValuePairs = new HashMap<String, String[]>();
-        additionalKeyValuePairs.put( "additionalKey", new String[] { "additionalValue" } );
-        return additionalKeyValuePairs;
-    }
+	private Map<String, String[]> createAdditionalKeyValuePairs() {
+		Map<String, String[]> additionalKeyValuePairs = new HashMap<String, String[]>();
+		additionalKeyValuePairs.put("additionalKey", new String[] { "additionalValue" });
+		return additionalKeyValuePairs;
+	}
+
 }

@@ -61,136 +61,138 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
 
 /**
- * {@link AbstractAuthenticationProcessingFilter} implementation using a {@link AuthenticationManager} to authenticate a
- * anonymous user. All requests are authenticated. After authentication the credentials are added as parameter to the
+ * {@link AbstractAuthenticationProcessingFilter} implementation using a
+ * {@link AuthenticationManager} to authenticate a anonymous user. All requests are
+ * authenticated. After authentication the credentials are added as parameter to the
  * request.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class AddParameterAnonymousAuthenticationFilter extends AbstractAuthenticationProcessingFilter {
 
-    private static final Logger LOG = Logger.getLogger( AddParameterAnonymousAuthenticationFilter.class );
+	private static final Logger LOG = Logger.getLogger(AddParameterAnonymousAuthenticationFilter.class);
 
-    private static final String ANONYMOUS_USER = "anonymousUser";
+	private static final String ANONYMOUS_USER = "anonymousUser";
 
-    private final String parameterKey;
+	private final String parameterKey;
 
-    private final PostStrategy postStrategy;
+	private final PostStrategy postStrategy;
 
-    /**
-     * @param parameterKey
-     *            the name of the parameter added to GET requests, if <code>null</code> GET requests are not modified
-     * @param postStrategy
-     *            a strategy encapsulating how to modify post requests, if <code>null</code> POST requests are not
-     *            modified
-     */
-    public AddParameterAnonymousAuthenticationFilter( String parameterKey, PostStrategy postStrategy ) {
-        // path is not used, cause method #requiresAuthentication() authentication is overwritten!
-        super( "/unusedPath" );
-        this.parameterKey = parameterKey;
-        this.postStrategy = postStrategy;
-    }
+	/**
+	 * @param parameterKey the name of the parameter added to GET requests, if
+	 * <code>null</code> GET requests are not modified
+	 * @param postStrategy a strategy encapsulating how to modify post requests, if
+	 * <code>null</code> POST requests are not modified
+	 */
+	public AddParameterAnonymousAuthenticationFilter(String parameterKey, PostStrategy postStrategy) {
+		// path is not used, cause method #requiresAuthentication() authentication is
+		// overwritten!
+		super("/unusedPath");
+		this.parameterKey = parameterKey;
+		this.postStrategy = postStrategy;
+	}
 
-    @Override
-    public void doFilter( ServletRequest request, ServletResponse response, FilterChain chain )
-                            throws IOException, ServletException {
-        HttpServletRequest wrappedRequest = wrapRequest( (HttpServletRequest) request );
-        super.doFilter( wrappedRequest, response, chain );
-    }
+	@Override
+	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+			throws IOException, ServletException {
+		HttpServletRequest wrappedRequest = wrapRequest((HttpServletRequest) request);
+		super.doFilter(wrappedRequest, response, chain);
+	}
 
-    @Override
-    protected boolean requiresAuthentication( HttpServletRequest request, HttpServletResponse response ) {
-        return true;
-    }
+	@Override
+	protected boolean requiresAuthentication(HttpServletRequest request, HttpServletResponse response) {
+		return true;
+	}
 
-    @Override
-    public Authentication attemptAuthentication( HttpServletRequest request, HttpServletResponse response )
-                            throws AuthenticationException, IOException, ServletException {
-        Authentication authRequest = new AnonymousAuthenticationToken( ANONYMOUS_USER, ANONYMOUS_USER,
-                                                                       createAuthorityList( "ROLE_ANONYMOUS" ) );
-        return this.getAuthenticationManager().authenticate( authRequest );
-    }
+	@Override
+	public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response)
+			throws AuthenticationException, IOException, ServletException {
+		Authentication authRequest = new AnonymousAuthenticationToken(ANONYMOUS_USER, ANONYMOUS_USER,
+				createAuthorityList("ROLE_ANONYMOUS"));
+		return this.getAuthenticationManager().authenticate(authRequest);
+	}
 
-    @Override
-    protected void successfulAuthentication( HttpServletRequest request, HttpServletResponse response,
-                                             FilterChain chain, Authentication authResult )
-                            throws IOException, ServletException {
-        LOG.debug( "Authentication was successful, request will be modified if required!" );
-        String method = request.getMethod();
-        if ( isGetRequestedAndSupported( method ) )
-            addParameter( request, authResult );
-        else if ( isPostRequestedAndSupported( method ) ) {
-            modifyPostBody( request, authResult );
-        }
-        chain.doFilter( request, response );
-    }
+	@Override
+	protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain,
+			Authentication authResult) throws IOException, ServletException {
+		LOG.debug("Authentication was successful, request will be modified if required!");
+		String method = request.getMethod();
+		if (isGetRequestedAndSupported(method))
+			addParameter(request, authResult);
+		else if (isPostRequestedAndSupported(method)) {
+			modifyPostBody(request, authResult);
+		}
+		chain.doFilter(request, response);
+	}
 
-    private HttpServletRequest wrapRequest( HttpServletRequest request )
-                            throws ServletException {
-        String method = request.getMethod();
-        LOG.debug( "Retrieved " + method + " request" );
-        if ( isGetRequestedAndSupported( method ) ) {
-            LOG.debug( "Handle GET request with query string " + request.getQueryString() );
-            return new KvpRequestWrapper( request );
-        } else if ( isPostRequestedAndSupported( method ) ) {
-            LOG.debug( "Handle POST request" );
-            try {
-                return new HttpServletRequestBodyWrapper( request );
-            } catch ( IOException e ) {
-                throw new ServletException( e );
-            }
-        }
-        return request;
-    }
+	private HttpServletRequest wrapRequest(HttpServletRequest request) throws ServletException {
+		String method = request.getMethod();
+		LOG.debug("Retrieved " + method + " request");
+		if (isGetRequestedAndSupported(method)) {
+			LOG.debug("Handle GET request with query string " + request.getQueryString());
+			return new KvpRequestWrapper(request);
+		}
+		else if (isPostRequestedAndSupported(method)) {
+			LOG.debug("Handle POST request");
+			try {
+				return new HttpServletRequestBodyWrapper(request);
+			}
+			catch (IOException e) {
+				throw new ServletException(e);
+			}
+		}
+		return request;
+	}
 
-    private void addParameter( HttpServletRequest request, Authentication authResult ) {
-        String parameterValue = extractParameterValue( authResult );
-        ( (KvpRequestWrapper) request ).addParameter( parameterKey, parameterValue );
-    }
+	private void addParameter(HttpServletRequest request, Authentication authResult) {
+		String parameterValue = extractParameterValue(authResult);
+		((KvpRequestWrapper) request).addParameter(parameterKey, parameterValue);
+	}
 
-    private void modifyPostBody( HttpServletRequest request, Authentication authResult )
-                            throws IOException, ServletException {
-        String parameterValue = extractParameterValue( authResult );
-        if ( parameterValue != null && postStrategy != null ) {
-            applyPostStrategy( (HttpServletRequestBodyWrapper) request, parameterValue );
-        }
-    }
+	private void modifyPostBody(HttpServletRequest request, Authentication authResult)
+			throws IOException, ServletException {
+		String parameterValue = extractParameterValue(authResult);
+		if (parameterValue != null && postStrategy != null) {
+			applyPostStrategy((HttpServletRequestBodyWrapper) request, parameterValue);
+		}
+	}
 
-    private void applyPostStrategy( HttpServletRequestBodyWrapper requestWrapper, String parameterValue )
-                            throws ServletException, IOException {
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        ServletInputStream requestAsStream = requestWrapper.getInputStream();
-        try {
-            postStrategy.modifyPostRequest( requestAsStream, outputStream, parameterValue );
-            outputStream.flush();
-            ByteArrayInputStream modifiedRequest = new ByteArrayInputStream( outputStream.toByteArray() );
-            requestWrapper.renewInputStream( modifiedRequest );
-        } catch ( XMLStreamException e ) {
-            throw new ServletException( e );
-        } finally {
-            closeQuietly( outputStream );
-            closeQuietly( requestAsStream );
-        }
-    }
+	private void applyPostStrategy(HttpServletRequestBodyWrapper requestWrapper, String parameterValue)
+			throws ServletException, IOException {
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		ServletInputStream requestAsStream = requestWrapper.getInputStream();
+		try {
+			postStrategy.modifyPostRequest(requestAsStream, outputStream, parameterValue);
+			outputStream.flush();
+			ByteArrayInputStream modifiedRequest = new ByteArrayInputStream(outputStream.toByteArray());
+			requestWrapper.renewInputStream(modifiedRequest);
+		}
+		catch (XMLStreamException e) {
+			throw new ServletException(e);
+		}
+		finally {
+			closeQuietly(outputStream);
+			closeQuietly(requestAsStream);
+		}
+	}
 
-    private String extractParameterValue( Authentication authResult ) {
-        Object credentials = authResult.getCredentials();
-        if ( credentials != null && credentials instanceof String ) {
-            LOG.debug( "authentication parameter " + parameterKey + "=" + credentials );
-            return (String) credentials;
-        }
-        return null;
-    }
+	private String extractParameterValue(Authentication authResult) {
+		Object credentials = authResult.getCredentials();
+		if (credentials != null && credentials instanceof String) {
+			LOG.debug("authentication parameter " + parameterKey + "=" + credentials);
+			return (String) credentials;
+		}
+		return null;
+	}
 
-    private boolean isGetRequestedAndSupported( String method ) {
-        return "GET".equals( method ) && parameterKey != null && !parameterKey.isEmpty();
-    }
+	private boolean isGetRequestedAndSupported(String method) {
+		return "GET".equals(method) && parameterKey != null && !parameterKey.isEmpty();
+	}
 
-    private boolean isPostRequestedAndSupported( String method ) {
-        return "POST".equals( method ) && postStrategy != null;
-    }
+	private boolean isPostRequestedAndSupported(String method) {
+		return "POST".equals(method) && postStrategy != null;
+	}
 
 }

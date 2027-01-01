@@ -45,55 +45,48 @@ import org.junit.Test;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class GeometryFilterInfoTest {
 
-    private final String COVERAGE_NAME = "coverageName";
+	private final String COVERAGE_NAME = "coverageName";
 
-    private final String GEOMETRY = "geometryAsString";
+	private final String GEOMETRY = "geometryAsString";
 
-    @Test
-    public void testConstructorWcsGeometryFilterInfo()
-                            throws Exception {
-        GeometryFilterInfo wcsGeometryFilterInfo = new GeometryFilterInfo( COVERAGE_NAME, GEOMETRY );
-        assertThat( wcsGeometryFilterInfo.getLayerName(), is( COVERAGE_NAME ) );
-        assertThat( wcsGeometryFilterInfo.getGeometryString(), is( GEOMETRY ) );
-    }
+	@Test
+	public void testConstructorWcsGeometryFilterInfo() throws Exception {
+		GeometryFilterInfo wcsGeometryFilterInfo = new GeometryFilterInfo(COVERAGE_NAME, GEOMETRY);
+		assertThat(wcsGeometryFilterInfo.getLayerName(), is(COVERAGE_NAME));
+		assertThat(wcsGeometryFilterInfo.getGeometryString(), is(GEOMETRY));
+	}
 
-    @Test
-    public void testConstructorWcsGeometryFilterInfoWithNullGeometry()
-                            throws Exception {
-        GeometryFilterInfo wcsGeometryFilterInfo = new GeometryFilterInfo( COVERAGE_NAME, null );
-        assertThat( wcsGeometryFilterInfo.getLayerName(), is( COVERAGE_NAME ) );
-        assertThat( wcsGeometryFilterInfo.getGeometryString(), is( nullValue() ) );
-    }
+	@Test
+	public void testConstructorWcsGeometryFilterInfoWithNullGeometry() throws Exception {
+		GeometryFilterInfo wcsGeometryFilterInfo = new GeometryFilterInfo(COVERAGE_NAME, null);
+		assertThat(wcsGeometryFilterInfo.getLayerName(), is(COVERAGE_NAME));
+		assertThat(wcsGeometryFilterInfo.getGeometryString(), is(nullValue()));
+	}
 
-    @Test
-    public void testConstructorWcsGeometryFilterInfoWithoutGeometry()
-                            throws Exception {
-        GeometryFilterInfo wcsGeometryFilterInfo = new GeometryFilterInfo( COVERAGE_NAME );
-        assertThat( wcsGeometryFilterInfo.getLayerName(), is( COVERAGE_NAME ) );
-        assertThat( wcsGeometryFilterInfo.getGeometryString(), is( nullValue() ) );
-    }
+	@Test
+	public void testConstructorWcsGeometryFilterInfoWithoutGeometry() throws Exception {
+		GeometryFilterInfo wcsGeometryFilterInfo = new GeometryFilterInfo(COVERAGE_NAME);
+		assertThat(wcsGeometryFilterInfo.getLayerName(), is(COVERAGE_NAME));
+		assertThat(wcsGeometryFilterInfo.getGeometryString(), is(nullValue()));
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testConstructorWcsGeometryFilterInfoWithNullCoverageNameShouldFail()
-                            throws Exception {
-        new GeometryFilterInfo( null );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testConstructorWcsGeometryFilterInfoWithNullCoverageNameShouldFail() throws Exception {
+		new GeometryFilterInfo(null);
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testConstructorWcsGeometryFilterInfoWithNullCoverageNameAndGeoemtryShouldFail()
-                            throws Exception {
-        new GeometryFilterInfo( null, null );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testConstructorWcsGeometryFilterInfoWithNullCoverageNameAndGeoemtryShouldFail() throws Exception {
+		new GeometryFilterInfo(null, null);
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testConstructorWcsGeometryFilterInfoWithEmptyCoverageNameShouldFail()
-                            throws Exception {
-        new GeometryFilterInfo( "" );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testConstructorWcsGeometryFilterInfoWithEmptyCoverageNameShouldFail() throws Exception {
+		new GeometryFilterInfo("");
+	}
 
 }

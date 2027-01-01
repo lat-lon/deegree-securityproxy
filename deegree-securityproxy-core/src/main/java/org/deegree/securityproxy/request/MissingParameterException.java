@@ -37,40 +37,37 @@ package org.deegree.securityproxy.request;
 
 /**
  * Indicates a missing parameter.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class MissingParameterException extends Exception {
 
-    private static final long serialVersionUID = 700971509230918880L;
+	private static final long serialVersionUID = 700971509230918880L;
 
-    private String parameterName;
+	private String parameterName;
 
-    /**
-     * @param parameterName
-     *            name of the missing parameter
-     */
-    public MissingParameterException( String parameterName ) {
-        super( "Parameter " + parameterName + " is missing!" );
-        this.parameterName = parameterName;
-    }
+	/**
+	 * @param parameterName name of the missing parameter
+	 */
+	public MissingParameterException(String parameterName) {
+		super("Parameter " + parameterName + " is missing!");
+		this.parameterName = parameterName;
+	}
 
-    /**
-     * @return the name of the missing parameter
-     */
-    public String getParameterName() {
-        return parameterName;
-    }
+	/**
+	 * @return the name of the missing parameter
+	 */
+	public String getParameterName() {
+		return parameterName;
+	}
 
-    /**
-     * @param parameterName
-     *            name of the missing parameter
-     */
-    public void setParameterName( String parameterName ) {
-        this.parameterName = parameterName;
-    }
+	/**
+	 * @param parameterName name of the missing parameter
+	 */
+	public void setParameterName(String parameterName) {
+		this.parameterName = parameterName;
+	}
 
 }

@@ -71,128 +71,128 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
 
 /**
- * Concrete implementation to clip geotiffs. The image dimension is kept as in the original image as well as the geotiff
- * header values. Invisible areas are cropped and in the image stored as no data values.
- * 
+ * Concrete implementation to clip geotiffs. The image dimension is kept as in the
+ * original image as well as the geotiff header values. Invisible areas are cropped and in
+ * the image stored as no data values.
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class GeotiffClipper implements ImageClipper {
 
-    private static final Logger LOG = Logger.getLogger( GeotiffClipper.class );
+	private static final Logger LOG = Logger.getLogger(GeotiffClipper.class);
 
-    private final CoordinateReferenceSystem visibleAreaCrs;
+	private final CoordinateReferenceSystem visibleAreaCrs;
 
-    public GeotiffClipper() throws NoSuchAuthorityCodeException, FactoryException {
-        visibleAreaCrs = decode( "EPSG:4326", true );
-    }
+	public GeotiffClipper() throws NoSuchAuthorityCodeException, FactoryException {
+		visibleAreaCrs = decode("EPSG:4326", true);
+	}
 
-    @Override
-    public ResponseClippingReport calculateClippedImage( InputStream imageToClip, Geometry visibleArea,
-                                                         OutputStream destination, OwsRequest request )
-                            throws IllegalArgumentException, ClippingException {
-        checkRequiredParameters( imageToClip, destination );
+	@Override
+	public ResponseClippingReport calculateClippedImage(InputStream imageToClip, Geometry visibleArea,
+			OutputStream destination, OwsRequest request) throws IllegalArgumentException, ClippingException {
+		checkRequiredParameters(imageToClip, destination);
 
-        try {
-            File imageToClipAsFile = writeToTempFile( imageToClip );
-            GeoTiffReader reader = new GeoTiffReader( imageToClipAsFile );
+		try {
+			File imageToClipAsFile = writeToTempFile(imageToClip);
+			GeoTiffReader reader = new GeoTiffReader(imageToClipAsFile);
 
-            CoordinateReferenceSystem imgCrs = reader.getCrs();
-            Geometry visibleAreaInImageCrs = transformGeometry( visibleAreaCrs, visibleArea, imgCrs );
+			CoordinateReferenceSystem imgCrs = reader.getCrs();
+			Geometry visibleAreaInImageCrs = transformGeometry(visibleAreaCrs, visibleArea, imgCrs);
 
-            GridCoverage2D geotiff = reader.read( null );
-            IIOMetadataNode metadataRootNode = reader.getMetadata().getRootNode();
+			GridCoverage2D geotiff = reader.read(null);
+			IIOMetadataNode metadataRootNode = reader.getMetadata().getRootNode();
 
-            GeoTiffWriterModified writer = new GeoTiffWriterModified( destination );
-            writer.setIIOMetadata( metadataRootNode );
+			GeoTiffWriterModified writer = new GeoTiffWriterModified(destination);
+			writer.setIIOMetadata(metadataRootNode);
 
-            Geometry imgEnvelope = convertImageEnvelopeToGeometry( reader );
-            if ( isClippingRequired( imgEnvelope, visibleAreaInImageCrs ) ) {
-                LOG.debug( "Clipping is required!" );
-                GridCoverage2D clippedGeotiff = calculateClippedGeotiff( visibleAreaInImageCrs, geotiff, imgEnvelope );
-                writer.write( clippedGeotiff, null );
-                Geometry imageGeometry = convertImageEnvelopeToGeometry( reader );
-                Geometry visibleAreaAfterClipping = calculateGeometryVisibleAfterClipping( imageGeometry,
-                                                                                       visibleAreaInImageCrs );
-                LOG.debug( "Visible area after clipping: " + visibleAreaAfterClipping );
-                Geometry visibleAreaAfterClippingInOriginalCrs = transformGeometry( visibleAreaCrs,
-                                                                                            visibleAreaAfterClipping,
-                                                                                            imgCrs );
-                return new ResponseClippingReport( visibleAreaAfterClippingInOriginalCrs, true );
-            } else {
-                LOG.debug( "Clipping is not required!" );
-                writer.write( geotiff, null );
-                Geometry imageEnvelopeInOriginalCrs = transformGeometry( visibleAreaCrs, imgEnvelope, imgCrs );
-                return new ResponseClippingReport( imageEnvelopeInOriginalCrs, false );
-            }
-        } catch ( Exception e ) {
-            LOG.error( "An error occured during clipping the image!", e );
-            throw new ClippingException( e );
-        }
-    }
+			Geometry imgEnvelope = convertImageEnvelopeToGeometry(reader);
+			if (isClippingRequired(imgEnvelope, visibleAreaInImageCrs)) {
+				LOG.debug("Clipping is required!");
+				GridCoverage2D clippedGeotiff = calculateClippedGeotiff(visibleAreaInImageCrs, geotiff, imgEnvelope);
+				writer.write(clippedGeotiff, null);
+				Geometry imageGeometry = convertImageEnvelopeToGeometry(reader);
+				Geometry visibleAreaAfterClipping = calculateGeometryVisibleAfterClipping(imageGeometry,
+						visibleAreaInImageCrs);
+				LOG.debug("Visible area after clipping: " + visibleAreaAfterClipping);
+				Geometry visibleAreaAfterClippingInOriginalCrs = transformGeometry(visibleAreaCrs,
+						visibleAreaAfterClipping, imgCrs);
+				return new ResponseClippingReport(visibleAreaAfterClippingInOriginalCrs, true);
+			}
+			else {
+				LOG.debug("Clipping is not required!");
+				writer.write(geotiff, null);
+				Geometry imageEnvelopeInOriginalCrs = transformGeometry(visibleAreaCrs, imgEnvelope, imgCrs);
+				return new ResponseClippingReport(imageEnvelopeInOriginalCrs, false);
+			}
+		}
+		catch (Exception e) {
+			LOG.error("An error occured during clipping the image!", e);
+			throw new ClippingException(e);
+		}
+	}
 
-    // TODO: dirty hack! coverage should be read from input stream directly
-    private File writeToTempFile( InputStream coverageToClip )
-                            throws IOException {
-        File tempFile = createTempFile( "imageToClip", ".tif" );
-        LOG.trace( "Response image was written into file: " + tempFile.getAbsolutePath() );
-        FileOutputStream output = new FileOutputStream( tempFile );
-        copy( coverageToClip, output );
-        output.close();
-        return tempFile;
-    }
+	// TODO: dirty hack! coverage should be read from input stream directly
+	private File writeToTempFile(InputStream coverageToClip) throws IOException {
+		File tempFile = createTempFile("imageToClip", ".tif");
+		LOG.trace("Response image was written into file: " + tempFile.getAbsolutePath());
+		FileOutputStream output = new FileOutputStream(tempFile);
+		copy(coverageToClip, output);
+		output.close();
+		return tempFile;
+	}
 
-    private void checkRequiredParameters( InputStream imageToClip, OutputStream toWriteImage )
-                            throws IllegalArgumentException {
-        if ( imageToClip == null )
-            throw new IllegalArgumentException( "Image to clip must not be null!" );
-        if ( toWriteImage == null )
-            throw new IllegalArgumentException( "Output stream to write image to must not be null!" );
-    }
+	private void checkRequiredParameters(InputStream imageToClip, OutputStream toWriteImage)
+			throws IllegalArgumentException {
+		if (imageToClip == null)
+			throw new IllegalArgumentException("Image to clip must not be null!");
+		if (toWriteImage == null)
+			throw new IllegalArgumentException("Output stream to write image to must not be null!");
+	}
 
-    private GridCoverage2D calculateClippedGeotiff( Geometry visibleAreaInImageCrs, GridCoverage2D geotiffToWrite,
-                                                    Geometry imageEnvelope ) {
-        GridCoverage2D modifiedCoverageToWrite;
-        if ( visibleAreaInImageCrs.intersects( imageEnvelope ) ) {
-            modifiedCoverageToWrite = executeCropping( geotiffToWrite, visibleAreaInImageCrs );
-        } else {
-            modifiedCoverageToWrite = executeRescalingToNull( geotiffToWrite );
-        }
-        return executeResampling( modifiedCoverageToWrite, geotiffToWrite );
-    }
+	private GridCoverage2D calculateClippedGeotiff(Geometry visibleAreaInImageCrs, GridCoverage2D geotiffToWrite,
+			Geometry imageEnvelope) {
+		GridCoverage2D modifiedCoverageToWrite;
+		if (visibleAreaInImageCrs.intersects(imageEnvelope)) {
+			modifiedCoverageToWrite = executeCropping(geotiffToWrite, visibleAreaInImageCrs);
+		}
+		else {
+			modifiedCoverageToWrite = executeRescalingToNull(geotiffToWrite);
+		}
+		return executeResampling(modifiedCoverageToWrite, geotiffToWrite);
+	}
 
-    private GridCoverage2D executeCropping( GridCoverage2D coverageToWrite, Geometry croppingArea ) {
-        Crop crop = new Crop();
-        ParameterValueGroup cropParameters = crop.getParameters();
-        cropParameters.parameter( "Source" ).setValue( coverageToWrite );
-        cropParameters.parameter( "ROI" ).setValue( croppingArea );
-        return (GridCoverage2D) crop.doOperation( cropParameters, null );
-    }
+	private GridCoverage2D executeCropping(GridCoverage2D coverageToWrite, Geometry croppingArea) {
+		Crop crop = new Crop();
+		ParameterValueGroup cropParameters = crop.getParameters();
+		cropParameters.parameter("Source").setValue(coverageToWrite);
+		cropParameters.parameter("ROI").setValue(croppingArea);
+		return (GridCoverage2D) crop.doOperation(cropParameters, null);
+	}
 
-    private GridCoverage2D executeResampling( GridCoverage2D coverageToWrite, GridCoverage2D coverageToGetGeometry ) {
-        Resample resample = new Resample();
-        ParameterValueGroup resampleParameters = resample.getParameters();
-        resampleParameters.parameter( "Source" ).setValue( coverageToWrite );
-        resampleParameters.parameter( "GridGeometry" ).setValue( coverageToGetGeometry.getGridGeometry() );
-        return (GridCoverage2D) resample.doOperation( resampleParameters, null );
-    }
+	private GridCoverage2D executeResampling(GridCoverage2D coverageToWrite, GridCoverage2D coverageToGetGeometry) {
+		Resample resample = new Resample();
+		ParameterValueGroup resampleParameters = resample.getParameters();
+		resampleParameters.parameter("Source").setValue(coverageToWrite);
+		resampleParameters.parameter("GridGeometry").setValue(coverageToGetGeometry.getGridGeometry());
+		return (GridCoverage2D) resample.doOperation(resampleParameters, null);
+	}
 
-    private GridCoverage2D executeRescalingToNull( GridCoverage2D coverageToWrite ) {
-        Rescale rescale = new Rescale();
-        ParameterValueGroup rescaleParameters = rescale.getParameters();
-        rescaleParameters.parameter( "Source" ).setValue( coverageToWrite );
-        rescaleParameters.parameter( "constants" ).setValue( new double[] { 0 } );
-        return (GridCoverage2D) rescale.doOperation( rescaleParameters, null );
-    }
+	private GridCoverage2D executeRescalingToNull(GridCoverage2D coverageToWrite) {
+		Rescale rescale = new Rescale();
+		ParameterValueGroup rescaleParameters = rescale.getParameters();
+		rescaleParameters.parameter("Source").setValue(coverageToWrite);
+		rescaleParameters.parameter("constants").setValue(new double[] { 0 });
+		return (GridCoverage2D) rescale.doOperation(rescaleParameters, null);
+	}
 
-    private Geometry convertImageEnvelopeToGeometry( GeoTiffReader reader ) {
-        GeometryFactory geometryFactory = new GeometryFactory();
-        GeneralEnvelope imageEnvelope = reader.getOriginalEnvelope();
-        ReferencedEnvelope envelope = new ReferencedEnvelope( imageEnvelope );
-        return geometryFactory.toGeometry( envelope );
-    }
+	private Geometry convertImageEnvelopeToGeometry(GeoTiffReader reader) {
+		GeometryFactory geometryFactory = new GeometryFactory();
+		GeneralEnvelope imageEnvelope = reader.getOriginalEnvelope();
+		ReferencedEnvelope envelope = new ReferencedEnvelope(imageEnvelope);
+		return geometryFactory.toGeometry(envelope);
+	}
 
 }

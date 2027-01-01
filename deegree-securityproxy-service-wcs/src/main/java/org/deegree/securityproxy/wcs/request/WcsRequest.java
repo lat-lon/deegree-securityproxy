@@ -45,87 +45,74 @@ import org.deegree.securityproxy.request.OwsServiceVersion;
 
 /**
  * Encapsulates a WCS request.
- * 
+ *
  * @author <a href="erben@lat-lon.de">Alexander Erben</a>
  * @author last edited by: $Author: erben $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WcsRequest extends OwsRequest {
 
-    private static final String WCS_TYPE = "wcs";
+	private static final String WCS_TYPE = "wcs";
 
-    private final String serviceName;
+	private final String serviceName;
 
-    private final List<String> coverageNames;
+	private final List<String> coverageNames;
 
-    /**
-     * Instantiates a new {@link WcsRequest} with an empty {@link List} of coverage names.
-     * 
-     * @param operationType
-     *            the type of the operation, never <code>null</code>
-     * @param serviceVersion
-     *            the version of the service, never <code>null</code>
-     * @param serviceName
-     *            the name of the service, never <code>null</code>
-     */
-    public WcsRequest( String operationType, OwsServiceVersion serviceVersion, String serviceName ) {
-        this( operationType, serviceVersion, Collections.<String> emptyList(), serviceName );
-    }
+	/**
+	 * Instantiates a new {@link WcsRequest} with an empty {@link List} of coverage names.
+	 * @param operationType the type of the operation, never <code>null</code>
+	 * @param serviceVersion the version of the service, never <code>null</code>
+	 * @param serviceName the name of the service, never <code>null</code>
+	 */
+	public WcsRequest(String operationType, OwsServiceVersion serviceVersion, String serviceName) {
+		this(operationType, serviceVersion, Collections.<String>emptyList(), serviceName);
+	}
 
-    /**
-     * Instantiates a new {@link WcsRequest} with an single coverage name.
-     * 
-     * @param operationType
-     *            the type of the operation, never <code>null</code>
-     * @param serviceVersion
-     *            the version of the service, never <code>null</code>
-     * @param coverageName
-     *            the name of the coverage, never <code>null</code>
-     * @param serviceName
-     *            the name of the service, never <code>null</code>
-     */
-    public WcsRequest( String operationType, OwsServiceVersion serviceVersion, String coverageName, String serviceName ) {
-        this( operationType, serviceVersion, singletonList( coverageName ), serviceName );
-    }
+	/**
+	 * Instantiates a new {@link WcsRequest} with an single coverage name.
+	 * @param operationType the type of the operation, never <code>null</code>
+	 * @param serviceVersion the version of the service, never <code>null</code>
+	 * @param coverageName the name of the coverage, never <code>null</code>
+	 * @param serviceName the name of the service, never <code>null</code>
+	 */
+	public WcsRequest(String operationType, OwsServiceVersion serviceVersion, String coverageName, String serviceName) {
+		this(operationType, serviceVersion, singletonList(coverageName), serviceName);
+	}
 
-    /**
-     * Instantiates a new {@link WcsRequest}.
-     * 
-     * @param operationType
-     *            the type of the operation, never <code>null</code>
-     * @param serviceVersion
-     *            the version of the service, never <code>null</code>
-     * @param coverageNames
-     *            a {@link List} of coverage names, may be empty but never <code>null</code>
-     * @param serviceName
-     *            the name of the service, never <code>null</code>
-     */
-    public WcsRequest( String operationType, OwsServiceVersion serviceVersion, List<String> coverageNames,
-                       String serviceName ) {
-        super( WCS_TYPE, operationType, serviceVersion );
-        this.coverageNames = coverageNames;
-        this.serviceName = serviceName;
-    }
+	/**
+	 * Instantiates a new {@link WcsRequest}.
+	 * @param operationType the type of the operation, never <code>null</code>
+	 * @param serviceVersion the version of the service, never <code>null</code>
+	 * @param coverageNames a {@link List} of coverage names, may be empty but never
+	 * <code>null</code>
+	 * @param serviceName the name of the service, never <code>null</code>
+	 */
+	public WcsRequest(String operationType, OwsServiceVersion serviceVersion, List<String> coverageNames,
+			String serviceName) {
+		super(WCS_TYPE, operationType, serviceVersion);
+		this.coverageNames = coverageNames;
+		this.serviceName = serviceName;
+	}
 
-    /**
-     * @return the serviceName, never <code>null</code>
-     */
-    public String getServiceName() {
-        return serviceName;
-    }
+	/**
+	 * @return the serviceName, never <code>null</code>
+	 */
+	public String getServiceName() {
+		return serviceName;
+	}
 
-    /**
-     * @return the coverageNames as unmodifiable list, may be empty but never <code>null</code>
-     */
-    public List<String> getCoverageNames() {
-        return Collections.unmodifiableList( coverageNames );
-    }
+	/**
+	 * @return the coverageNames as unmodifiable list, may be empty but never
+	 * <code>null</code>
+	 */
+	public List<String> getCoverageNames() {
+		return Collections.unmodifiableList(coverageNames);
+	}
 
-    @Override
-    public String toString() {
-        return "WcsRequest [operationType=" + getOperationType() + ", serviceVersion=" + getServiceVersion()
-               + ", coverageNames=" + coverageNames + ", serviceName=" + serviceName + "]";
-    }
+	@Override
+	public String toString() {
+		return "WcsRequest [operationType=" + getOperationType() + ", serviceVersion=" + getServiceVersion()
+				+ ", coverageNames=" + coverageNames + ", serviceName=" + serviceName + "]";
+	}
 
 }

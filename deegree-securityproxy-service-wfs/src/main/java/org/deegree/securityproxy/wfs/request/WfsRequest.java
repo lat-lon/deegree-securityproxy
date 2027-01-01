@@ -39,20 +39,19 @@ import org.deegree.securityproxy.request.OwsRequest;
 import org.deegree.securityproxy.request.OwsServiceVersion;
 
 /**
- * 
+ *
  * Encapsulates a WFS Request
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WfsRequest extends OwsRequest {
 
-    private static final String WFS_TYPE = "wfs";
+	private static final String WFS_TYPE = "wfs";
 
-    public WfsRequest( String operationType, OwsServiceVersion serviceVersion ) {
-        super( WFS_TYPE, operationType, serviceVersion );
-    }
+	public WfsRequest(String operationType, OwsServiceVersion serviceVersion) {
+		super(WFS_TYPE, operationType, serviceVersion);
+	}
 
 }

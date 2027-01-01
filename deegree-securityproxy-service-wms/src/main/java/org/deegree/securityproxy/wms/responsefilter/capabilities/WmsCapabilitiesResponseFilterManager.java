@@ -47,32 +47,31 @@ import org.deegree.securityproxy.wms.request.WmsRequest;
 
 /**
  * {@link ResponseFilterManager} filtering WMS capabilities documents by user permissions.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WmsCapabilitiesResponseFilterManager extends AbstractCapabilitiesResponseFilterManager {
 
-    /**
-     * @param capabilitiesFilter
-     *            used to filter the capabilities, never <code>null</code>
-     * @param decisionMakerCreator
-     *            used to create the {@link DecisionMaker}, never <code>null</code>
-     */
-    public WmsCapabilitiesResponseFilterManager( XmlFilter capabilitiesFilter, XmlModificationManagerCreator decisionMakerCreator ) {
-        super( capabilitiesFilter, decisionMakerCreator );
-    }
+	/**
+	 * @param capabilitiesFilter used to filter the capabilities, never <code>null</code>
+	 * @param decisionMakerCreator used to create the {@link DecisionMaker}, never
+	 * <code>null</code>
+	 */
+	public WmsCapabilitiesResponseFilterManager(XmlFilter capabilitiesFilter,
+			XmlModificationManagerCreator decisionMakerCreator) {
+		super(capabilitiesFilter, decisionMakerCreator);
+	}
 
-    @Override
-    protected boolean isCorrectServiceType( OwsRequest owsRequest ) {
-        return WmsRequest.class.equals( owsRequest.getClass() );
-    }
+	@Override
+	protected boolean isCorrectServiceType(OwsRequest owsRequest) {
+		return WmsRequest.class.equals(owsRequest.getClass());
+	}
 
-    @Override
-    protected boolean isCorrectRequestParameter( OwsRequest owsRequest ) {
-        return GETCAPABILITIES.equalsIgnoreCase( owsRequest.getOperationType() );
-    }
+	@Override
+	protected boolean isCorrectRequestParameter(OwsRequest owsRequest) {
+		return GETCAPABILITIES.equalsIgnoreCase(owsRequest.getOperationType());
+	}
 
 }

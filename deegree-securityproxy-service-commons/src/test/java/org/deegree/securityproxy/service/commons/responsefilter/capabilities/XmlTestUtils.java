@@ -53,39 +53,36 @@ import org.deegree.securityproxy.filter.StatusCodeResponseBodyWrapper;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class XmlTestUtils {
 
-    public static StatusCodeResponseBodyWrapper mockResponse( String originalXmlFileName,
-                                                              ByteArrayOutputStream filteredStream )
-                            throws IOException {
-        StatusCodeResponseBodyWrapper mockedServletResponse = mock( StatusCodeResponseBodyWrapper.class );
-        InputStream resourceToFilter = XmlTestUtils.class.getResourceAsStream( originalXmlFileName );
-        when( mockedServletResponse.getBufferedStream() ).thenReturn( resourceToFilter );
-        ServletOutputStream stream = createStream( filteredStream );
-        when( mockedServletResponse.getRealOutputStream() ).thenReturn( stream );
-        return mockedServletResponse;
-    }
+	public static StatusCodeResponseBodyWrapper mockResponse(String originalXmlFileName,
+			ByteArrayOutputStream filteredStream) throws IOException {
+		StatusCodeResponseBodyWrapper mockedServletResponse = mock(StatusCodeResponseBodyWrapper.class);
+		InputStream resourceToFilter = XmlTestUtils.class.getResourceAsStream(originalXmlFileName);
+		when(mockedServletResponse.getBufferedStream()).thenReturn(resourceToFilter);
+		ServletOutputStream stream = createStream(filteredStream);
+		when(mockedServletResponse.getRealOutputStream()).thenReturn(stream);
+		return mockedServletResponse;
+	}
 
-    public static Source expectedXml( String expectedFile ) {
-        return new StreamSource( XmlFilterTest.class.getResourceAsStream( expectedFile ) );
-    }
+	public static Source expectedXml(String expectedFile) {
+		return new StreamSource(XmlFilterTest.class.getResourceAsStream(expectedFile));
+	}
 
-    public static Source asXml( ByteArrayOutputStream bufferingStream ) {
-        return the( new StreamSource( new ByteArrayInputStream( bufferingStream.toByteArray() ) ) );
-    }
+	public static Source asXml(ByteArrayOutputStream bufferingStream) {
+		return the(new StreamSource(new ByteArrayInputStream(bufferingStream.toByteArray())));
+	}
 
-    private static ServletOutputStream createStream( final ByteArrayOutputStream bufferingStream ) {
-        ServletOutputStream stream = new ServletOutputStream() {
-            @Override
-            public void write( int b )
-                                    throws IOException {
-                bufferingStream.write( b );
-            }
-        };
-        return stream;
-    }
+	private static ServletOutputStream createStream(final ByteArrayOutputStream bufferingStream) {
+		ServletOutputStream stream = new ServletOutputStream() {
+			@Override
+			public void write(int b) throws IOException {
+				bufferingStream.write(b);
+			}
+		};
+		return stream;
+	}
 
 }

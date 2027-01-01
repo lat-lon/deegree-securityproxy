@@ -16,15 +16,14 @@ import static org.mockito.Mockito.mock;
  *
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
- *
  * @version $Revision: $, $Date: $
  */
 public class WfsServiceManagerIServiceManagerTest extends ServiceManagerAbstractTest {
 
-    @Override
-    protected ServiceManager createServiceManager() {
-        return new WfsServiceManager( mock( OwsRequestParser.class ), mock( List.class ),
-                        mock( ServiceExceptionWrapper.class ), mock( Map.class ) );
-    }
+	@Override
+	protected ServiceManager createServiceManager() {
+		return new WfsServiceManager(mock(OwsRequestParser.class), mock(List.class),
+				mock(ServiceExceptionWrapper.class), mock(Map.class));
+	}
 
 }

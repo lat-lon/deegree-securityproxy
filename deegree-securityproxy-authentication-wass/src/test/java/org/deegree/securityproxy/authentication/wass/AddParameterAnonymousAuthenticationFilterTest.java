@@ -66,179 +66,170 @@ import org.springframework.security.core.Authentication;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class AddParameterAnonymousAuthenticationFilterTest {
 
-    private static final String PARAMETER_KEY = "paramKey";
+	private static final String PARAMETER_KEY = "paramKey";
 
-    private static final String PARAMETER_VALUE = "paramValue";
+	private static final String PARAMETER_VALUE = "paramValue";
 
-    @Test
-    public void testDoFilterWithGetRequest()
-                            throws Exception {
-        AddParameterAnonymousAuthenticationFilter filter = createFilter( PARAMETER_VALUE );
-        FilterChain filterChain = mockChain();
-        HttpServletResponse response = mockResponse();
-        filter.doFilter( mockGetRequest(), response, filterChain );
+	@Test
+	public void testDoFilterWithGetRequest() throws Exception {
+		AddParameterAnonymousAuthenticationFilter filter = createFilter(PARAMETER_VALUE);
+		FilterChain filterChain = mockChain();
+		HttpServletResponse response = mockResponse();
+		filter.doFilter(mockGetRequest(), response, filterChain);
 
-        ArgumentCaptor<ServletRequest> argument = ArgumentCaptor.forClass( ServletRequest.class );
-        verify( filterChain ).doFilter( argument.capture(), eq( response ) );
-        KvpRequestWrapper passedRequest = (KvpRequestWrapper) argument.getValue();
+		ArgumentCaptor<ServletRequest> argument = ArgumentCaptor.forClass(ServletRequest.class);
+		verify(filterChain).doFilter(argument.capture(), eq(response));
+		KvpRequestWrapper passedRequest = (KvpRequestWrapper) argument.getValue();
 
-        assertThat( passedRequest.getParameter( PARAMETER_KEY ), is( PARAMETER_VALUE ) );
-    }
+		assertThat(passedRequest.getParameter(PARAMETER_KEY), is(PARAMETER_VALUE));
+	}
 
-    @Test
-    public void testDoFilterWithGetRequestWithoutGetSupport()
-                            throws Exception {
-        AddParameterAnonymousAuthenticationFilter filter = createFilterWithPostSupport( PARAMETER_VALUE );
-        FilterChain filterChain = mockChain();
-        HttpServletResponse response = mockResponse();
-        HttpServletRequest request = mockGetRequest();
-        filter.doFilter( request, response, filterChain );
+	@Test
+	public void testDoFilterWithGetRequestWithoutGetSupport() throws Exception {
+		AddParameterAnonymousAuthenticationFilter filter = createFilterWithPostSupport(PARAMETER_VALUE);
+		FilterChain filterChain = mockChain();
+		HttpServletResponse response = mockResponse();
+		HttpServletRequest request = mockGetRequest();
+		filter.doFilter(request, response, filterChain);
 
-        verify( filterChain ).doFilter( request, response );
-    }
+		verify(filterChain).doFilter(request, response);
+	}
 
-    @Test
-    public void testDoFilterWithGetRequestAndNullAuthenticationCredentials()
-                            throws Exception {
-        AddParameterAnonymousAuthenticationFilter filter = createFilter( null );
-        FilterChain filterChain = mockChain();
-        HttpServletResponse response = mockResponse();
-        filter.doFilter( mockGetRequest(), response, filterChain );
+	@Test
+	public void testDoFilterWithGetRequestAndNullAuthenticationCredentials() throws Exception {
+		AddParameterAnonymousAuthenticationFilter filter = createFilter(null);
+		FilterChain filterChain = mockChain();
+		HttpServletResponse response = mockResponse();
+		filter.doFilter(mockGetRequest(), response, filterChain);
 
-        ArgumentCaptor<ServletRequest> argument = ArgumentCaptor.forClass( ServletRequest.class );
-        verify( filterChain ).doFilter( argument.capture(), eq( response ) );
-        KvpRequestWrapper passedRequest = (KvpRequestWrapper) argument.getValue();
+		ArgumentCaptor<ServletRequest> argument = ArgumentCaptor.forClass(ServletRequest.class);
+		verify(filterChain).doFilter(argument.capture(), eq(response));
+		KvpRequestWrapper passedRequest = (KvpRequestWrapper) argument.getValue();
 
-        assertThat( passedRequest.getParameter( PARAMETER_KEY ), is( nullValue() ) );
-    }
+		assertThat(passedRequest.getParameter(PARAMETER_KEY), is(nullValue()));
+	}
 
-    @Test
-    public void testDoFilterWithPostRequest()
-                            throws Exception {
-        AddParameterAnonymousAuthenticationFilter filter = createFilter( PARAMETER_VALUE );
-        FilterChain filterChain = mockChain();
-        HttpServletResponse response = mockResponse();
+	@Test
+	public void testDoFilterWithPostRequest() throws Exception {
+		AddParameterAnonymousAuthenticationFilter filter = createFilter(PARAMETER_VALUE);
+		FilterChain filterChain = mockChain();
+		HttpServletResponse response = mockResponse();
 
-        filter.doFilter( mockPostRequest(), response, filterChain );
+		filter.doFilter(mockPostRequest(), response, filterChain);
 
-        ArgumentCaptor<ServletRequest> argument = ArgumentCaptor.forClass( ServletRequest.class );
-        verify( filterChain ).doFilter( argument.capture(), eq( response ) );
-        HttpServletRequest passedRequest = (HttpServletRequest) argument.getValue();
+		ArgumentCaptor<ServletRequest> argument = ArgumentCaptor.forClass(ServletRequest.class);
+		verify(filterChain).doFilter(argument.capture(), eq(response));
+		HttpServletRequest passedRequest = (HttpServletRequest) argument.getValue();
 
-        String requestAsString = IOUtils.toString( passedRequest.getInputStream() );
+		String requestAsString = IOUtils.toString(passedRequest.getInputStream());
 
-        assertThat( requestAsString, is( PARAMETER_VALUE ) );
-    }
+		assertThat(requestAsString, is(PARAMETER_VALUE));
+	}
 
-    @Test
-    public void testDoFilterWithPostRequestWithoutPostSupport()
-                            throws Exception {
-        AddParameterAnonymousAuthenticationFilter filter = createFilterWithGetSupport( PARAMETER_VALUE );
-        FilterChain filterChain = mockChain();
-        HttpServletResponse response = mockResponse();
+	@Test
+	public void testDoFilterWithPostRequestWithoutPostSupport() throws Exception {
+		AddParameterAnonymousAuthenticationFilter filter = createFilterWithGetSupport(PARAMETER_VALUE);
+		FilterChain filterChain = mockChain();
+		HttpServletResponse response = mockResponse();
 
-        HttpServletRequest request = mockPostRequest();
-        filter.doFilter( request, response, filterChain );
+		HttpServletRequest request = mockPostRequest();
+		filter.doFilter(request, response, filterChain);
 
-        verify( filterChain ).doFilter( request, response );
-    }
+		verify(filterChain).doFilter(request, response);
+	}
 
-    @Test
-    public void testDoFilterWithUnsupportedMethod()
-                            throws Exception {
-        String parameterValue = "paramValue";
-        AddParameterAnonymousAuthenticationFilter filter = createFilterWithGetSupport( parameterValue );
-        FilterChain filterChain = mockChain();
-        HttpServletResponse response = mockResponse();
-        HttpServletRequest request = mockRequest( "PUT" );
-        filter.doFilter( request, response, filterChain );
+	@Test
+	public void testDoFilterWithUnsupportedMethod() throws Exception {
+		String parameterValue = "paramValue";
+		AddParameterAnonymousAuthenticationFilter filter = createFilterWithGetSupport(parameterValue);
+		FilterChain filterChain = mockChain();
+		HttpServletResponse response = mockResponse();
+		HttpServletRequest request = mockRequest("PUT");
+		filter.doFilter(request, response, filterChain);
 
-        verify( filterChain ).doFilter( request, response );
-    }
+		verify(filterChain).doFilter(request, response);
+	}
 
-    private HttpServletRequest mockGetRequest() {
-        return mockRequest( "GET" );
-    }
+	private HttpServletRequest mockGetRequest() {
+		return mockRequest("GET");
+	}
 
-    private HttpServletRequest mockPostRequest()
-                            throws IOException {
-        HttpServletRequest postRequest = mockRequest( "POST" );
-        final ByteArrayInputStream inputStream = new ByteArrayInputStream( "oldValue".getBytes() );
-        ServletInputStream servletInputStream = new ServletInputStream() {
-            @Override
-            public int read()
-                                    throws IOException {
-                return inputStream.read();
-            }
-        };
-        when( postRequest.getInputStream() ).thenReturn( servletInputStream );
-        return postRequest;
-    }
+	private HttpServletRequest mockPostRequest() throws IOException {
+		HttpServletRequest postRequest = mockRequest("POST");
+		final ByteArrayInputStream inputStream = new ByteArrayInputStream("oldValue".getBytes());
+		ServletInputStream servletInputStream = new ServletInputStream() {
+			@Override
+			public int read() throws IOException {
+				return inputStream.read();
+			}
+		};
+		when(postRequest.getInputStream()).thenReturn(servletInputStream);
+		return postRequest;
+	}
 
-    private HttpServletRequest mockRequest( String method ) {
-        HttpServletRequest mock = mock( HttpServletRequest.class );
-        when( mock.getMethod() ).thenReturn( method );
-        return mock;
-    }
+	private HttpServletRequest mockRequest(String method) {
+		HttpServletRequest mock = mock(HttpServletRequest.class);
+		when(mock.getMethod()).thenReturn(method);
+		return mock;
+	}
 
-    private HttpServletResponse mockResponse() {
-        return mock( HttpServletResponse.class );
-    }
+	private HttpServletResponse mockResponse() {
+		return mock(HttpServletResponse.class);
+	}
 
-    private FilterChain mockChain() {
-        return mock( FilterChain.class );
-    }
+	private FilterChain mockChain() {
+		return mock(FilterChain.class);
+	}
 
-    private AddParameterAnonymousAuthenticationFilter createFilter( String credentials ) {
-        PostStrategy postStrategy = createPostStrategy( credentials );
-        return createFilter( PARAMETER_KEY, postStrategy, credentials );
-    }
+	private AddParameterAnonymousAuthenticationFilter createFilter(String credentials) {
+		PostStrategy postStrategy = createPostStrategy(credentials);
+		return createFilter(PARAMETER_KEY, postStrategy, credentials);
+	}
 
-    private AddParameterAnonymousAuthenticationFilter createFilterWithGetSupport( String credentials ) {
-        return createFilter( PARAMETER_KEY, null, credentials );
-    }
+	private AddParameterAnonymousAuthenticationFilter createFilterWithGetSupport(String credentials) {
+		return createFilter(PARAMETER_KEY, null, credentials);
+	}
 
-    private AddParameterAnonymousAuthenticationFilter createFilterWithPostSupport( String credentials ) {
-        PostStrategy postStrategy = createPostStrategy( credentials );
-        return createFilter( null, postStrategy, credentials );
-    }
+	private AddParameterAnonymousAuthenticationFilter createFilterWithPostSupport(String credentials) {
+		PostStrategy postStrategy = createPostStrategy(credentials);
+		return createFilter(null, postStrategy, credentials);
+	}
 
-    private AddParameterAnonymousAuthenticationFilter createFilter( String parameterKey, PostStrategy postStrategy,
-                                                                    String credentials ) {
-        AddParameterAnonymousAuthenticationFilter filter = new AddParameterAnonymousAuthenticationFilter( parameterKey,
-                                                                                                          postStrategy );
-        AuthenticationManager authenticationManager = mockAuthentication( credentials );
-        filter.setAuthenticationManager( authenticationManager );
-        return filter;
-    }
+	private AddParameterAnonymousAuthenticationFilter createFilter(String parameterKey, PostStrategy postStrategy,
+			String credentials) {
+		AddParameterAnonymousAuthenticationFilter filter = new AddParameterAnonymousAuthenticationFilter(parameterKey,
+				postStrategy);
+		AuthenticationManager authenticationManager = mockAuthentication(credentials);
+		filter.setAuthenticationManager(authenticationManager);
+		return filter;
+	}
 
-    private PostStrategy createPostStrategy( final String credentials ) {
-        PostStrategy postStrategy = new PostStrategy() {
-            @Override
-            public void modifyPostRequest( InputStream originalStream, OutputStream modifiedStream,
-                                           String parameterValue )
-                                    throws XMLStreamException {
-                try {
-                    modifiedStream.write( credentials.getBytes() );
-                } catch ( IOException e ) {
-                    e.printStackTrace();
-                }
-            }
-        };
-        return postStrategy;
-    }
+	private PostStrategy createPostStrategy(final String credentials) {
+		PostStrategy postStrategy = new PostStrategy() {
+			@Override
+			public void modifyPostRequest(InputStream originalStream, OutputStream modifiedStream,
+					String parameterValue) throws XMLStreamException {
+				try {
+					modifiedStream.write(credentials.getBytes());
+				}
+				catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+		};
+		return postStrategy;
+	}
 
-    private AuthenticationManager mockAuthentication( String credentials ) {
-        AuthenticationManager authenticationManager = mock( AuthenticationManager.class );
-        Authentication resultAuthentication = mock( Authentication.class );
-        when( resultAuthentication.getCredentials() ).thenReturn( credentials );
-        when( authenticationManager.authenticate( any( Authentication.class ) ) ).thenReturn( resultAuthentication );
-        return authenticationManager;
-    }
+	private AuthenticationManager mockAuthentication(String credentials) {
+		AuthenticationManager authenticationManager = mock(AuthenticationManager.class);
+		Authentication resultAuthentication = mock(Authentication.class);
+		when(resultAuthentication.getCredentials()).thenReturn(credentials);
+		when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(resultAuthentication);
+		return authenticationManager;
+	}
 
 }
