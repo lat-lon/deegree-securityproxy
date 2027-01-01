@@ -4,7 +4,7 @@
   <groupId>org.deegree</groupId>
   <artifactId>deegree-securityproxy</artifactId>
   <packaging>pom</packaging>
-  <version>1.7-SNAPSHOT</version>
+  <version>1.7.0</version>
   <name>deegree security proxy</name>
   <description>deegree security proxy (DSP) is lightweight security framework for protecting OGC Web Services</description>
   <url>https://github.com/lat-lon/deegree-securityproxy</url>
@@ -329,7 +329,7 @@
     <connection>scm:git:git@github.com:lat-lon/deegree-securityproxy.git</connection>
     <developerConnection>scm:git:git@github.com:lat-lon/deegree-securityproxy.git</developerConnection>
     <url>https://github.com/lat-lon/deegree-securityproxy</url>
-    <tag>HEAD</tag>
+    <tag>deegree-securityproxy-1.7.0</tag>
   </scm>
 
   <repositories>
