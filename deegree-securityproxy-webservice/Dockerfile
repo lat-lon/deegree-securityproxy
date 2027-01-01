@@ -16,4 +16,4 @@ LABEL maintainer="lat/lon GmbH <info@lat-lon.de>" \
     "org.opencontainers.image.revision"="${VCS_REF}" \
 	"org.opencontainers.image.vendor"="lat/lon GmbH"
 
-ADD target/deegree-securityproxy-webservice-*.war /usr/local/tomcat/webapps/
+ADD target/deegree-securityproxy-webservice-*.war /usr/local/tomcat/webapps/deegree-securityproxy.war
