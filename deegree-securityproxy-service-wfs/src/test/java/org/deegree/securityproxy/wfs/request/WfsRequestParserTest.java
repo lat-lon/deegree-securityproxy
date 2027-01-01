@@ -46,34 +46,31 @@ import org.junit.Test;
 
 /**
  * Tests for {@link WfsRequestParser}.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WfsRequestParserTest {
 
-    private final OwsRequestParser parser = new WfsRequestParser();
+	private final OwsRequestParser parser = new WfsRequestParser();
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testParsePutRequestShouldThrowException()
-                    throws Exception {
-        HttpServletRequest putRequest = mockPutRequest();
-        parser.parse( putRequest );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testParsePutRequestShouldThrowException() throws Exception {
+		HttpServletRequest putRequest = mockPutRequest();
+		parser.parse(putRequest);
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testParseWithNullShouldThrowException()
-                    throws Exception {
-        parser.parse( null );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testParseWithNullShouldThrowException() throws Exception {
+		parser.parse(null);
+	}
 
-    private HttpServletRequest mockPutRequest() {
-        HttpServletRequest request = mock( HttpServletRequest.class );
-        doReturn( "PUT" ).when( request ).getMethod();
-        return request;
-    }
+	private HttpServletRequest mockPutRequest() {
+		HttpServletRequest request = mock(HttpServletRequest.class);
+		doReturn("PUT").when(request).getMethod();
+		return request;
+	}
 
 }

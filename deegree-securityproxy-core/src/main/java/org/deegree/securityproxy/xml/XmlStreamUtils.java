@@ -43,39 +43,35 @@ import javax.xml.stream.XMLStreamReader;
 
 /**
  * Contains some useful methods to process xml streams.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public final class XmlStreamUtils {
 
-    private XmlStreamUtils() {
-    }
+	private XmlStreamUtils() {
+	}
 
-    /**
-     * Creates {@link javax.xml.stream.XMLStreamReader} of a {@link InputStream}. The start document is already skipped.
-     * 
-     * @param inputStream
-     *            never <code>null</code>
-     * @return reader the {@link XMLStreamReader} from the passed {@link InputStream}, never <code>null</code>
-     * @throws XMLStreamException
-     *             - input stream could not be parsed as xml
-     */
-    public static XMLStreamReader createReader( InputStream inputStream )
-                    throws XMLStreamException {
-        XMLInputFactory factory = XMLInputFactory.newInstance();
-        XMLStreamReader reader = factory.createXMLStreamReader( inputStream );
-        skipStartDocument( reader );
-        return reader;
-    }
+	/**
+	 * Creates {@link javax.xml.stream.XMLStreamReader} of a {@link InputStream}. The
+	 * start document is already skipped.
+	 * @param inputStream never <code>null</code>
+	 * @return reader the {@link XMLStreamReader} from the passed {@link InputStream},
+	 * never <code>null</code>
+	 * @throws XMLStreamException - input stream could not be parsed as xml
+	 */
+	public static XMLStreamReader createReader(InputStream inputStream) throws XMLStreamException {
+		XMLInputFactory factory = XMLInputFactory.newInstance();
+		XMLStreamReader reader = factory.createXMLStreamReader(inputStream);
+		skipStartDocument(reader);
+		return reader;
+	}
 
-    private static void skipStartDocument( XMLStreamReader parser )
-                    throws XMLStreamException {
-        while ( !parser.isStartElement() ) {
-            parser.nextTag();
-        }
-    }
+	private static void skipStartDocument(XMLStreamReader parser) throws XMLStreamException {
+		while (!parser.isStartElement()) {
+			parser.nextTag();
+		}
+	}
 
 }

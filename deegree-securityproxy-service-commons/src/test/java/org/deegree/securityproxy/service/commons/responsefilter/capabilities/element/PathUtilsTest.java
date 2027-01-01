@@ -55,217 +55,201 @@ import org.junit.Test;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class PathUtilsTest {
 
-    private static final XMLEventFactory EVENT_FACTORY = XMLEventFactory.newFactory();
+	private static final XMLEventFactory EVENT_FACTORY = XMLEventFactory.newFactory();
 
-    private static final String NS_URL = "http://testUrl.de";
+	private static final String NS_URL = "http://testUrl.de";
 
-    @Test
-    public void testIsPathMatchingWithSimpleMatchingPath()
-                    throws Exception {
-        boolean isMatching = PathUtils.isPathMatching( createSimplePath(), createLongerVisitedElements() );
+	@Test
+	public void testIsPathMatchingWithSimpleMatchingPath() throws Exception {
+		boolean isMatching = PathUtils.isPathMatching(createSimplePath(), createLongerVisitedElements());
 
-        assertThat( isMatching, is( false ) );
-    }
+		assertThat(isMatching, is(false));
+	}
 
-    @Test
-    public void testIsPathMatchingWithNotMatchingPath()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createSimplePath(), createSimpleVisitedElements() );
+	@Test
+	public void testIsPathMatchingWithNotMatchingPath() throws Exception {
+		boolean isMatching = isPathMatching(createSimplePath(), createSimpleVisitedElements());
 
-        assertThat( isMatching, is( true ) );
-    }
+		assertThat(isMatching, is(true));
+	}
 
-    @Test
-    public void testIsPathMatchingWithMatchingLongPath()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createLongerPath(), createLongerVisitedElements() );
+	@Test
+	public void testIsPathMatchingWithMatchingLongPath() throws Exception {
+		boolean isMatching = isPathMatching(createLongerPath(), createLongerVisitedElements());
 
-        assertThat( isMatching, is( true ) );
-    }
+		assertThat(isMatching, is(true));
+	}
 
-    @Test
-    public void testIsPathMatchingWithMatchingPathWithNamespace()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createSimplePathWithNamespace(),
-                                             createSimpleVisitedElementsWithNamespace() );
+	@Test
+	public void testIsPathMatchingWithMatchingPathWithNamespace() throws Exception {
+		boolean isMatching = isPathMatching(createSimplePathWithNamespace(),
+				createSimpleVisitedElementsWithNamespace());
 
-        assertThat( isMatching, is( true ) );
-    }
+		assertThat(isMatching, is(true));
+	}
 
-    @Test
-    public void testIsPathMatchingWithNotMatchingPathWithNamespace()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createSimplePathWithNamespace(), createSimpleVisitedElements() );
+	@Test
+	public void testIsPathMatchingWithNotMatchingPathWithNamespace() throws Exception {
+		boolean isMatching = isPathMatching(createSimplePathWithNamespace(), createSimpleVisitedElements());
 
-        assertThat( isMatching, is( false ) );
-    }
+		assertThat(isMatching, is(false));
+	}
 
-    @Test
-    public void testIsPathMatchingWithMatchingPathAttribute()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createSimplePathWithAttribute(),
-                                             createSimpleVisitedElementsWithAttribute() );
+	@Test
+	public void testIsPathMatchingWithMatchingPathAttribute() throws Exception {
+		boolean isMatching = isPathMatching(createSimplePathWithAttribute(),
+				createSimpleVisitedElementsWithAttribute());
 
-        assertThat( isMatching, is( true ) );
-    }
+		assertThat(isMatching, is(true));
+	}
 
-    @Test
-    public void testIsPathMatchingWithNotMatchingPathWithAttribute()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createSimplePathWithAttribute(), createSimpleVisitedElements() );
+	@Test
+	public void testIsPathMatchingWithNotMatchingPathWithAttribute() throws Exception {
+		boolean isMatching = isPathMatching(createSimplePathWithAttribute(), createSimpleVisitedElements());
 
-        assertThat( isMatching, is( false ) );
-    }
+		assertThat(isMatching, is(false));
+	}
 
-    @Test
-    public void testIsPathMatchingWithMatchingPathAttributeWithouValue()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createSimplePathWithAttributeWithoutValue(),
-                                             createSimpleVisitedElementsWithAttribute( "xValue" ) );
+	@Test
+	public void testIsPathMatchingWithMatchingPathAttributeWithouValue() throws Exception {
+		boolean isMatching = isPathMatching(createSimplePathWithAttributeWithoutValue(),
+				createSimpleVisitedElementsWithAttribute("xValue"));
 
-        assertThat( isMatching, is( true ) );
-    }
+		assertThat(isMatching, is(true));
+	}
 
-    @Test
-    public void testIsPathMatchingWithMatchingPathNamespaceAndAttribute()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createSimplePathWithNamespaceAndAttribute(),
-                                             createSimpleVisitedElementsWithNamespaceAndAttribute() );
+	@Test
+	public void testIsPathMatchingWithMatchingPathNamespaceAndAttribute() throws Exception {
+		boolean isMatching = isPathMatching(createSimplePathWithNamespaceAndAttribute(),
+				createSimpleVisitedElementsWithNamespaceAndAttribute());
 
-        assertThat( isMatching, is( true ) );
-    }
+		assertThat(isMatching, is(true));
+	}
 
-    @Test
-    public void testIsPathMatchingWithNotMatchingPathWithNamespaceAndAttribute()
-                    throws Exception {
-        boolean isMatching = isPathMatching( createSimplePathWithNamespaceAndAttribute(), createSimpleVisitedElements() );
+	@Test
+	public void testIsPathMatchingWithNotMatchingPathWithNamespaceAndAttribute() throws Exception {
+		boolean isMatching = isPathMatching(createSimplePathWithNamespaceAndAttribute(), createSimpleVisitedElements());
 
-        assertThat( isMatching, is( false ) );
-    }
+		assertThat(isMatching, is(false));
+	}
 
-    @Test
-    public void testIsAttributeMatchingShouldNotMatch()
-                    throws Exception {
-        boolean isAttributeMatching = isAttributeMatching( createAttribute( "zAtt", "http://zUri" ), "aAtt",
-                                                           "http://aUri" );
+	@Test
+	public void testIsAttributeMatchingShouldNotMatch() throws Exception {
+		boolean isAttributeMatching = isAttributeMatching(createAttribute("zAtt", "http://zUri"), "aAtt",
+				"http://aUri");
 
-        assertThat( isAttributeMatching, is( false ) );
-    }
+		assertThat(isAttributeMatching, is(false));
+	}
 
-    @Test
-    public void testIsAttributeMatchingShouldMatch()
-                    throws Exception {
-        boolean isAttributeMatching = isAttributeMatching( createAttribute( "aAtt", "http://aUri" ), "aAtt",
-                                                           "http://aUri" );
+	@Test
+	public void testIsAttributeMatchingShouldMatch() throws Exception {
+		boolean isAttributeMatching = isAttributeMatching(createAttribute("aAtt", "http://aUri"), "aAtt",
+				"http://aUri");
 
-        assertThat( isAttributeMatching, is( true ) );
-    }
+		assertThat(isAttributeMatching, is(true));
+	}
 
-    @Test
-    public void testIsAttributeMatchingWithoutNamespaceShouldMatch()
-                    throws Exception {
-        boolean isAttributeMatching = isAttributeMatching( createAttribute( "aAtt", null ), "aAtt", null );
+	@Test
+	public void testIsAttributeMatchingWithoutNamespaceShouldMatch() throws Exception {
+		boolean isAttributeMatching = isAttributeMatching(createAttribute("aAtt", null), "aAtt", null);
 
-        assertThat( isAttributeMatching, is( true ) );
-    }
+		assertThat(isAttributeMatching, is(true));
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testIsAttributeMatchingNullAttributeShouldFail()
-                    throws Exception {
-        isAttributeMatching( null, "aAtt", "http://aUri" );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testIsAttributeMatchingNullAttributeShouldFail() throws Exception {
+		isAttributeMatching(null, "aAtt", "http://aUri");
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testIsAttributeMatchingNullAttributeNameShouldFail()
-                    throws Exception {
-        isAttributeMatching( createAttribute( "aAtt", "http://aUri" ), null, "http://aUri" );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testIsAttributeMatchingNullAttributeNameShouldFail() throws Exception {
+		isAttributeMatching(createAttribute("aAtt", "http://aUri"), null, "http://aUri");
+	}
 
-    private List<ElementPathStep> createSimplePath() {
-        List<ElementPathStep> path = new ArrayList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( "A" ) ) );
-        return path;
-    }
+	private List<ElementPathStep> createSimplePath() {
+		List<ElementPathStep> path = new ArrayList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName("A")));
+		return path;
+	}
 
-    private List<ElementPathStep> createLongerPath() {
-        List<ElementPathStep> path = new ArrayList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( "A" ) ) );
-        path.add( new ElementPathStep( new QName( "B" ) ) );
-        path.add( new ElementPathStep( new QName( "c" ) ) );
-        path.add( new ElementPathStep( new QName( "d" ) ) );
-        return path;
-    }
+	private List<ElementPathStep> createLongerPath() {
+		List<ElementPathStep> path = new ArrayList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName("A")));
+		path.add(new ElementPathStep(new QName("B")));
+		path.add(new ElementPathStep(new QName("c")));
+		path.add(new ElementPathStep(new QName("d")));
+		return path;
+	}
 
-    private List<ElementPathStep> createSimplePathWithNamespace() {
-        List<ElementPathStep> path = new ArrayList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( NS_URL, "A" ) ) );
-        return path;
-    }
+	private List<ElementPathStep> createSimplePathWithNamespace() {
+		List<ElementPathStep> path = new ArrayList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName(NS_URL, "A")));
+		return path;
+	}
 
-    private List<ElementPathStep> createSimplePathWithAttribute() {
-        List<ElementPathStep> path = new ArrayList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( "A" ), new QName( "zAtt" ), "zValue" ) );
-        return path;
-    }
+	private List<ElementPathStep> createSimplePathWithAttribute() {
+		List<ElementPathStep> path = new ArrayList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName("A"), new QName("zAtt"), "zValue"));
+		return path;
+	}
 
-    private List<ElementPathStep> createSimplePathWithAttributeWithoutValue() {
-        List<ElementPathStep> path = new ArrayList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( "A" ), new QName( "zAtt" ) ) );
-        return path;
-    }
+	private List<ElementPathStep> createSimplePathWithAttributeWithoutValue() {
+		List<ElementPathStep> path = new ArrayList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName("A"), new QName("zAtt")));
+		return path;
+	}
 
-    private List<ElementPathStep> createSimplePathWithNamespaceAndAttribute() {
-        List<ElementPathStep> path = new ArrayList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( NS_URL, "A" ), new QName( "zAtt" ), "zValue" ) );
-        return path;
-    }
+	private List<ElementPathStep> createSimplePathWithNamespaceAndAttribute() {
+		List<ElementPathStep> path = new ArrayList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName(NS_URL, "A"), new QName("zAtt"), "zValue"));
+		return path;
+	}
 
-    private List<StartElement> createSimpleVisitedElements() {
-        List<StartElement> startElements = new ArrayList<StartElement>();
-        startElements.add( EVENT_FACTORY.createStartElement( new QName( "A" ), null, null ) );
-        return startElements;
-    }
+	private List<StartElement> createSimpleVisitedElements() {
+		List<StartElement> startElements = new ArrayList<StartElement>();
+		startElements.add(EVENT_FACTORY.createStartElement(new QName("A"), null, null));
+		return startElements;
+	}
 
-    private List<StartElement> createSimpleVisitedElementsWithNamespace() {
-        List<StartElement> startElements = new ArrayList<StartElement>();
-        startElements.add( EVENT_FACTORY.createStartElement( new QName( NS_URL, "A" ), null, null ) );
-        return startElements;
-    }
+	private List<StartElement> createSimpleVisitedElementsWithNamespace() {
+		List<StartElement> startElements = new ArrayList<StartElement>();
+		startElements.add(EVENT_FACTORY.createStartElement(new QName(NS_URL, "A"), null, null));
+		return startElements;
+	}
 
-    private List<StartElement> createSimpleVisitedElementsWithAttribute() {
-        return createSimpleVisitedElementsWithAttribute( "zValue" );
-    }
+	private List<StartElement> createSimpleVisitedElementsWithAttribute() {
+		return createSimpleVisitedElementsWithAttribute("zValue");
+	}
 
-    private List<StartElement> createSimpleVisitedElementsWithAttribute( String value ) {
-        List<StartElement> startElements = new ArrayList<StartElement>();
-        Iterator<Attribute> attributes = singletonList( EVENT_FACTORY.createAttribute( "zAtt", "zValue" ) ).iterator();
-        startElements.add( EVENT_FACTORY.createStartElement( new QName( "A" ), attributes, null ) );
-        return startElements;
-    }
+	private List<StartElement> createSimpleVisitedElementsWithAttribute(String value) {
+		List<StartElement> startElements = new ArrayList<StartElement>();
+		Iterator<Attribute> attributes = singletonList(EVENT_FACTORY.createAttribute("zAtt", "zValue")).iterator();
+		startElements.add(EVENT_FACTORY.createStartElement(new QName("A"), attributes, null));
+		return startElements;
+	}
 
-    private List<StartElement> createSimpleVisitedElementsWithNamespaceAndAttribute() {
-        List<StartElement> startElements = new ArrayList<StartElement>();
-        Iterator<Attribute> attributes = singletonList( EVENT_FACTORY.createAttribute( "zAtt", "zValue" ) ).iterator();
-        startElements.add( EVENT_FACTORY.createStartElement( new QName( NS_URL, "A" ), attributes, null ) );
-        return startElements;
-    }
+	private List<StartElement> createSimpleVisitedElementsWithNamespaceAndAttribute() {
+		List<StartElement> startElements = new ArrayList<StartElement>();
+		Iterator<Attribute> attributes = singletonList(EVENT_FACTORY.createAttribute("zAtt", "zValue")).iterator();
+		startElements.add(EVENT_FACTORY.createStartElement(new QName(NS_URL, "A"), attributes, null));
+		return startElements;
+	}
 
-    private Attribute createAttribute( String name, String namespace ) {
-        return EVENT_FACTORY.createAttribute( new QName( namespace, name ), "value" );
-    }
+	private Attribute createAttribute(String name, String namespace) {
+		return EVENT_FACTORY.createAttribute(new QName(namespace, name), "value");
+	}
 
-    private List<StartElement> createLongerVisitedElements() {
-        List<StartElement> startElements = new ArrayList<StartElement>();
-        startElements.add( EVENT_FACTORY.createStartElement( new QName( "A" ), null, null ) );
-        startElements.add( EVENT_FACTORY.createStartElement( new QName( "B" ), null, null ) );
-        startElements.add( EVENT_FACTORY.createStartElement( new QName( "c" ), null, null ) );
-        startElements.add( EVENT_FACTORY.createStartElement( new QName( "d" ), null, null ) );
-        return startElements;
-    }
+	private List<StartElement> createLongerVisitedElements() {
+		List<StartElement> startElements = new ArrayList<StartElement>();
+		startElements.add(EVENT_FACTORY.createStartElement(new QName("A"), null, null));
+		startElements.add(EVENT_FACTORY.createStartElement(new QName("B"), null, null));
+		startElements.add(EVENT_FACTORY.createStartElement(new QName("c"), null, null));
+		startElements.add(EVENT_FACTORY.createStartElement(new QName("d"), null, null));
+		return startElements;
+	}
 
 }

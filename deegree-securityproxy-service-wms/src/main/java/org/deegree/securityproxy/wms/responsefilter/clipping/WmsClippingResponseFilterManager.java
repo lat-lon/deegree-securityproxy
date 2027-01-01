@@ -47,51 +47,49 @@ import org.deegree.securityproxy.wms.request.WmsRequest;
 
 /**
  * Provides filtering of {@link WmsRequest}s.
- * 
+ *
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WmsClippingResponseFilterManager extends AbstractClippingResponseFilterManager {
 
-    /**
-     * Instantiates a new {@link WmsClippingResponseFilterManager} with default exception body (DEFAULT_BODY) and status
-     * code (DEFAULT_STATUS_CODE).
-     */
-    public WmsClippingResponseFilterManager( ImageClipper imageClipper, GeometryRetriever geometryRetriever ) {
-        super( imageClipper, geometryRetriever );
-    }
+	/**
+	 * Instantiates a new {@link WmsClippingResponseFilterManager} with default exception
+	 * body (DEFAULT_BODY) and status code (DEFAULT_STATUS_CODE).
+	 */
+	public WmsClippingResponseFilterManager(ImageClipper imageClipper, GeometryRetriever geometryRetriever) {
+		super(imageClipper, geometryRetriever);
+	}
 
-    /**
-     * Instantiates a new {@link WmsClippingResponseFilterManager} with the passed exception body and status code.
-     * 
-     * @param pathToExceptionFile
-     *            if null or not available, the default exception body (DEFAULT_BODY) is used
-     * @param exceptionStatusCode
-     *            the exception status code
-     */
-    public WmsClippingResponseFilterManager( String pathToExceptionFile, int exceptionStatusCode,
-                                             ImageClipper imageClipper, GeometryRetriever geometryRetriever ) {
-        super( pathToExceptionFile, exceptionStatusCode, imageClipper, geometryRetriever );
-    }
+	/**
+	 * Instantiates a new {@link WmsClippingResponseFilterManager} with the passed
+	 * exception body and status code.
+	 * @param pathToExceptionFile if null or not available, the default exception body
+	 * (DEFAULT_BODY) is used
+	 * @param exceptionStatusCode the exception status code
+	 */
+	public WmsClippingResponseFilterManager(String pathToExceptionFile, int exceptionStatusCode,
+			ImageClipper imageClipper, GeometryRetriever geometryRetriever) {
+		super(pathToExceptionFile, exceptionStatusCode, imageClipper, geometryRetriever);
+	}
 
-    @Override
-    protected boolean isCorrectServiceType( OwsRequest request ) {
-        return WmsRequest.class.equals( request.getClass() );
-    }
+	@Override
+	protected boolean isCorrectServiceType(OwsRequest request) {
+		return WmsRequest.class.equals(request.getClass());
+	}
 
-    @Override
-    protected boolean isCorrectRequestParameter( OwsRequest request ) {
-        return GETMAP.equals( request.getOperationType() );
-    }
+	@Override
+	protected boolean isCorrectRequestParameter(OwsRequest request) {
+		return GETMAP.equals(request.getOperationType());
+	}
 
-    @Override
-    protected List<String> retrieveLayerNames( OwsRequest request ) {
-        List<String> layerNames = ( (WmsRequest) request ).getLayerNames();
-        if ( layerNames == null || layerNames.isEmpty() )
-            throw new IllegalArgumentException( "GetMap request does not contain a layer name!" );
-        return layerNames;
-    }
+	@Override
+	protected List<String> retrieveLayerNames(OwsRequest request) {
+		List<String> layerNames = ((WmsRequest) request).getLayerNames();
+		if (layerNames == null || layerNames.isEmpty())
+			throw new IllegalArgumentException("GetMap request does not contain a layer name!");
+		return layerNames;
+	}
 
 }

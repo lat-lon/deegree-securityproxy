@@ -59,126 +59,124 @@ import org.springframework.security.core.GrantedAuthority;
 
 /**
  * Creates {@link ElementRule} instances.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WcsCapabilitiesModificationManagerCreator implements XmlModificationManagerCreator {
 
-    private static final OwsServiceVersion VERSION_1_0_0 = new OwsServiceVersion( 1, 0, 0 );
+	private static final OwsServiceVersion VERSION_1_0_0 = new OwsServiceVersion(1, 0, 0);
 
-    static final String WCS_1_0_0_NS_URI = "http://www.opengis.net/wcs";
+	static final String WCS_1_0_0_NS_URI = "http://www.opengis.net/wcs";
 
-    private static final String ELEMENT_TO_FILTER = "CoverageOfferingBrief";
+	private static final String ELEMENT_TO_FILTER = "CoverageOfferingBrief";
 
-    private static final String SUB_ELEMENT_NAME = "name";
+	private static final String SUB_ELEMENT_NAME = "name";
 
-    private final String getDcpUrl;
+	private final String getDcpUrl;
 
-    private final String postDcpUrl;
+	private final String postDcpUrl;
 
-    /**
-     * Instantiates a new {@link WcsCapabilitiesModificationManagerCreator}. DCP url is not replaced!
-     */
-    public WcsCapabilitiesModificationManagerCreator() {
-        this( null, null );
-    }
+	/**
+	 * Instantiates a new {@link WcsCapabilitiesModificationManagerCreator}. DCP url is
+	 * not replaced!
+	 */
+	public WcsCapabilitiesModificationManagerCreator() {
+		this(null, null);
+	}
 
-    /**
-     * @param getDcpUrl
-     *            the new HTTP GET DCP URL replacing all DCP urls in the capabilities document, if <code>null</code>
-     *            nothing is replaced
-     * @param postDcpUrl
-     *            the new HTTP POST DCP URL replacing all DCP urls in the capabilities document, if <code>null</code>
-     *            nothing is replaced
-     */
-    public WcsCapabilitiesModificationManagerCreator( String getDcpUrl, String postDcpUrl ) {
-        this.getDcpUrl = getDcpUrl;
-        this.postDcpUrl = postDcpUrl;
-    }
+	/**
+	 * @param getDcpUrl the new HTTP GET DCP URL replacing all DCP urls in the
+	 * capabilities document, if <code>null</code> nothing is replaced
+	 * @param postDcpUrl the new HTTP POST DCP URL replacing all DCP urls in the
+	 * capabilities document, if <code>null</code> nothing is replaced
+	 */
+	public WcsCapabilitiesModificationManagerCreator(String getDcpUrl, String postDcpUrl) {
+		this.getDcpUrl = getDcpUrl;
+		this.postDcpUrl = postDcpUrl;
+	}
 
-    @Override
-    public XmlModificationManager createXmlModificationManager( OwsRequest owsRequest, Authentication authentication ) {
-        return new XmlModificationManager( createDecisionMaker( owsRequest, authentication ), createAttributeModifier() );
-    }
+	@Override
+	public XmlModificationManager createXmlModificationManager(OwsRequest owsRequest, Authentication authentication) {
+		return new XmlModificationManager(createDecisionMaker(owsRequest, authentication), createAttributeModifier());
+	}
 
-    public DecisionMaker createDecisionMaker( OwsRequest owsRequest, Authentication authentication ) {
-        checkVersion( owsRequest );
-        List<String> blackListTextValues = new ArrayList<String>();
-        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
-        for ( GrantedAuthority grantedAuthority : authorities ) {
-            addBlackListValuesFromAuthorities( blackListTextValues, grantedAuthority );
-        }
-        if ( !blackListTextValues.isEmpty() )
-            return new BlackListDecisionMaker( ELEMENT_TO_FILTER, WCS_1_0_0_NS_URI, SUB_ELEMENT_NAME, WCS_1_0_0_NS_URI,
-                            blackListTextValues );
-        return null;
-    }
+	public DecisionMaker createDecisionMaker(OwsRequest owsRequest, Authentication authentication) {
+		checkVersion(owsRequest);
+		List<String> blackListTextValues = new ArrayList<String>();
+		Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+		for (GrantedAuthority grantedAuthority : authorities) {
+			addBlackListValuesFromAuthorities(blackListTextValues, grantedAuthority);
+		}
+		if (!blackListTextValues.isEmpty())
+			return new BlackListDecisionMaker(ELEMENT_TO_FILTER, WCS_1_0_0_NS_URI, SUB_ELEMENT_NAME, WCS_1_0_0_NS_URI,
+					blackListTextValues);
+		return null;
+	}
 
-    AttributeModifier createAttributeModifier() {
-        List<AttributeModificationRule> getRules = createGetRules();
-        List<AttributeModificationRule> postRules = createPostRules();
-        if ( !getRules.isEmpty() || !postRules.isEmpty() ) {
-            List<AttributeModificationRule> rules = new LinkedList<AttributeModificationRule>();
-            rules.addAll( getRules );
-            rules.addAll( postRules );
-            return new StaticAttributeModifier( rules, "href", "http://www.w3.org/1999/xlink" );
-        }
-        return null;
-    }
+	AttributeModifier createAttributeModifier() {
+		List<AttributeModificationRule> getRules = createGetRules();
+		List<AttributeModificationRule> postRules = createPostRules();
+		if (!getRules.isEmpty() || !postRules.isEmpty()) {
+			List<AttributeModificationRule> rules = new LinkedList<AttributeModificationRule>();
+			rules.addAll(getRules);
+			rules.addAll(postRules);
+			return new StaticAttributeModifier(rules, "href", "http://www.w3.org/1999/xlink");
+		}
+		return null;
+	}
 
-    private void checkVersion( OwsRequest owsRequest ) {
-        if ( !VERSION_1_0_0.equals( owsRequest.getServiceVersion() ) )
-            throw new IllegalArgumentException( "Capabilities request for version " + owsRequest.getServiceVersion()
-                                                + " is not supported yet!" );
-    }
+	private void checkVersion(OwsRequest owsRequest) {
+		if (!VERSION_1_0_0.equals(owsRequest.getServiceVersion()))
+			throw new IllegalArgumentException(
+					"Capabilities request for version " + owsRequest.getServiceVersion() + " is not supported yet!");
+	}
 
-    private void addBlackListValuesFromAuthorities( List<String> blackListTextValues, GrantedAuthority authority ) {
-        if ( authority instanceof OwsPermission ) {
-            OwsPermission permission = (OwsPermission) authority;
-            if ( isWcs100GetCoveragePermission( permission ) ) {
-                blackListTextValues.add( permission.getLayerName() );
-            }
-        }
-    }
+	private void addBlackListValuesFromAuthorities(List<String> blackListTextValues, GrantedAuthority authority) {
+		if (authority instanceof OwsPermission) {
+			OwsPermission permission = (OwsPermission) authority;
+			if (isWcs100GetCoveragePermission(permission)) {
+				blackListTextValues.add(permission.getLayerName());
+			}
+		}
+	}
 
-    private boolean isWcs100GetCoveragePermission( OwsPermission permission ) {
-        return "wcs".equalsIgnoreCase( permission.getServiceType() )
-               && permission.getServiceVersion().contains( VERSION_1_0_0 )
-               && "getcoverage".equalsIgnoreCase( permission.getOperationType() );
-    }
+	private boolean isWcs100GetCoveragePermission(OwsPermission permission) {
+		return "wcs".equalsIgnoreCase(permission.getServiceType())
+				&& permission.getServiceVersion().contains(VERSION_1_0_0)
+				&& "getcoverage".equalsIgnoreCase(permission.getOperationType());
+	}
 
-    private List<AttributeModificationRule> createGetRules() {
-        return createRules( getDcpUrl, "Get" );
-    }
+	private List<AttributeModificationRule> createGetRules() {
+		return createRules(getDcpUrl, "Get");
+	}
 
-    private List<AttributeModificationRule> createPostRules() {
-        return createRules( postDcpUrl, "Post" );
-    }
+	private List<AttributeModificationRule> createPostRules() {
+		return createRules(postDcpUrl, "Post");
+	}
 
-    private List<AttributeModificationRule> createRules( String url, String method ) {
-        List<AttributeModificationRule> rules = new ArrayList<AttributeModificationRule>();
-        if ( url != null ) {
-            rules.add( new AttributeModificationRule( url, createPath( "GetCapabilities", method ) ) );
-            rules.add( new AttributeModificationRule( url, createPath( "DescribeCoverage", method ) ) );
-            rules.add( new AttributeModificationRule( url, createPath( "GetCoverage", method ) ) );
-        }
-        return rules;
-    }
+	private List<AttributeModificationRule> createRules(String url, String method) {
+		List<AttributeModificationRule> rules = new ArrayList<AttributeModificationRule>();
+		if (url != null) {
+			rules.add(new AttributeModificationRule(url, createPath("GetCapabilities", method)));
+			rules.add(new AttributeModificationRule(url, createPath("DescribeCoverage", method)));
+			rules.add(new AttributeModificationRule(url, createPath("GetCoverage", method)));
+		}
+		return rules;
+	}
 
-    private LinkedList<ElementPathStep> createPath( String operation, String method ) {
-        LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( WCS_1_0_0_NS_URI, "WCS_Capabilities" ) ) );
-        path.add( new ElementPathStep( new QName( WCS_1_0_0_NS_URI, "Capability" ) ) );
-        path.add( new ElementPathStep( new QName( WCS_1_0_0_NS_URI, "Request" ) ) );
-        path.add( new ElementPathStep( new QName( WCS_1_0_0_NS_URI, operation ) ) );
-        path.add( new ElementPathStep( new QName( WCS_1_0_0_NS_URI, "DCPType" ) ) );
-        path.add( new ElementPathStep( new QName( WCS_1_0_0_NS_URI, "HTTP" ) ) );
-        path.add( new ElementPathStep( new QName( WCS_1_0_0_NS_URI, method ) ) );
-        path.add( new ElementPathStep( new QName( WCS_1_0_0_NS_URI, "OnlineResource" ) ) );
-        return path;
-    }
+	private LinkedList<ElementPathStep> createPath(String operation, String method) {
+		LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName(WCS_1_0_0_NS_URI, "WCS_Capabilities")));
+		path.add(new ElementPathStep(new QName(WCS_1_0_0_NS_URI, "Capability")));
+		path.add(new ElementPathStep(new QName(WCS_1_0_0_NS_URI, "Request")));
+		path.add(new ElementPathStep(new QName(WCS_1_0_0_NS_URI, operation)));
+		path.add(new ElementPathStep(new QName(WCS_1_0_0_NS_URI, "DCPType")));
+		path.add(new ElementPathStep(new QName(WCS_1_0_0_NS_URI, "HTTP")));
+		path.add(new ElementPathStep(new QName(WCS_1_0_0_NS_URI, method)));
+		path.add(new ElementPathStep(new QName(WCS_1_0_0_NS_URI, "OnlineResource")));
+		return path;
+	}
 
 }

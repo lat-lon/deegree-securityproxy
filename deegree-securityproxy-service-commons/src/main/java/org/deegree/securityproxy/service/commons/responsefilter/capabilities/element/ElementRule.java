@@ -40,259 +40,228 @@ import java.util.List;
 
 /**
  * Encapsulates the elements to check for filtering.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class ElementRule {
 
-    private final String name;
+	private final String name;
 
-    private final String namespace;
+	private final String namespace;
 
-    private final List<String> text;
+	private final List<String> text;
 
-    private final ElementRule subRule;
+	private final ElementRule subRule;
 
-    private final List<ElementPathStep> path;
+	private final List<ElementPathStep> path;
 
-    /**
-     * Use this if only the name of the element is interesting for filtering.
-     * 
-     * @param name
-     *            never <code>null</code>
-     */
-    public ElementRule( String name ) {
-        this( name, null );
-    }
+	/**
+	 * Use this if only the name of the element is interesting for filtering.
+	 * @param name never <code>null</code>
+	 */
+	public ElementRule(String name) {
+		this(name, null);
+	}
 
-    /**
-     * 
-     * Use this if name and namespace are interesting for filtering.
-     * 
-     * @param name
-     *            never <code>null</code>
-     * @param namespace
-     *            may be <code>null</code>
-     */
-    public ElementRule( String name, String namespace ) {
-        this( name, namespace, (List<String>) null );
-    }
+	/**
+	 *
+	 * Use this if name and namespace are interesting for filtering.
+	 * @param name never <code>null</code>
+	 * @param namespace may be <code>null</code>
+	 */
+	public ElementRule(String name, String namespace) {
+		this(name, namespace, (List<String>) null);
+	}
 
-    /**
-     * 
-     * Use this if name and namespace as well as the element text are interesting for filtering.
-     * 
-     * @param name
-     *            never <code>null</code>
-     * @param namespace
-     *            may be <code>null</code>
-     * @param text
-     *            may be <code>null</code>
-     */
-    public ElementRule( String name, String namespace, String text ) {
-        this( name, namespace, ( text != null ? Collections.singletonList( text ) : (List<String>) null ) );
-    }
+	/**
+	 *
+	 * Use this if name and namespace as well as the element text are interesting for
+	 * filtering.
+	 * @param name never <code>null</code>
+	 * @param namespace may be <code>null</code>
+	 * @param text may be <code>null</code>
+	 */
+	public ElementRule(String name, String namespace, String text) {
+		this(name, namespace, (text != null ? Collections.singletonList(text) : (List<String>) null));
+	}
 
-    /**
-     * 
-     * Use this if name and namespace as well as the element text are interesting for filtering.
-     * 
-     * @param name
-     *            never <code>null</code>
-     * @param namespace
-     *            may be <code>null</code>
-     * @param text
-     *            may be <code>null</code>
-     */
-    public ElementRule( String name, String namespace, List<String> text ) {
-        this( name, namespace, text, (ElementRule) null );
-    }
+	/**
+	 *
+	 * Use this if name and namespace as well as the element text are interesting for
+	 * filtering.
+	 * @param name never <code>null</code>
+	 * @param namespace may be <code>null</code>
+	 * @param text may be <code>null</code>
+	 */
+	public ElementRule(String name, String namespace, List<String> text) {
+		this(name, namespace, text, (ElementRule) null);
+	}
 
-    /**
-     * 
-     * Use this if name and namespace are interesting for filtering. Furthermore a sub element may be passed.
-     * 
-     * @param name
-     *            never <code>null</code>
-     * @param namespace
-     *            may be <code>null</code>
-     * @param subRule
-     *            may be <code>null</code>
-     */
-    public ElementRule( String name, String namespace, ElementRule subRule ) {
-        this( name, namespace, null, subRule );
-    }
+	/**
+	 *
+	 * Use this if name and namespace are interesting for filtering. Furthermore a sub
+	 * element may be passed.
+	 * @param name never <code>null</code>
+	 * @param namespace may be <code>null</code>
+	 * @param subRule may be <code>null</code>
+	 */
+	public ElementRule(String name, String namespace, ElementRule subRule) {
+		this(name, namespace, null, subRule);
+	}
 
-    /**
-     * 
-     * Use this if name and namespace as well as the element text are interesting for filtering. Furthermore a sub
-     * element may be passed.
-     * 
-     * @param name
-     *            never <code>null</code>
-     * @param namespace
-     *            may be <code>null</code>
-     * @param text
-     *            may be <code>null</code>
-     * @param subRule
-     *            may be <code>null</code>
-     */
-    public ElementRule( String name, String namespace, List<String> text, ElementRule subRule ) {
-        this( name, namespace, text, subRule, null );
-    }
+	/**
+	 *
+	 * Use this if name and namespace as well as the element text are interesting for
+	 * filtering. Furthermore a sub element may be passed.
+	 * @param name never <code>null</code>
+	 * @param namespace may be <code>null</code>
+	 * @param text may be <code>null</code>
+	 * @param subRule may be <code>null</code>
+	 */
+	public ElementRule(String name, String namespace, List<String> text, ElementRule subRule) {
+		this(name, namespace, text, subRule, null);
+	}
 
-    /**
-     * 
-     * Use this if name and namespace as well as the element text are interesting for filtering. Furthermore a sub
-     * element may be passed.
-     * 
-     * @param name
-     *            never <code>null</code>
-     * @param namespace
-     *            may be <code>null</code>
-     * @param text
-     *            may be <code>null</code>
-     * @param path
-     *            may be <code>null</code>
-     */
-    public ElementRule( String name, String namespace, String text, List<ElementPathStep> path ) {
-        this( name, namespace, ( text != null ? Collections.singletonList( text ) : (List<String>) null ), null, path );
-    }
+	/**
+	 *
+	 * Use this if name and namespace as well as the element text are interesting for
+	 * filtering. Furthermore a sub element may be passed.
+	 * @param name never <code>null</code>
+	 * @param namespace may be <code>null</code>
+	 * @param text may be <code>null</code>
+	 * @param path may be <code>null</code>
+	 */
+	public ElementRule(String name, String namespace, String text, List<ElementPathStep> path) {
+		this(name, namespace, (text != null ? Collections.singletonList(text) : (List<String>) null), null, path);
+	}
 
-    /**
-     * 
-     * Use this if name and namespace as well as the element text are interesting for filtering. Furthermore a sub
-     * element may be passed.
-     * 
-     * @param name
-     *            never <code>null</code>
-     * @param namespace
-     *            may be <code>null</code>
-     * @param text
-     *            may be <code>null</code>
-     * @param path
-     *            may be <code>null</code>
-     */
-    public ElementRule( String name, String namespace, List<String> text, List<ElementPathStep> path ) {
-        this( name, namespace, text, null, path );
-    }
+	/**
+	 *
+	 * Use this if name and namespace as well as the element text are interesting for
+	 * filtering. Furthermore a sub element may be passed.
+	 * @param name never <code>null</code>
+	 * @param namespace may be <code>null</code>
+	 * @param text may be <code>null</code>
+	 * @param path may be <code>null</code>
+	 */
+	public ElementRule(String name, String namespace, List<String> text, List<ElementPathStep> path) {
+		this(name, namespace, text, null, path);
+	}
 
-    /**
-     * 
-     * Use this if name and namespace as well as the element text are interesting for filtering. Furthermore a sub
-     * element may be passed.
-     * 
-     * @param name
-     *            never <code>null</code>
-     * @param namespace
-     *            may be <code>null</code>
-     * @param text
-     *            may be <code>null</code>
-     * @param subRule
-     *            may be <code>null</code>
-     * @param path
-     *            may be <code>null</code>
-     */
-    public ElementRule( String name, String namespace, List<String> text, ElementRule subRule,
-                        List<ElementPathStep> path ) {
-        this.name = name;
-        this.namespace = namespace;
-        this.text = text;
-        this.subRule = subRule;
-        this.path = path;
-    }
+	/**
+	 *
+	 * Use this if name and namespace as well as the element text are interesting for
+	 * filtering. Furthermore a sub element may be passed.
+	 * @param name never <code>null</code>
+	 * @param namespace may be <code>null</code>
+	 * @param text may be <code>null</code>
+	 * @param subRule may be <code>null</code>
+	 * @param path may be <code>null</code>
+	 */
+	public ElementRule(String name, String namespace, List<String> text, ElementRule subRule,
+			List<ElementPathStep> path) {
+		this.name = name;
+		this.namespace = namespace;
+		this.text = text;
+		this.subRule = subRule;
+		this.path = path;
+	}
 
-    /**
-     * @return the name
-     */
-    public String getName() {
-        return name;
-    }
+	/**
+	 * @return the name
+	 */
+	public String getName() {
+		return name;
+	}
 
-    /**
-     * @return the namespace
-     */
-    public String getNamespace() {
-        return namespace;
-    }
+	/**
+	 * @return the namespace
+	 */
+	public String getNamespace() {
+		return namespace;
+	}
 
-    /**
-     * @return the text
-     */
-    public List<String> getText() {
-        return text;
-    }
+	/**
+	 * @return the text
+	 */
+	public List<String> getText() {
+		return text;
+	}
 
-    /**
-     * @return the subRule, may be <code>null</code> if a subRule should not be applied
-     */
-    public ElementRule getSubRule() {
-        return subRule;
-    }
+	/**
+	 * @return the subRule, may be <code>null</code> if a subRule should not be applied
+	 */
+	public ElementRule getSubRule() {
+		return subRule;
+	}
 
-    /**
-     * @return the path, may be <code>null</code> if the path should not be applied
-     */
-    public List<ElementPathStep> getPath() {
-        return path;
-    }
+	/**
+	 * @return the path, may be <code>null</code> if the path should not be applied
+	 */
+	public List<ElementPathStep> getPath() {
+		return path;
+	}
 
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ( ( name == null ) ? 0 : name.hashCode() );
-        result = prime * result + ( ( namespace == null ) ? 0 : namespace.hashCode() );
-        result = prime * result + ( ( path == null ) ? 0 : path.hashCode() );
-        result = prime * result + ( ( subRule == null ) ? 0 : subRule.hashCode() );
-        result = prime * result + ( ( text == null ) ? 0 : text.hashCode() );
-        return result;
-    }
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((name == null) ? 0 : name.hashCode());
+		result = prime * result + ((namespace == null) ? 0 : namespace.hashCode());
+		result = prime * result + ((path == null) ? 0 : path.hashCode());
+		result = prime * result + ((subRule == null) ? 0 : subRule.hashCode());
+		result = prime * result + ((text == null) ? 0 : text.hashCode());
+		return result;
+	}
 
-    @Override
-    public boolean equals( Object obj ) {
-        if ( this == obj )
-            return true;
-        if ( obj == null )
-            return false;
-        if ( getClass() != obj.getClass() )
-            return false;
-        ElementRule other = (ElementRule) obj;
-        if ( name == null ) {
-            if ( other.name != null )
-                return false;
-        } else if ( !name.equals( other.name ) )
-            return false;
-        if ( namespace == null ) {
-            if ( other.namespace != null )
-                return false;
-        } else if ( !namespace.equals( other.namespace ) )
-            return false;
-        if ( path == null ) {
-            if ( other.path != null )
-                return false;
-        } else if ( !path.equals( other.path ) )
-            return false;
-        if ( subRule == null ) {
-            if ( other.subRule != null )
-                return false;
-        } else if ( !subRule.equals( other.subRule ) )
-            return false;
-        if ( text == null ) {
-            if ( other.text != null )
-                return false;
-        } else if ( !text.equals( other.text ) )
-            return false;
-        return true;
-    }
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ElementRule other = (ElementRule) obj;
+		if (name == null) {
+			if (other.name != null)
+				return false;
+		}
+		else if (!name.equals(other.name))
+			return false;
+		if (namespace == null) {
+			if (other.namespace != null)
+				return false;
+		}
+		else if (!namespace.equals(other.namespace))
+			return false;
+		if (path == null) {
+			if (other.path != null)
+				return false;
+		}
+		else if (!path.equals(other.path))
+			return false;
+		if (subRule == null) {
+			if (other.subRule != null)
+				return false;
+		}
+		else if (!subRule.equals(other.subRule))
+			return false;
+		if (text == null) {
+			if (other.text != null)
+				return false;
+		}
+		else if (!text.equals(other.text))
+			return false;
+		return true;
+	}
 
-    @Override
-    public String toString() {
-        return "ElementRule [name=" + name + ", namespace=" + namespace + ", text=" + text + ", subRule=" + subRule
-               + ", path=" + path + "]";
-    }
+	@Override
+	public String toString() {
+		return "ElementRule [name=" + name + ", namespace=" + namespace + ", text=" + text + ", subRule=" + subRule
+				+ ", path=" + path + "]";
+	}
 
 }

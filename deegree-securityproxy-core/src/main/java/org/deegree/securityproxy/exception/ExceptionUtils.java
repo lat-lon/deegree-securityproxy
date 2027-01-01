@@ -48,48 +48,50 @@ import org.apache.log4j.Logger;
 
 /**
  * Contains useful methods for exception handlings
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public final class ExceptionUtils {
 
-    private static final Logger LOG = Logger.getLogger( ServiceExceptionWrapper.class );
+	private static final Logger LOG = Logger.getLogger(ServiceExceptionWrapper.class);
 
-    private ExceptionUtils() {
-    }
+	private ExceptionUtils() {
+	}
 
-    /**
-     * Reads the exception from a file, if the exception is not available the default body is returned.
-     * 
-     * @param pathToExceptionFile
-     *            may be <code>null</code> or unavailable (default body is returned).
-     * @param defaultBody
-     *            th edefault body to return if pathToExceptionFile is <code>null</code> or unavailable, may be
-     *            <code>null</code>
-     * @return the content of the pathToExceptionFile if not <code>null</code> and available, else the defaultBody,
-     *         <code>null</code> if both are <code>null</code>/unavailable
-     */
-    public static String readExceptionBodyFromFile( String pathToExceptionFile, String defaultBody ) {
-        LOG.info( "Reading exception body from " + pathToExceptionFile );
-        if ( pathToExceptionFile != null && pathToExceptionFile.length() > 0 ) {
-            InputStream exceptionAsStream = null;
-            try {
-                File exceptionFile = new File( pathToExceptionFile );
-                exceptionAsStream = new FileInputStream( exceptionFile );
-                return IOUtils.toString( exceptionAsStream );
-            } catch ( FileNotFoundException e ) {
-                LOG.warn( "Could not read exception message from file: File not found! Defaulting to " + defaultBody );
-            } catch ( IOException e ) {
-                LOG.warn( "Could not read exception message from file. Defaulting to " + defaultBody + "Reason: "
-                          + e.getMessage() );
-            } finally {
-                closeQuietly( exceptionAsStream );
-            }
-        }
-        return defaultBody;
-    }
+	/**
+	 * Reads the exception from a file, if the exception is not available the default body
+	 * is returned.
+	 * @param pathToExceptionFile may be <code>null</code> or unavailable (default body is
+	 * returned).
+	 * @param defaultBody th edefault body to return if pathToExceptionFile is
+	 * <code>null</code> or unavailable, may be <code>null</code>
+	 * @return the content of the pathToExceptionFile if not <code>null</code> and
+	 * available, else the defaultBody, <code>null</code> if both are
+	 * <code>null</code>/unavailable
+	 */
+	public static String readExceptionBodyFromFile(String pathToExceptionFile, String defaultBody) {
+		LOG.info("Reading exception body from " + pathToExceptionFile);
+		if (pathToExceptionFile != null && pathToExceptionFile.length() > 0) {
+			InputStream exceptionAsStream = null;
+			try {
+				File exceptionFile = new File(pathToExceptionFile);
+				exceptionAsStream = new FileInputStream(exceptionFile);
+				return IOUtils.toString(exceptionAsStream);
+			}
+			catch (FileNotFoundException e) {
+				LOG.warn("Could not read exception message from file: File not found! Defaulting to " + defaultBody);
+			}
+			catch (IOException e) {
+				LOG.warn("Could not read exception message from file. Defaulting to " + defaultBody + "Reason: "
+						+ e.getMessage());
+			}
+			finally {
+				closeQuietly(exceptionAsStream);
+			}
+		}
+		return defaultBody;
+	}
 
 }

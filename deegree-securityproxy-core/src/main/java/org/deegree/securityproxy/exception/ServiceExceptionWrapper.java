@@ -41,76 +41,74 @@ import static org.deegree.securityproxy.exception.ExceptionUtils.readExceptionBo
 
 /**
  * Wraps status code and exception bodys if the authentication and authorization failed.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class ServiceExceptionWrapper {
 
-    public static final String DEFAULT_BODY = "Access Denied";
+	public static final String DEFAULT_BODY = "Access Denied";
 
-    public static final int DEFAULT_AUTHENTICATION_DENIED_STATUS_CODE = SC_UNAUTHORIZED;
+	public static final int DEFAULT_AUTHENTICATION_DENIED_STATUS_CODE = SC_UNAUTHORIZED;
 
-    public static final int DEFAULT_AUTHORIZATION_DENIED_STATUS_CODE = SC_FORBIDDEN;
+	public static final int DEFAULT_AUTHORIZATION_DENIED_STATUS_CODE = SC_FORBIDDEN;
 
-    private final String exceptionBody;
+	private final String exceptionBody;
 
-    private final int authenticationDeniedStatusCode;
+	private final int authenticationDeniedStatusCode;
 
-    private final int authorizationDeniedStatusCode;
+	private final int authorizationDeniedStatusCode;
 
-    /**
-     * ServiceExceptionEntryPoint.DEFAULT_BODY and ServiceExceptionEntryPoint.DEFAULT_STATUS_CODE are used as exception
-     * body an status code
-     */
-    public ServiceExceptionWrapper() {
-        exceptionBody = DEFAULT_BODY;
-        authenticationDeniedStatusCode = DEFAULT_AUTHENTICATION_DENIED_STATUS_CODE;
-        authorizationDeniedStatusCode = DEFAULT_AUTHORIZATION_DENIED_STATUS_CODE;
-    }
+	/**
+	 * ServiceExceptionEntryPoint.DEFAULT_BODY and
+	 * ServiceExceptionEntryPoint.DEFAULT_STATUS_CODE are used as exception body an status
+	 * code
+	 */
+	public ServiceExceptionWrapper() {
+		exceptionBody = DEFAULT_BODY;
+		authenticationDeniedStatusCode = DEFAULT_AUTHENTICATION_DENIED_STATUS_CODE;
+		authorizationDeniedStatusCode = DEFAULT_AUTHORIZATION_DENIED_STATUS_CODE;
+	}
 
-    /**
-     * @param pathToExceptionFile
-     *            the path to the exception file relative from this class. If <code>null</code> or empty the
-     *            ServiceExceptionEntryPoint.DEFAULT_BODY is used
-     * @param authenticationDeniedStatusCode
-     *            the status code to set
-     */
-    public ServiceExceptionWrapper( String pathToExceptionFile, int authenticationDeniedStatusCode,
-                                    int authorizationDeniedStatusCode ) {
-        this.exceptionBody = readExceptionBodyFromFile( pathToExceptionFile, DEFAULT_BODY );
-        this.authenticationDeniedStatusCode = authenticationDeniedStatusCode;
-        this.authorizationDeniedStatusCode = authorizationDeniedStatusCode;
-    }
+	/**
+	 * @param pathToExceptionFile the path to the exception file relative from this class.
+	 * If <code>null</code> or empty the ServiceExceptionEntryPoint.DEFAULT_BODY is used
+	 * @param authenticationDeniedStatusCode the status code to set
+	 */
+	public ServiceExceptionWrapper(String pathToExceptionFile, int authenticationDeniedStatusCode,
+			int authorizationDeniedStatusCode) {
+		this.exceptionBody = readExceptionBodyFromFile(pathToExceptionFile, DEFAULT_BODY);
+		this.authenticationDeniedStatusCode = authenticationDeniedStatusCode;
+		this.authorizationDeniedStatusCode = authorizationDeniedStatusCode;
+	}
 
-    /**
-     * @return the status code when authentication is denied
-     */
-    public int retrieveAuthenticationDeniedStatusCode() {
-        return authenticationDeniedStatusCode;
-    }
+	/**
+	 * @return the status code when authentication is denied
+	 */
+	public int retrieveAuthenticationDeniedStatusCode() {
+		return authenticationDeniedStatusCode;
+	}
 
-    /**
-     * @return the exception body when authentication is denied
-     */
-    public String retrieveAuthenticationDeniedExceptionBody() {
-        return exceptionBody;
-    }
+	/**
+	 * @return the exception body when authentication is denied
+	 */
+	public String retrieveAuthenticationDeniedExceptionBody() {
+		return exceptionBody;
+	}
 
-    /**
-     * @return the status code when authorization is denied
-     */
-    public int retrieveAuthorizationDeniedStatusCode() {
-        return authorizationDeniedStatusCode;
-    }
+	/**
+	 * @return the status code when authorization is denied
+	 */
+	public int retrieveAuthorizationDeniedStatusCode() {
+		return authorizationDeniedStatusCode;
+	}
 
-    /**
-     * @return the exception body when authorization is denied
-     */
-    public String retrieveAuthorizationDeniedExceptionBody() {
-        return exceptionBody;
-    }
+	/**
+	 * @return the exception body when authorization is denied
+	 */
+	public String retrieveAuthorizationDeniedExceptionBody() {
+		return exceptionBody;
+	}
 
 }

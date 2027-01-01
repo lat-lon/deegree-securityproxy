@@ -46,96 +46,89 @@ import org.deegree.securityproxy.service.commons.responsefilter.capabilities.tex
 
 /**
  * Encapsulates the different xml modification handlers.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class XmlModificationManager {
 
-    private final DecisionMaker decisionMaker;
+	private final DecisionMaker decisionMaker;
 
-    private final AttributeModifier attributeModifier;
+	private final AttributeModifier attributeModifier;
 
-    /**
-     * Instantiates a {@link XmlModificationManager} without attributeModifier.
-     * 
-     * @param decisionMaker
-     *            may be <code>null</code>
-     */
-    public XmlModificationManager( DecisionMaker decisionMaker ) {
-        this( decisionMaker, null );
-    }
+	/**
+	 * Instantiates a {@link XmlModificationManager} without attributeModifier.
+	 * @param decisionMaker may be <code>null</code>
+	 */
+	public XmlModificationManager(DecisionMaker decisionMaker) {
+		this(decisionMaker, null);
+	}
 
-    /**
-     * Instantiates a {@link XmlModificationManager} without decisionMaker.
-     * 
-     * @param attributeModifier
-     *            may be <code>null</code>
-     */
-    public XmlModificationManager( AttributeModifier attributeModifier ) {
-        this( null, attributeModifier );
-    }
+	/**
+	 * Instantiates a {@link XmlModificationManager} without decisionMaker.
+	 * @param attributeModifier may be <code>null</code>
+	 */
+	public XmlModificationManager(AttributeModifier attributeModifier) {
+		this(null, attributeModifier);
+	}
 
-    /**
-     * Instantiates a {@link XmlModificationManager} with decisionMaker and attributeModifier.
-     * 
-     * @param decisionMaker
-     *            may be <code>null</code>
-     * @param attributeModifier
-     *            may be <code>null</code>
-     */
-    public XmlModificationManager( DecisionMaker decisionMaker, AttributeModifier attributeModifier ) {
-        this.decisionMaker = decisionMaker;
-        this.attributeModifier = attributeModifier;
-    }
+	/**
+	 * Instantiates a {@link XmlModificationManager} with decisionMaker and
+	 * attributeModifier.
+	 * @param decisionMaker may be <code>null</code>
+	 * @param attributeModifier may be <code>null</code>
+	 */
+	public XmlModificationManager(DecisionMaker decisionMaker, AttributeModifier attributeModifier) {
+		this.decisionMaker = decisionMaker;
+		this.attributeModifier = attributeModifier;
+	}
 
-    /**
-     * if an attributeModifier is available
-     * {@link AttributeModifier#determineNewAttributeValue(BufferingXMLEventReader, StartElement, Attribute, LinkedList)}
-     * is invoked, if the attributeModifier is <code>null</code>, <code>null</code> is returned
-     */
-    public String determineNewAttributeValue( BufferingXMLEventReader reader, StartElement startElement,
-                                              Attribute attribute, LinkedList<StartElement> visitedElements )
-                    throws XMLStreamException {
-        if ( attributeModifier != null )
-            return attributeModifier.determineNewAttributeValue( reader, startElement, attribute, visitedElements );
-        return null;
-    }
+	/**
+	 * if an attributeModifier is available
+	 * {@link AttributeModifier#determineNewAttributeValue(BufferingXMLEventReader, StartElement, Attribute, LinkedList)}
+	 * is invoked, if the attributeModifier is <code>null</code>, <code>null</code> is
+	 * returned
+	 */
+	public String determineNewAttributeValue(BufferingXMLEventReader reader, StartElement startElement,
+			Attribute attribute, LinkedList<StartElement> visitedElements) throws XMLStreamException {
+		if (attributeModifier != null)
+			return attributeModifier.determineNewAttributeValue(reader, startElement, attribute, visitedElements);
+		return null;
+	}
 
-    /**
-     * if an decisionMaker is available {@link DecisionMaker#ignore(BufferingXMLEventReader, XMLEvent, java.util.List)}
-     * is invoked, if the decisionMaker <code>null</code>, <code>null</code> is returned
-     **/
-    public boolean ignore( BufferingXMLEventReader reader, XMLEvent currentEvent,
-                           LinkedList<StartElement> visitedElements )
-                    throws XMLStreamException {
-        if ( decisionMaker != null )
-            return decisionMaker.ignore( reader, currentEvent, visitedElements );
-        return false;
-    }
+	/**
+	 * if an decisionMaker is available
+	 * {@link DecisionMaker#ignore(BufferingXMLEventReader, XMLEvent, java.util.List)} is
+	 * invoked, if the decisionMaker <code>null</code>, <code>null</code> is returned
+	 **/
+	public boolean ignore(BufferingXMLEventReader reader, XMLEvent currentEvent,
+			LinkedList<StartElement> visitedElements) throws XMLStreamException {
+		if (decisionMaker != null)
+			return decisionMaker.ignore(reader, currentEvent, visitedElements);
+		return false;
+	}
 
-    /**
-     * @return <code>true</code> if one of the decisionMaker or atttributeModifier is not <code>null</code>,
-     *         <code>false</code> if one of both is available
-     */
-    public boolean isModificationRequired() {
-        return decisionMaker != null || attributeModifier != null;
-    }
+	/**
+	 * @return <code>true</code> if one of the decisionMaker or atttributeModifier is not
+	 * <code>null</code>, <code>false</code> if one of both is available
+	 */
+	public boolean isModificationRequired() {
+		return decisionMaker != null || attributeModifier != null;
+	}
 
-    /**
-     * @return the decisionMaker may be <code>null</code>
-     */
-    public DecisionMaker getDecisionMaker() {
-        return decisionMaker;
-    }
+	/**
+	 * @return the decisionMaker may be <code>null</code>
+	 */
+	public DecisionMaker getDecisionMaker() {
+		return decisionMaker;
+	}
 
-    /**
-     * @return the attributeModifier may be <code>null</code>
-     */
-    public AttributeModifier getAttributeModifier() {
-        return attributeModifier;
-    }
+	/**
+	 * @return the attributeModifier may be <code>null</code>
+	 */
+	public AttributeModifier getAttributeModifier() {
+		return attributeModifier;
+	}
 
 }

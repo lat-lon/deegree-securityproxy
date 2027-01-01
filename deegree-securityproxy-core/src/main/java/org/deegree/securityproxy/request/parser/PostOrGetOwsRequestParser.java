@@ -41,50 +41,48 @@ import org.deegree.securityproxy.request.OwsRequest;
 import org.deegree.securityproxy.request.UnsupportedRequestTypeException;
 
 /**
- * Common parser for get and post requests, deciding which parser should be invoked by request method.
- * 
+ * Common parser for get and post requests, deciding which parser should be invoked by
+ * request method.
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class PostOrGetOwsRequestParser implements OwsRequestParser {
 
-    private final OwsRequestParser postParser;
+	private final OwsRequestParser postParser;
 
-    private final OwsRequestParser getParser;
+	private final OwsRequestParser getParser;
 
-    /**
-     * @param postParser
-     *            used to parse post request, never <code>null</code>
-     * @param getParser
-     *            used to parse get request, never <code>null</code>
-     */
-    public PostOrGetOwsRequestParser( OwsRequestParser postParser, OwsRequestParser getParser ) {
-        this.postParser = postParser;
-        this.getParser = getParser;
-    }
+	/**
+	 * @param postParser used to parse post request, never <code>null</code>
+	 * @param getParser used to parse get request, never <code>null</code>
+	 */
+	public PostOrGetOwsRequestParser(OwsRequestParser postParser, OwsRequestParser getParser) {
+		this.postParser = postParser;
+		this.getParser = getParser;
+	}
 
-    @Override
-    public OwsRequest parse( HttpServletRequest request )
-                    throws UnsupportedRequestTypeException, RequestParsingException {
-        checkIfRequestIsNotNull( request );
-        OwsRequestParser parser = createParser( request );
-        return parser.parse( request );
-    }
+	@Override
+	public OwsRequest parse(HttpServletRequest request)
+			throws UnsupportedRequestTypeException, RequestParsingException {
+		checkIfRequestIsNotNull(request);
+		OwsRequestParser parser = createParser(request);
+		return parser.parse(request);
+	}
 
-    private OwsRequestParser createParser( HttpServletRequest request ) {
-        String method = request.getMethod();
-        if ( "GET".equals( method ) )
-            return getParser;
-        else if ( "POST".equals( method ) )
-            return postParser;
-        throw new IllegalArgumentException( "Could not find a parser for request method!" );
-    }
+	private OwsRequestParser createParser(HttpServletRequest request) {
+		String method = request.getMethod();
+		if ("GET".equals(method))
+			return getParser;
+		else if ("POST".equals(method))
+			return postParser;
+		throw new IllegalArgumentException("Could not find a parser for request method!");
+	}
 
-    private void checkIfRequestIsNotNull( HttpServletRequest request ) {
-        if ( request == null )
-            throw new IllegalArgumentException( "Request must not be null!" );
-    }
+	private void checkIfRequestIsNotNull(HttpServletRequest request) {
+		if (request == null)
+			throw new IllegalArgumentException("Request must not be null!");
+	}
 
 }

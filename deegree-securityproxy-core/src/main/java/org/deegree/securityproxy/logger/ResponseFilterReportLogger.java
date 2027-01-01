@@ -39,25 +39,19 @@ import org.deegree.securityproxy.responsefilter.logging.ResponseFilterReport;
 
 /**
  * Interface for loggers that can handle the logging of {@link ResponseFilterReport}s.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface ResponseFilterReportLogger {
 
-    /**
-     * Logs a {@link ResponseFilterReport}
-     * 
-     * @param report
-     *            never <code>null</code>
-     * @param serialUuid
-     *            represents id of the incoming request
-     * @throws IllegalArgumentException
-     *             if report is <code>null</code>
-     */
-    void logResponseFilterReport( ResponseFilterReport report, String serialUuid )
-                            throws IllegalArgumentException;
+	/**
+	 * Logs a {@link ResponseFilterReport}
+	 * @param report never <code>null</code>
+	 * @param serialUuid represents id of the incoming request
+	 * @throws IllegalArgumentException if report is <code>null</code>
+	 */
+	void logResponseFilterReport(ResponseFilterReport report, String serialUuid) throws IllegalArgumentException;
 
 }

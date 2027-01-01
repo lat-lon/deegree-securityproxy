@@ -40,32 +40,30 @@ import org.deegree.securityproxy.filter.ServiceManager;
 import javax.servlet.http.HttpServletRequest;
 
 /**
- * A {@link ServiceExceptionManager} encapsulates the specific {@link ServiceExceptionWrapper} of a service..
- * 
+ * A {@link ServiceExceptionManager} encapsulates the specific
+ * {@link ServiceExceptionWrapper} of a service..
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface ServiceExceptionManager {
 
-    /**
-     * @return the responsible {@link ServiceExceptionWrapper}, never <code>null</code>
-     */
-    ServiceExceptionWrapper retrieveServiceExceptionWrapper();
+	/**
+	 * @return the responsible {@link ServiceExceptionWrapper}, never <code>null</code>
+	 */
+	ServiceExceptionWrapper retrieveServiceExceptionWrapper();
 
-    /**
-     * Check if a given request is supported by the {@link ServiceManager}.
-     *
-     * @param serviceType
-     *            may be <code>null</code>. If <code>null</code>, request parameter is used to determine if service type
-     *            is supported.
-     * @param request
-     *            never <code>null</code>. If serviceType parameter is <code>null</code>, this parameter is used to
-     *            determine if service type is supported.
-     * @return <code>true</code> if this {@link ServiceManager} can handle the requested {@link HttpServletRequest},
-     *         <code>false</code> otherwise.
-     */
-    boolean isServiceTypeSupported( String serviceType, HttpServletRequest request );
+	/**
+	 * Check if a given request is supported by the {@link ServiceManager}.
+	 * @param serviceType may be <code>null</code>. If <code>null</code>, request
+	 * parameter is used to determine if service type is supported.
+	 * @param request never <code>null</code>. If serviceType parameter is
+	 * <code>null</code>, this parameter is used to determine if service type is
+	 * supported.
+	 * @return <code>true</code> if this {@link ServiceManager} can handle the requested
+	 * {@link HttpServletRequest}, <code>false</code> otherwise.
+	 */
+	boolean isServiceTypeSupported(String serviceType, HttpServletRequest request);
 
 }

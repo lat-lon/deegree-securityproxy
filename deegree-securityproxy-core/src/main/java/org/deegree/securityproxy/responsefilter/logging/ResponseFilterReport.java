@@ -37,27 +37,26 @@ package org.deegree.securityproxy.responsefilter.logging;
 
 /**
  * Encapsulates information about the filtering step
- * 
+ *
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface ResponseFilterReport {
 
-    /**
-     * @return <code>true</code> if filtering was applied, <code>false</code> otherwise
-     */
-    boolean isFiltered();
+	/**
+	 * @return <code>true</code> if filtering was applied, <code>false</code> otherwise
+	 */
+	boolean isFiltered();
 
-    /**
-     * @return the message containing details about the filtering or error messages
-     */
-    String getMessage();
+	/**
+	 * @return the message containing details about the filtering or error messages
+	 */
+	String getMessage();
 
-    /**
-     * @return <code>true</code> if filtering failed, <code>false</code> otherwise
-     */
-    boolean isFailed();
+	/**
+	 * @return <code>true</code> if filtering failed, <code>false</code> otherwise
+	 */
+	boolean isFailed();
 
 }

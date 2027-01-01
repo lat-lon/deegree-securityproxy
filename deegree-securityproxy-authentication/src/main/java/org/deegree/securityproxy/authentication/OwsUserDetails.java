@@ -39,31 +39,29 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 /**
  * Encapsulates {@link UserDetails} with accessToken.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public abstract class OwsUserDetails implements UserDetails {
 
-    private static final long serialVersionUID = -1511459566394380077L;
+	private static final long serialVersionUID = -1511459566394380077L;
 
-    private final String accessToken;
+	private final String accessToken;
 
-    /**
-     * @param accessToken
-     *            never <code>null</code>
-     */
-    public OwsUserDetails( String accessToken ) {
-        this.accessToken = accessToken;
-    }
+	/**
+	 * @param accessToken never <code>null</code>
+	 */
+	public OwsUserDetails(String accessToken) {
+		this.accessToken = accessToken;
+	}
 
-    /**
-     * @return the accessToken, never <code>null</code>
-     */
-    public String getAccessToken() {
-        return accessToken;
-    }
+	/**
+	 * @return the accessToken, never <code>null</code>
+	 */
+	public String getAccessToken() {
+		return accessToken;
+	}
 
 }

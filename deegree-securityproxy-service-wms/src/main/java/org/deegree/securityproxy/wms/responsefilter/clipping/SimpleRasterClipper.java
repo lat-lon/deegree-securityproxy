@@ -78,167 +78,163 @@ import org.locationtech.jts.geom.GeometryFactory;
 
 /**
  * Concrete implementation to clip images in png and jpeg format.
- * 
+ *
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
- * 
  * @version $Revision: $, $Date: $
  */
 public class SimpleRasterClipper implements ImageClipper {
 
-    private static final Logger LOG = Logger.getLogger( SimpleRasterClipper.class );
+	private static final Logger LOG = Logger.getLogger(SimpleRasterClipper.class);
 
-    private static final String PNG_FORMAT = "PNG";
+	private static final String PNG_FORMAT = "PNG";
 
-    private static final String JPG_FORMAT = "JPG";
+	private static final String JPG_FORMAT = "JPG";
 
-    private Map<String, String> mimetypeToFileExtensions;
+	private Map<String, String> mimetypeToFileExtensions;
 
-    private final CoordinateReferenceSystem visibleAreaCrs;
+	private final CoordinateReferenceSystem visibleAreaCrs;
 
-    public SimpleRasterClipper() throws NoSuchAuthorityCodeException, FactoryException {
-        visibleAreaCrs = decode( "EPSG:4326", true );
-    }
+	public SimpleRasterClipper() throws NoSuchAuthorityCodeException, FactoryException {
+		visibleAreaCrs = decode("EPSG:4326", true);
+	}
 
-    @Override
-    public ResponseClippingReport calculateClippedImage( InputStream imageToClip, Geometry visibleArea,
-                                                         OutputStream destination, OwsRequest request )
-                            throws IllegalArgumentException, ClippingException {
-        checkRequiredParameters( imageToClip, destination, request );
-        WmsRequest wmsRequest = (WmsRequest) request;
-        String format = parseImageFormat( wmsRequest );
-        if ( format != null ) {
-            try {
+	@Override
+	public ResponseClippingReport calculateClippedImage(InputStream imageToClip, Geometry visibleArea,
+			OutputStream destination, OwsRequest request) throws IllegalArgumentException, ClippingException {
+		checkRequiredParameters(imageToClip, destination, request);
+		WmsRequest wmsRequest = (WmsRequest) request;
+		String format = parseImageFormat(wmsRequest);
+		if (format != null) {
+			try {
 
-                CoordinateReferenceSystem imgCrs = decode( wmsRequest.getCrs(), true );
-                Geometry imgBbox = new GeometryFactory().toGeometry( wmsRequest.getBbox() );
-                Geometry imgBboxInVisibleAreaCrs = transformGeometry( imgCrs, imgBbox, visibleAreaCrs );
-                if ( isClippingRequired( imgBboxInVisibleAreaCrs, visibleArea ) ) {
+				CoordinateReferenceSystem imgCrs = decode(wmsRequest.getCrs(), true);
+				Geometry imgBbox = new GeometryFactory().toGeometry(wmsRequest.getBbox());
+				Geometry imgBboxInVisibleAreaCrs = transformGeometry(imgCrs, imgBbox, visibleAreaCrs);
+				if (isClippingRequired(imgBboxInVisibleAreaCrs, visibleArea)) {
 
-                    BufferedImage inputImage = ImageIO.read( imageToClip );
-                    BufferedImage outputImage = createOutputImage( inputImage, format );
+					BufferedImage inputImage = ImageIO.read(imageToClip);
+					BufferedImage outputImage = createOutputImage(inputImage, format);
 
-                    executeClipping( visibleArea, imgBboxInVisibleAreaCrs, inputImage, outputImage );
+					executeClipping(visibleArea, imgBboxInVisibleAreaCrs, inputImage, outputImage);
 
-                    writeImage( destination, format, outputImage );
-                    Geometry visibleAreaAfterClipping = calculateGeometryVisibleAfterClipping( imgBboxInVisibleAreaCrs,
-                                                                                           visibleArea );
-                    LOG.debug( "Visible area after clipping: " + visibleAreaAfterClipping );
-                    return new ResponseClippingReport( visibleAreaAfterClipping, true );
-                } else {
-                    LOG.info( "Clipping is not required." );
-                    copy( imageToClip, destination );
-                    return new ResponseClippingReport( imgBboxInVisibleAreaCrs, false );
-                }
-            } catch ( Exception e ) {
-                LOG.trace( "An error occured during clipping!", e );
-                throw new ClippingException( e );
-            }
-        }
-        String msg = format( "Clipping of images with format %s is not supported!", wmsRequest.getFormat() );
-        throw new ClippingException( msg );
-    }
+					writeImage(destination, format, outputImage);
+					Geometry visibleAreaAfterClipping = calculateGeometryVisibleAfterClipping(imgBboxInVisibleAreaCrs,
+							visibleArea);
+					LOG.debug("Visible area after clipping: " + visibleAreaAfterClipping);
+					return new ResponseClippingReport(visibleAreaAfterClipping, true);
+				}
+				else {
+					LOG.info("Clipping is not required.");
+					copy(imageToClip, destination);
+					return new ResponseClippingReport(imgBboxInVisibleAreaCrs, false);
+				}
+			}
+			catch (Exception e) {
+				LOG.trace("An error occured during clipping!", e);
+				throw new ClippingException(e);
+			}
+		}
+		String msg = format("Clipping of images with format %s is not supported!", wmsRequest.getFormat());
+		throw new ClippingException(msg);
+	}
 
-    private void writeImage( OutputStream destination, String format, BufferedImage outputImage )
-                            throws ClippingException, IOException {
-        ImageWriter imageWriter = createImageWriter( format );
-        ImageWriteParam writerParam = configureWriterParameters( format, imageWriter );
-        imageWriter.setOutput( ImageIO.createImageOutputStream( destination ) );
-        imageWriter.write( null, new IIOImage( outputImage, null, null ), writerParam );
-        imageWriter.dispose();
-    }
+	private void writeImage(OutputStream destination, String format, BufferedImage outputImage)
+			throws ClippingException, IOException {
+		ImageWriter imageWriter = createImageWriter(format);
+		ImageWriteParam writerParam = configureWriterParameters(format, imageWriter);
+		imageWriter.setOutput(ImageIO.createImageOutputStream(destination));
+		imageWriter.write(null, new IIOImage(outputImage, null, null), writerParam);
+		imageWriter.dispose();
+	}
 
-    private ImageWriteParam configureWriterParameters( String format, ImageWriter imageWriter ) {
-        ImageWriteParam writerParam = imageWriter.getDefaultWriteParam();
-        if ( JPG_FORMAT.equals( format ) ) {
-            writerParam.setCompressionMode( ImageWriteParam.MODE_EXPLICIT );
-            writerParam.setCompressionQuality( 1f );
-        }
-        return writerParam;
-    }
+	private ImageWriteParam configureWriterParameters(String format, ImageWriter imageWriter) {
+		ImageWriteParam writerParam = imageWriter.getDefaultWriteParam();
+		if (JPG_FORMAT.equals(format)) {
+			writerParam.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+			writerParam.setCompressionQuality(1f);
+		}
+		return writerParam;
+	}
 
-    private ImageWriter createImageWriter( String format )
-                            throws ClippingException {
-        Iterator<ImageWriter> iterator = ImageIO.getImageWritersByFormatName( format );
-        ImageWriter imageWriter;
-        if ( iterator.hasNext() )
-            imageWriter = iterator.next();
-        else {
-            Exception e = new Exception( "No image writer was found!" );
-            throw new ClippingException( e );
-        }
-        return imageWriter;
-    }
+	private ImageWriter createImageWriter(String format) throws ClippingException {
+		Iterator<ImageWriter> iterator = ImageIO.getImageWritersByFormatName(format);
+		ImageWriter imageWriter;
+		if (iterator.hasNext())
+			imageWriter = iterator.next();
+		else {
+			Exception e = new Exception("No image writer was found!");
+			throw new ClippingException(e);
+		}
+		return imageWriter;
+	}
 
-    private String parseImageFormat( WmsRequest wmsRequest ) {
-        Map<String, String> imageFormats = getAndFillMimetypeToFileExtensions();
-        String requestFormat = wmsRequest.getFormat();
-        return imageFormats.get( requestFormat );
+	private String parseImageFormat(WmsRequest wmsRequest) {
+		Map<String, String> imageFormats = getAndFillMimetypeToFileExtensions();
+		String requestFormat = wmsRequest.getFormat();
+		return imageFormats.get(requestFormat);
 
-    }
+	}
 
-    private synchronized Map<String, String> getAndFillMimetypeToFileExtensions() {
-        if ( mimetypeToFileExtensions == null ) {
-            mimetypeToFileExtensions = new HashMap<String, String>();
-            mimetypeToFileExtensions.put( "image/png", PNG_FORMAT );
-            mimetypeToFileExtensions.put( "image/jpg", JPG_FORMAT );
-            mimetypeToFileExtensions.put( "image/jpeg", JPG_FORMAT );
-        }
-        return mimetypeToFileExtensions;
-    }
+	private synchronized Map<String, String> getAndFillMimetypeToFileExtensions() {
+		if (mimetypeToFileExtensions == null) {
+			mimetypeToFileExtensions = new HashMap<String, String>();
+			mimetypeToFileExtensions.put("image/png", PNG_FORMAT);
+			mimetypeToFileExtensions.put("image/jpg", JPG_FORMAT);
+			mimetypeToFileExtensions.put("image/jpeg", JPG_FORMAT);
+		}
+		return mimetypeToFileExtensions;
+	}
 
-    private void executeClipping( Geometry visibleArea, Geometry imgBboxInVisibleAreaCrs, BufferedImage inputImage,
-                                  BufferedImage outputImage )
-                            throws FactoryException, TransformException {
-        Graphics2D graphics = (Graphics2D) outputImage.getGraphics();
-        LiteShape clippingArea = retrieveWorldToScreenClippingArea( visibleArea, imgBboxInVisibleAreaCrs, inputImage );
-        graphics.clip( clippingArea );
-        graphics.drawImage( inputImage, null, 0, 0 );
-    }
+	private void executeClipping(Geometry visibleArea, Geometry imgBboxInVisibleAreaCrs, BufferedImage inputImage,
+			BufferedImage outputImage) throws FactoryException, TransformException {
+		Graphics2D graphics = (Graphics2D) outputImage.getGraphics();
+		LiteShape clippingArea = retrieveWorldToScreenClippingArea(visibleArea, imgBboxInVisibleAreaCrs, inputImage);
+		graphics.clip(clippingArea);
+		graphics.drawImage(inputImage, null, 0, 0);
+	}
 
-    private LiteShape retrieveWorldToScreenClippingArea( Geometry visibleArea, Geometry imgBboxInVisibleAreaCrs,
-                                                         BufferedImage inputImage )
-                            throws FactoryException, TransformException {
-        AffineTransform transformation = createWorldToScreenTransformation( inputImage, imgBboxInVisibleAreaCrs );
-        return new LiteShape( visibleArea, transformation, false );
-    }
+	private LiteShape retrieveWorldToScreenClippingArea(Geometry visibleArea, Geometry imgBboxInVisibleAreaCrs,
+			BufferedImage inputImage) throws FactoryException, TransformException {
+		AffineTransform transformation = createWorldToScreenTransformation(inputImage, imgBboxInVisibleAreaCrs);
+		return new LiteShape(visibleArea, transformation, false);
+	}
 
-    private BufferedImage createOutputImage( BufferedImage inputImage, String format ) {
-        int inputImageWidth = inputImage.getWidth();
-        int inputImageHeight = inputImage.getHeight();
-        int inputImageType = inputImage.getType();
-        if ( PNG_FORMAT.equals( format ) )
-            inputImageType = BufferedImage.TYPE_INT_ARGB;
-        return new BufferedImage( inputImageWidth, inputImageHeight, inputImageType );
-    }
+	private BufferedImage createOutputImage(BufferedImage inputImage, String format) {
+		int inputImageWidth = inputImage.getWidth();
+		int inputImageHeight = inputImage.getHeight();
+		int inputImageType = inputImage.getType();
+		if (PNG_FORMAT.equals(format))
+			inputImageType = BufferedImage.TYPE_INT_ARGB;
+		return new BufferedImage(inputImageWidth, inputImageHeight, inputImageType);
+	}
 
-    private AffineTransform createWorldToScreenTransformation( BufferedImage inputImage,
-                                                               Geometry imgBboxInVisibleAreaCrs )
-                            throws FactoryException {
-        Envelope envelopeInternal = imgBboxInVisibleAreaCrs.getEnvelopeInternal();
-        ReferencedEnvelope referencedBbox = new ReferencedEnvelope( envelopeInternal, visibleAreaCrs );
-        MapViewport viewPort = createViewPort( inputImage, referencedBbox );
-        return viewPort.getWorldToScreen();
-    }
+	private AffineTransform createWorldToScreenTransformation(BufferedImage inputImage,
+			Geometry imgBboxInVisibleAreaCrs) throws FactoryException {
+		Envelope envelopeInternal = imgBboxInVisibleAreaCrs.getEnvelopeInternal();
+		ReferencedEnvelope referencedBbox = new ReferencedEnvelope(envelopeInternal, visibleAreaCrs);
+		MapViewport viewPort = createViewPort(inputImage, referencedBbox);
+		return viewPort.getWorldToScreen();
+	}
 
-    private MapViewport createViewPort( BufferedImage inputImage, ReferencedEnvelope referencedBbox ) {
-        MapViewport viewPort = new MapViewport( referencedBbox );
-        int screenX = inputImage.getMinX();
-        int screenY = inputImage.getMinY();
-        int screenWidth = inputImage.getWidth();
-        int screenHeight = inputImage.getHeight();
-        viewPort.setScreenArea( new Rectangle( screenX, screenY, screenWidth, screenHeight ) );
-        return viewPort;
-    }
+	private MapViewport createViewPort(BufferedImage inputImage, ReferencedEnvelope referencedBbox) {
+		MapViewport viewPort = new MapViewport(referencedBbox);
+		int screenX = inputImage.getMinX();
+		int screenY = inputImage.getMinY();
+		int screenWidth = inputImage.getWidth();
+		int screenHeight = inputImage.getHeight();
+		viewPort.setScreenArea(new Rectangle(screenX, screenY, screenWidth, screenHeight));
+		return viewPort;
+	}
 
-    private void checkRequiredParameters( InputStream imageToClip, OutputStream toWriteImage, OwsRequest request )
-                            throws IllegalArgumentException {
-        if ( imageToClip == null )
-            throw new IllegalArgumentException( "Image to clip must not be null!" );
-        if ( toWriteImage == null )
-            throw new IllegalArgumentException( "Output stream to write image to must not be null!" );
-        if ( request == null )
-            throw new IllegalArgumentException( "Request must not be null!" );
-    }
+	private void checkRequiredParameters(InputStream imageToClip, OutputStream toWriteImage, OwsRequest request)
+			throws IllegalArgumentException {
+		if (imageToClip == null)
+			throw new IllegalArgumentException("Image to clip must not be null!");
+		if (toWriteImage == null)
+			throw new IllegalArgumentException("Output stream to write image to must not be null!");
+		if (request == null)
+			throw new IllegalArgumentException("Request must not be null!");
+	}
 
 }

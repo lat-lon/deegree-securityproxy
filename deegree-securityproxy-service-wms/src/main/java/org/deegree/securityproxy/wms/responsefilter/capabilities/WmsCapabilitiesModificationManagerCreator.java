@@ -62,129 +62,126 @@ import static org.deegree.securityproxy.wms.request.WmsRequestParser.WMS_SERVICE
 
 /**
  * Creates {@link DecisionMaker}s for WMS capabilities requests.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WmsCapabilitiesModificationManagerCreator implements XmlModificationManagerCreator {
 
-    private String getDcpUrl;
+	private String getDcpUrl;
 
-    private String postDcpUrl;
+	private String postDcpUrl;
 
-    private static final OwsServiceVersion VERSION_1_3_0 = new OwsServiceVersion( 1, 3, 0 );
+	private static final OwsServiceVersion VERSION_1_3_0 = new OwsServiceVersion(1, 3, 0);
 
-    static final String WMS_1_3_0_NS_URI = "http://www.opengis.net/wms";
+	static final String WMS_1_3_0_NS_URI = "http://www.opengis.net/wms";
 
-    private static final String ELEMENT_TO_FILTER = "Layer";
+	private static final String ELEMENT_TO_FILTER = "Layer";
 
-    private static final String SUB_ELEMENT_NAME = "Name";
+	private static final String SUB_ELEMENT_NAME = "Name";
 
-    /**
-     * Instantiates a new {@link WmsCapabilitiesModificationManagerCreator}. DCP url is not replaced!
-     */
-    public WmsCapabilitiesModificationManagerCreator() {
-        this( null, null );
-    }
+	/**
+	 * Instantiates a new {@link WmsCapabilitiesModificationManagerCreator}. DCP url is
+	 * not replaced!
+	 */
+	public WmsCapabilitiesModificationManagerCreator() {
+		this(null, null);
+	}
 
-    /**
-     *
-     * @param getDcpUrl
-     *            the new HTTP GET DCP URL replacing all DCP urls in the capabilities document, if <code>null</code>
-     *            nothing is replaced
-     * @param postDcpUrl
-     *            the new HTTP POST DCP URL replacing all DCP urls in the capabilities document, if <code>null</code>
-     *            nothing is replaced
-     */
-    public WmsCapabilitiesModificationManagerCreator( String getDcpUrl, String postDcpUrl ) {
-        this.getDcpUrl = getDcpUrl;
-        this.postDcpUrl = postDcpUrl;
-    }
+	/**
+	 * @param getDcpUrl the new HTTP GET DCP URL replacing all DCP urls in the
+	 * capabilities document, if <code>null</code> nothing is replaced
+	 * @param postDcpUrl the new HTTP POST DCP URL replacing all DCP urls in the
+	 * capabilities document, if <code>null</code> nothing is replaced
+	 */
+	public WmsCapabilitiesModificationManagerCreator(String getDcpUrl, String postDcpUrl) {
+		this.getDcpUrl = getDcpUrl;
+		this.postDcpUrl = postDcpUrl;
+	}
 
-    @Override
-    public XmlModificationManager createXmlModificationManager( OwsRequest owsRequest, Authentication authentication ) {
-        return new XmlModificationManager( createDecisionMaker( owsRequest, authentication ), createAttributeModifier() );
-    }
+	@Override
+	public XmlModificationManager createXmlModificationManager(OwsRequest owsRequest, Authentication authentication) {
+		return new XmlModificationManager(createDecisionMaker(owsRequest, authentication), createAttributeModifier());
+	}
 
-    private DecisionMaker createDecisionMaker( OwsRequest owsRequest, Authentication authentication ) {
-        checkVersion( owsRequest );
-        List<String> blackListLayerNames = new ArrayList<String>();
-        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
-        for ( GrantedAuthority grantedAuthority : authorities ) {
-            addBlackListValuesFromAuthorities( blackListLayerNames, grantedAuthority );
-        }
-        return new BlackListDecisionMaker( ELEMENT_TO_FILTER, WMS_1_3_0_NS_URI, SUB_ELEMENT_NAME, WMS_1_3_0_NS_URI,
-                        blackListLayerNames );
-    }
+	private DecisionMaker createDecisionMaker(OwsRequest owsRequest, Authentication authentication) {
+		checkVersion(owsRequest);
+		List<String> blackListLayerNames = new ArrayList<String>();
+		Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+		for (GrantedAuthority grantedAuthority : authorities) {
+			addBlackListValuesFromAuthorities(blackListLayerNames, grantedAuthority);
+		}
+		return new BlackListDecisionMaker(ELEMENT_TO_FILTER, WMS_1_3_0_NS_URI, SUB_ELEMENT_NAME, WMS_1_3_0_NS_URI,
+				blackListLayerNames);
+	}
 
-    private AttributeModifier createAttributeModifier() {
-        List<AttributeModificationRule> getRules = createGetRules();
-        List<AttributeModificationRule> postRules = createPostRules();
-        if ( !getRules.isEmpty() || !postRules.isEmpty() ) {
-            List<AttributeModificationRule> rules = new LinkedList<AttributeModificationRule>();
-            rules.addAll( getRules );
-            rules.addAll( postRules );
-            return new StaticAttributeModifier( rules, "href", "http://www.w3.org/1999/xlink" );
-        }
-        return null;
-    }
+	private AttributeModifier createAttributeModifier() {
+		List<AttributeModificationRule> getRules = createGetRules();
+		List<AttributeModificationRule> postRules = createPostRules();
+		if (!getRules.isEmpty() || !postRules.isEmpty()) {
+			List<AttributeModificationRule> rules = new LinkedList<AttributeModificationRule>();
+			rules.addAll(getRules);
+			rules.addAll(postRules);
+			return new StaticAttributeModifier(rules, "href", "http://www.w3.org/1999/xlink");
+		}
+		return null;
+	}
 
-    private void checkVersion( OwsRequest owsRequest ) {
-        if ( !VERSION_1_3_0.equals( owsRequest.getServiceVersion() ) )
-            throw new IllegalArgumentException( "Capabilities request for version " + owsRequest.getServiceVersion()
-                                                + " is not supported yet!" );
-    }
+	private void checkVersion(OwsRequest owsRequest) {
+		if (!VERSION_1_3_0.equals(owsRequest.getServiceVersion()))
+			throw new IllegalArgumentException(
+					"Capabilities request for version " + owsRequest.getServiceVersion() + " is not supported yet!");
+	}
 
-    private void addBlackListValuesFromAuthorities( List<String> blackListTextValues, GrantedAuthority authority ) {
-        if ( authority instanceof OwsPermission ) {
-            OwsPermission permission = (OwsPermission) authority;
-            if ( isWms130GetMapPermission( permission ) && !blackListTextValues.contains( permission.getLayerName() ) ) {
-                blackListTextValues.add( permission.getLayerName() );
-            }
-        }
-    }
+	private void addBlackListValuesFromAuthorities(List<String> blackListTextValues, GrantedAuthority authority) {
+		if (authority instanceof OwsPermission) {
+			OwsPermission permission = (OwsPermission) authority;
+			if (isWms130GetMapPermission(permission) && !blackListTextValues.contains(permission.getLayerName())) {
+				blackListTextValues.add(permission.getLayerName());
+			}
+		}
+	}
 
-    private boolean isWms130GetMapPermission( OwsPermission permission ) {
-        return WMS_SERVICE.equalsIgnoreCase( permission.getServiceType() )
-               && permission.getServiceVersion().contains( VERSION_130 ) && isGetMapOrFeatureInfo( permission );
-    }
+	private boolean isWms130GetMapPermission(OwsPermission permission) {
+		return WMS_SERVICE.equalsIgnoreCase(permission.getServiceType())
+				&& permission.getServiceVersion().contains(VERSION_130) && isGetMapOrFeatureInfo(permission);
+	}
 
-    private boolean isGetMapOrFeatureInfo( OwsPermission permission ) {
-        return GETMAP.equalsIgnoreCase( permission.getOperationType() )
-               || GETFEATUREINFO.equalsIgnoreCase( permission.getOperationType() );
-    }
+	private boolean isGetMapOrFeatureInfo(OwsPermission permission) {
+		return GETMAP.equalsIgnoreCase(permission.getOperationType())
+				|| GETFEATUREINFO.equalsIgnoreCase(permission.getOperationType());
+	}
 
-    private List<AttributeModificationRule> createGetRules() {
-        return createRules( getDcpUrl, "Get" );
-    }
+	private List<AttributeModificationRule> createGetRules() {
+		return createRules(getDcpUrl, "Get");
+	}
 
-    private List<AttributeModificationRule> createPostRules() {
-        return createRules( postDcpUrl, "Post" );
-    }
+	private List<AttributeModificationRule> createPostRules() {
+		return createRules(postDcpUrl, "Post");
+	}
 
-    private List<AttributeModificationRule> createRules( String url, String getOrPost ) {
-        List<AttributeModificationRule> rules = new ArrayList<AttributeModificationRule>();
-        if ( url != null ) {
-            rules.add( new AttributeModificationRule( url, createPath( "GetCapabilities", getOrPost ) ) );
-            rules.add( new AttributeModificationRule( url, createPath( "GetMap", getOrPost ) ) );
-            rules.add( new AttributeModificationRule( url, createPath( "GetFeatureInfo", getOrPost ) ) );
-        }
-        return rules;
-    }
+	private List<AttributeModificationRule> createRules(String url, String getOrPost) {
+		List<AttributeModificationRule> rules = new ArrayList<AttributeModificationRule>();
+		if (url != null) {
+			rules.add(new AttributeModificationRule(url, createPath("GetCapabilities", getOrPost)));
+			rules.add(new AttributeModificationRule(url, createPath("GetMap", getOrPost)));
+			rules.add(new AttributeModificationRule(url, createPath("GetFeatureInfo", getOrPost)));
+		}
+		return rules;
+	}
 
-    private LinkedList<ElementPathStep> createPath( String operationType, String getOrPost ) {
-        LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wms", "WMS_Capabilities" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wms", "Capability" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wms", "Request" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wms", operationType ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wms", "DCPType" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wms", "HTTP" ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wms", getOrPost ) ) );
-        path.add( new ElementPathStep( new QName( "http://www.opengis.net/wms", "OnlineResource" ) ) );
-        return path;
-    }
+	private LinkedList<ElementPathStep> createPath(String operationType, String getOrPost) {
+		LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wms", "WMS_Capabilities")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wms", "Capability")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wms", "Request")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wms", operationType)));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wms", "DCPType")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wms", "HTTP")));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wms", getOrPost)));
+		path.add(new ElementPathStep(new QName("http://www.opengis.net/wms", "OnlineResource")));
+		return path;
+	}
 
 }

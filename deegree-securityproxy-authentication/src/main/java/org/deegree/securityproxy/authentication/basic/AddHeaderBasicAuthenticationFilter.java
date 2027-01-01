@@ -50,48 +50,46 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 /**
- * Extended {@link BasicAuthenticationFilter}, adding the access_token as header to the request
- * 
+ * Extended {@link BasicAuthenticationFilter}, adding the access_token as header to the
+ * request
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 @SuppressWarnings("deprecation")
 public class AddHeaderBasicAuthenticationFilter extends BasicAuthenticationFilter {
 
-    private final String headerName;
+	private final String headerName;
 
-    /**
-     * @param headerName
-     *            name of the header added when the authentication was successful, may be <code>null</code> if the
-     *            header should not be set
-     */
-    public AddHeaderBasicAuthenticationFilter( String headerName ) {
-        this.headerName = headerName;
-    }
+	/**
+	 * @param headerName name of the header added when the authentication was successful,
+	 * may be <code>null</code> if the header should not be set
+	 */
+	public AddHeaderBasicAuthenticationFilter(String headerName) {
+		this.headerName = headerName;
+	}
 
-    @Override
-    public void doFilter( ServletRequest req, ServletResponse res, FilterChain chain )
-                            throws IOException, ServletException {
-        AddHeaderHttpServletRequestWrapper request = new AddHeaderHttpServletRequestWrapper( (HttpServletRequest) req );
-        super.doFilter( request, res, chain );
-    }
+	@Override
+	public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
+			throws IOException, ServletException {
+		AddHeaderHttpServletRequestWrapper request = new AddHeaderHttpServletRequestWrapper((HttpServletRequest) req);
+		super.doFilter(request, res, chain);
+	}
 
-    @Override
-    protected void onSuccessfulAuthentication( HttpServletRequest request, HttpServletResponse response,
-                                               Authentication authResult )
-                            throws IOException {
-        super.onSuccessfulAuthentication( request, response, authResult );
-        if ( headerName != null ) {
-            addHeader( request, authResult );
-        }
-    }
+	@Override
+	protected void onSuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response,
+			Authentication authResult) throws IOException {
+		super.onSuccessfulAuthentication(request, response, authResult);
+		if (headerName != null) {
+			addHeader(request, authResult);
+		}
+	}
 
-    private void addHeader( HttpServletRequest request, Authentication authResult ) {
-        OwsUserDetails principal = (OwsUserDetails) authResult.getPrincipal();
-        String accessToken = principal.getAccessToken();
-        ( (AddHeaderHttpServletRequestWrapper) request ).addHeader( headerName, accessToken );
-    }
+	private void addHeader(HttpServletRequest request, Authentication authResult) {
+		OwsUserDetails principal = (OwsUserDetails) authResult.getPrincipal();
+		String accessToken = principal.getAccessToken();
+		((AddHeaderHttpServletRequestWrapper) request).addHeader(headerName, accessToken);
+	}
 
 }

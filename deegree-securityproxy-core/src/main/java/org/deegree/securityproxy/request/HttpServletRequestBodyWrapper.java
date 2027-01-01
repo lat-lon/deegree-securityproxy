@@ -52,85 +52,77 @@ import javax.servlet.http.HttpServletRequestWrapper;
 
 /**
  * Wraps a {@link HttpServletRequest} and allows modifications of the body.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class HttpServletRequestBodyWrapper extends HttpServletRequestWrapper {
 
-    private InputStream wrappedInputStream;
+	private InputStream wrappedInputStream;
 
-    /**
-     * 
-     * @param request
-     *            wrapped request, never <code>null</code>
-     * @throws IOException
-     *             if the input stream of the wrapped request could not be read
-     */
-    public HttpServletRequestBodyWrapper( HttpServletRequest request ) throws IOException {
-        super( request );
-        this.wrappedInputStream = request.getInputStream();
-    }
+	/**
+	 * @param request wrapped request, never <code>null</code>
+	 * @throws IOException if the input stream of the wrapped request could not be read
+	 */
+	public HttpServletRequestBodyWrapper(HttpServletRequest request) throws IOException {
+		super(request);
+		this.wrappedInputStream = request.getInputStream();
+	}
 
-    @Override
-    public ServletInputStream getInputStream()
-                            throws IOException {
-        return new ServletInputStream() {
-            @Override
-            public int read()
-                                    throws IOException {
-                return wrappedInputStream.read();
-            }
-        };
-    }
+	@Override
+	public ServletInputStream getInputStream() throws IOException {
+		return new ServletInputStream() {
+			@Override
+			public int read() throws IOException {
+				return wrappedInputStream.read();
+			}
+		};
+	}
 
-    @Override
-    public BufferedReader getReader()
-                            throws IOException {
-        return new BufferedReader( new InputStreamReader( wrappedInputStream ) );
-    }
+	@Override
+	public BufferedReader getReader() throws IOException {
+		return new BufferedReader(new InputStreamReader(wrappedInputStream));
+	}
 
-    @Override
-    public int getContentLength() {
-        try {
-            synchronized ( wrappedInputStream ) {
-                byte[] byteArray = toByteArray( wrappedInputStream );
-                renewInputStream( new ByteArrayInputStream( byteArray ) );
-                return byteArray.length;
-            }
-        } catch ( IOException e ) {
-            return -1;
-        }
-    }
+	@Override
+	public int getContentLength() {
+		try {
+			synchronized (wrappedInputStream) {
+				byte[] byteArray = toByteArray(wrappedInputStream);
+				renewInputStream(new ByteArrayInputStream(byteArray));
+				return byteArray.length;
+			}
+		}
+		catch (IOException e) {
+			return -1;
+		}
+	}
 
-    @Override
-    public String getHeader( String name ) {
-        if ( "Content-Length".equalsIgnoreCase( name ) )
-            return getContentLengthAsString();
-        return super.getHeader( name );
-    }
+	@Override
+	public String getHeader(String name) {
+		if ("Content-Length".equalsIgnoreCase(name))
+			return getContentLengthAsString();
+		return super.getHeader(name);
+	}
 
-    @Override
-    public Enumeration<?> getHeaders( String name ) {
-        if ( "Content-Length".equalsIgnoreCase( name ) )
-            return enumeration( singleton( getContentLengthAsString() ) );
-        return super.getHeaders( name );
-    }
+	@Override
+	public Enumeration<?> getHeaders(String name) {
+		if ("Content-Length".equalsIgnoreCase(name))
+			return enumeration(singleton(getContentLengthAsString()));
+		return super.getHeaders(name);
+	}
 
-    /**
-     * Renews the wrapped input stream
-     * 
-     * @param newInputStream
-     *            to wrap, never <code>null</code>
-     */
-    public void renewInputStream( InputStream newInputStream ) {
-        this.wrappedInputStream = newInputStream;
-    }
+	/**
+	 * Renews the wrapped input stream
+	 * @param newInputStream to wrap, never <code>null</code>
+	 */
+	public void renewInputStream(InputStream newInputStream) {
+		this.wrappedInputStream = newInputStream;
+	}
 
-    private String getContentLengthAsString() {
-        return Integer.toString( getContentLength() );
-    }
+	private String getContentLengthAsString() {
+		return Integer.toString(getContentLength());
+	}
 
 }

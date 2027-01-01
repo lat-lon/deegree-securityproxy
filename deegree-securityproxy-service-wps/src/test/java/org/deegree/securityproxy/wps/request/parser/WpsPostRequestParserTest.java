@@ -53,72 +53,63 @@ import static org.mockito.Mockito.when;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WpsPostRequestParserTest {
 
-    private WpsPostRequestParser parser = new WpsPostRequestParser();
+	private WpsPostRequestParser parser = new WpsPostRequestParser();
 
-    @Test
-    public void testParseExecute()
-                    throws Exception {
-        HttpServletRequest executeRequest = mockExecuteRequest();
-        WpsRequest request = (WpsRequest) parser.parse( executeRequest );
+	@Test
+	public void testParseExecute() throws Exception {
+		HttpServletRequest executeRequest = mockExecuteRequest();
+		WpsRequest request = (WpsRequest) parser.parse(executeRequest);
 
-        assertThat( request.getOperationType(), is( "Execute" ) );
-        assertThat( request.getServiceType(), is( "wps" ) );
-        assertThat( request.getServiceVersion(), is( new OwsServiceVersion( 1, 0, 0 ) ) );
-        assertThat( request.getIdentifiers().size(), is( 1 ) );
-        assertThat( request.getIdentifiers(), hasItem( "Buffer" ) );
-    }
+		assertThat(request.getOperationType(), is("Execute"));
+		assertThat(request.getServiceType(), is("wps"));
+		assertThat(request.getServiceVersion(), is(new OwsServiceVersion(1, 0, 0)));
+		assertThat(request.getIdentifiers().size(), is(1));
+		assertThat(request.getIdentifiers(), hasItem("Buffer"));
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testParseGetCapabilitiesWfs()
-                    throws Exception {
-        HttpServletRequest executeRequest = mockGetCapabilitiesWfsRequest();
-        parser.parse( executeRequest );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testParseGetCapabilitiesWfs() throws Exception {
+		HttpServletRequest executeRequest = mockGetCapabilitiesWfsRequest();
+		parser.parse(executeRequest);
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testParseGetCapabilities()
-                    throws Exception {
-        HttpServletRequest executeRequest = mockGetCapabilitiesRequest();
-        parser.parse( executeRequest );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testParseGetCapabilities() throws Exception {
+		HttpServletRequest executeRequest = mockGetCapabilitiesRequest();
+		parser.parse(executeRequest);
+	}
 
-    private HttpServletRequest mockGetCapabilitiesRequest()
-                    throws IOException {
-        String requestResource = "GetCapabilities.xml";
-        return mockPostRequest( requestResource );
-    }
+	private HttpServletRequest mockGetCapabilitiesRequest() throws IOException {
+		String requestResource = "GetCapabilities.xml";
+		return mockPostRequest(requestResource);
+	}
 
-    private HttpServletRequest mockExecuteRequest()
-                    throws IOException {
-        String requestResource = "Execute.xml";
-        return mockPostRequest( requestResource );
-    }
+	private HttpServletRequest mockExecuteRequest() throws IOException {
+		String requestResource = "Execute.xml";
+		return mockPostRequest(requestResource);
+	}
 
-    private HttpServletRequest mockGetCapabilitiesWfsRequest()
-                    throws IOException {
-        String requestResource = "GetCapabilities-WFS.xml";
-        return mockPostRequest( requestResource );
-    }
+	private HttpServletRequest mockGetCapabilitiesWfsRequest() throws IOException {
+		String requestResource = "GetCapabilities-WFS.xml";
+		return mockPostRequest(requestResource);
+	}
 
-    private HttpServletRequest mockPostRequest( String requestResource )
-                    throws IOException {
-        HttpServletRequest servletRequest = mock( HttpServletRequest.class );
-        when( servletRequest.getServletPath() ).thenReturn( "serviceName" );
-        final InputStream requestStream = WpsGetRequestParserTest.class.getResourceAsStream( requestResource );
-        ServletInputStream servletInputStream = new ServletInputStream() {
-            @Override
-            public int read()
-                            throws IOException {
-                return requestStream.read();
-            }
-        };
-        when( servletRequest.getInputStream() ).thenReturn( servletInputStream );
-        return servletRequest;
-    }
+	private HttpServletRequest mockPostRequest(String requestResource) throws IOException {
+		HttpServletRequest servletRequest = mock(HttpServletRequest.class);
+		when(servletRequest.getServletPath()).thenReturn("serviceName");
+		final InputStream requestStream = WpsGetRequestParserTest.class.getResourceAsStream(requestResource);
+		ServletInputStream servletInputStream = new ServletInputStream() {
+			@Override
+			public int read() throws IOException {
+				return requestStream.read();
+			}
+		};
+		when(servletRequest.getInputStream()).thenReturn(servletInputStream);
+		return servletRequest;
+	}
 
 }

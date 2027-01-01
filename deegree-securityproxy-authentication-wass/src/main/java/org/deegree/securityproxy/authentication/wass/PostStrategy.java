@@ -42,27 +42,22 @@ import javax.xml.stream.XMLStreamException;
 
 /**
  * implementations decides where the parameter is append in the POST body of the request.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface PostStrategy {
 
-    /**
-     * Modifies the incoming request and writes it in in the output stream.
-     * 
-     * @param originalStream
-     *            contains the incoming xml, never <code>null</code>
-     * @param modifiedStream
-     *            stream to write the modified xml in, never <code>null</code>
-     * @param parameterValue
-     *            used to append in the incoming xml, may be <code>null</code> (implementations specifies what to do)
-     * @throws XMLStreamException
-     *             - modification failed
-     */
-    void modifyPostRequest( InputStream originalStream, OutputStream modifiedStream, String parameterValue )
-                            throws XMLStreamException;
+	/**
+	 * Modifies the incoming request and writes it in in the output stream.
+	 * @param originalStream contains the incoming xml, never <code>null</code>
+	 * @param modifiedStream stream to write the modified xml in, never <code>null</code>
+	 * @param parameterValue used to append in the incoming xml, may be <code>null</code>
+	 * (implementations specifies what to do)
+	 * @throws XMLStreamException - modification failed
+	 */
+	void modifyPostRequest(InputStream originalStream, OutputStream modifiedStream, String parameterValue)
+			throws XMLStreamException;
 
 }

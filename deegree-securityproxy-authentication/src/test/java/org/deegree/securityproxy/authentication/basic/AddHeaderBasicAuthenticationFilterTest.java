@@ -22,58 +22,55 @@ import org.springframework.security.core.Authentication;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class AddHeaderBasicAuthenticationFilterTest {
 
-    private static final String HEADER_NAME = "headerName";
+	private static final String HEADER_NAME = "headerName";
 
-    private static final String HEADER_TOKEN = "testToken";
+	private static final String HEADER_TOKEN = "testToken";
 
-    @Test
-    public void testOnSuccessfulAuthenticationShouldReturnHeader()
-                            throws Exception {
-        AddHeaderBasicAuthenticationFilter authenticationFilter = new AddHeaderBasicAuthenticationFilter( HEADER_NAME );
-        HttpServletRequest request = createWrappedRequest();
-        authenticationFilter.onSuccessfulAuthentication( request, mockResponse(), mockAuthResult() );
+	@Test
+	public void testOnSuccessfulAuthenticationShouldReturnHeader() throws Exception {
+		AddHeaderBasicAuthenticationFilter authenticationFilter = new AddHeaderBasicAuthenticationFilter(HEADER_NAME);
+		HttpServletRequest request = createWrappedRequest();
+		authenticationFilter.onSuccessfulAuthentication(request, mockResponse(), mockAuthResult());
 
-        assertThat( request.getHeader( HEADER_NAME ), is( HEADER_TOKEN ) );
-    }
+		assertThat(request.getHeader(HEADER_NAME), is(HEADER_TOKEN));
+	}
 
-    @Test
-    public void testDoFilter()
-                            throws Exception {
-        AddHeaderBasicAuthenticationFilter authenticationFilter = new AddHeaderBasicAuthenticationFilter( HEADER_NAME );
-        HttpServletRequest request = mockRequest();
-        FilterChain mockedChain = mockFilterChain();
-        authenticationFilter.doFilter( request, mockResponse(), mockedChain );
+	@Test
+	public void testDoFilter() throws Exception {
+		AddHeaderBasicAuthenticationFilter authenticationFilter = new AddHeaderBasicAuthenticationFilter(HEADER_NAME);
+		HttpServletRequest request = mockRequest();
+		FilterChain mockedChain = mockFilterChain();
+		authenticationFilter.doFilter(request, mockResponse(), mockedChain);
 
-        verify( mockedChain ).doFilter( any( ServletRequest.class ), any( ServletResponse.class ) );
-    }
+		verify(mockedChain).doFilter(any(ServletRequest.class), any(ServletResponse.class));
+	}
 
-    private HttpServletRequest createWrappedRequest() {
-        return new AddHeaderHttpServletRequestWrapper( mock( HttpServletRequest.class ) );
-    }
+	private HttpServletRequest createWrappedRequest() {
+		return new AddHeaderHttpServletRequestWrapper(mock(HttpServletRequest.class));
+	}
 
-    private HttpServletRequest mockRequest() {
-        return mock( HttpServletRequest.class );
-    }
+	private HttpServletRequest mockRequest() {
+		return mock(HttpServletRequest.class);
+	}
 
-    private HttpServletResponse mockResponse() {
-        return mock( HttpServletResponse.class );
-    }
+	private HttpServletResponse mockResponse() {
+		return mock(HttpServletResponse.class);
+	}
 
-    private FilterChain mockFilterChain() {
-        return mock( FilterChain.class );
-    }
+	private FilterChain mockFilterChain() {
+		return mock(FilterChain.class);
+	}
 
-    private Authentication mockAuthResult() {
-        Authentication authResult = mock( Authentication.class );
-        OwsUserDetails user = mock( OwsUserDetails.class );
-        when( user.getAccessToken() ).thenReturn( HEADER_TOKEN );
-        when( authResult.getPrincipal() ).thenReturn( user );
-        return authResult;
-    }
+	private Authentication mockAuthResult() {
+		Authentication authResult = mock(Authentication.class);
+		OwsUserDetails user = mock(OwsUserDetails.class);
+		when(user.getAccessToken()).thenReturn(HEADER_TOKEN);
+		when(authResult.getPrincipal()).thenReturn(user);
+		return authResult;
+	}
 
 }

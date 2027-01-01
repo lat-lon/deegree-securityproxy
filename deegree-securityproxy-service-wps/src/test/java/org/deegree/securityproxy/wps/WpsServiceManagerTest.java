@@ -36,190 +36,178 @@ import static org.mockito.Mockito.verify;
  */
 public class WpsServiceManagerTest {
 
-    private WpsServiceManager wpsServiceManager;
+	private WpsServiceManager wpsServiceManager;
 
-    private OwsRequestParser parser = mock( OwsRequestParser.class );
+	private OwsRequestParser parser = mock(OwsRequestParser.class);
 
-    private ServiceExceptionWrapper serviceExceptionWrapper = mock( ServiceExceptionWrapper.class );
+	private ServiceExceptionWrapper serviceExceptionWrapper = mock(ServiceExceptionWrapper.class);
 
-    private RequestAuthorizationManager requestAuthorizationManager = mock( RequestAuthorizationManager.class );
+	private RequestAuthorizationManager requestAuthorizationManager = mock(RequestAuthorizationManager.class);
 
-    private ResponseFilterReport response = mock( ResponseFilterReport.class );
+	private ResponseFilterReport response = mock(ResponseFilterReport.class);
 
-    @Before
-    public void resetMocks() {
-        reset( serviceExceptionWrapper, parser, requestAuthorizationManager );
-        List<ResponseFilterManager> filterManagers = emptyList();
-        wpsServiceManager = new WpsServiceManager( parser, requestAuthorizationManager, filterManagers,
-                        serviceExceptionWrapper );
-    }
+	@Before
+	public void resetMocks() {
+		reset(serviceExceptionWrapper, parser, requestAuthorizationManager);
+		List<ResponseFilterManager> filterManagers = emptyList();
+		wpsServiceManager = new WpsServiceManager(parser, requestAuthorizationManager, filterManagers,
+				serviceExceptionWrapper);
+	}
 
-    @Test
-    public void testParse()
-                    throws Exception {
-        HttpServletRequest request = mockHttpServletRequest();
-        wpsServiceManager.parse( request );
+	@Test
+	public void testParse() throws Exception {
+		HttpServletRequest request = mockHttpServletRequest();
+		wpsServiceManager.parse(request);
 
-        verify( parser ).parse( request );
-    }
+		verify(parser).parse(request);
+	}
 
-    @Test
-    public void testAuthorize()
-                    throws Exception {
-        Authentication authentication = mockAuthentication();
-        OwsRequest owsRequest = mockOwsRequest();
-        wpsServiceManager.authorize( authentication, owsRequest );
+	@Test
+	public void testAuthorize() throws Exception {
+		Authentication authentication = mockAuthentication();
+		OwsRequest owsRequest = mockOwsRequest();
+		wpsServiceManager.authorize(authentication, owsRequest);
 
-        verify( requestAuthorizationManager ).decide( authentication, owsRequest );
-    }
+		verify(requestAuthorizationManager).decide(authentication, owsRequest);
+	}
 
-    @Test
-    public void testIsResponseFilterEnabledWithoutFilterManagers()
-                    throws Exception {
-        OwsRequest owsRequest = mockOwsRequest();
-        boolean isEnabled = wpsServiceManager.isResponseFilterEnabled( owsRequest );
+	@Test
+	public void testIsResponseFilterEnabledWithoutFilterManagers() throws Exception {
+		OwsRequest owsRequest = mockOwsRequest();
+		boolean isEnabled = wpsServiceManager.isResponseFilterEnabled(owsRequest);
 
-        assertThat( isEnabled, is( false ) );
-    }
+		assertThat(isEnabled, is(false));
+	}
 
-    @Test
-    public void testIsResponseFilterEnabledWithFilterManager()
-                    throws Exception {
-        OwsRequest owsRequest = mockOwsRequest();
-        boolean isEnabled = createWpsServiceMangerWithFilterManagers().isResponseFilterEnabled( owsRequest );
+	@Test
+	public void testIsResponseFilterEnabledWithFilterManager() throws Exception {
+		OwsRequest owsRequest = mockOwsRequest();
+		boolean isEnabled = createWpsServiceMangerWithFilterManagers().isResponseFilterEnabled(owsRequest);
 
-        assertThat( isEnabled, is( true ) );
-    }
+		assertThat(isEnabled, is(true));
+	}
 
-    @Test
-    public void testFilterResponseWithoutFilterManagers()
-                    throws Exception {
-        StatusCodeResponseBodyWrapper wrappedResponse = mockStatusCodeResponseBodyWrapper();
-        Authentication authentication = mockAuthentication();
-        OwsRequest owsRequest = mockOwsRequest();
-        ResponseFilterReport responseFilterReport = wpsServiceManager.filterResponse( wrappedResponse, authentication,
-                                                                                      owsRequest );
+	@Test
+	public void testFilterResponseWithoutFilterManagers() throws Exception {
+		StatusCodeResponseBodyWrapper wrappedResponse = mockStatusCodeResponseBodyWrapper();
+		Authentication authentication = mockAuthentication();
+		OwsRequest owsRequest = mockOwsRequest();
+		ResponseFilterReport responseFilterReport = wpsServiceManager.filterResponse(wrappedResponse, authentication,
+				owsRequest);
 
-        assertThat( responseFilterReport, notNullValue() );
-    }
+		assertThat(responseFilterReport, notNullValue());
+	}
 
-    @Test
-    public void testFilterResponseWithFilterManager()
-                    throws Exception {
-        StatusCodeResponseBodyWrapper wrappedResponse = mockStatusCodeResponseBodyWrapper();
-        Authentication authentication = mockAuthentication();
-        OwsRequest owsRequest = mockOwsRequest();
-        ResponseFilterReport responseFilterReport = createWpsServiceMangerWithFilterManagers().filterResponse( wrappedResponse,
-                                                                                                               authentication,
-                                                                                                               owsRequest );
+	@Test
+	public void testFilterResponseWithFilterManager() throws Exception {
+		StatusCodeResponseBodyWrapper wrappedResponse = mockStatusCodeResponseBodyWrapper();
+		Authentication authentication = mockAuthentication();
+		OwsRequest owsRequest = mockOwsRequest();
+		ResponseFilterReport responseFilterReport = createWpsServiceMangerWithFilterManagers()
+			.filterResponse(wrappedResponse, authentication, owsRequest);
 
-        assertThat( responseFilterReport, is( response ) );
-    }
+		assertThat(responseFilterReport, is(response));
+	}
 
-    @Test
-    public void testRetrieveServiceExceptionWrapper()
-                    throws Exception {
-        ServiceExceptionWrapper retrievedServiceExceptionWrapper = wpsServiceManager.retrieveServiceExceptionWrapper();
+	@Test
+	public void testRetrieveServiceExceptionWrapper() throws Exception {
+		ServiceExceptionWrapper retrievedServiceExceptionWrapper = wpsServiceManager.retrieveServiceExceptionWrapper();
 
-        assertThat( retrievedServiceExceptionWrapper, is( serviceExceptionWrapper ) );
-    }
+		assertThat(retrievedServiceExceptionWrapper, is(serviceExceptionWrapper));
+	}
 
-    @Test
-    public void testIsServiceTypeSupportedWithWpsServiceParameterShouldReturnTrue()
-                    throws Exception {
-        HttpServletRequest request = mockHttpServletRequestWithServiceParameter( "wps" );
-        boolean isSupported = wpsServiceManager.isServiceTypeSupported( null, request );
+	@Test
+	public void testIsServiceTypeSupportedWithWpsServiceParameterShouldReturnTrue() throws Exception {
+		HttpServletRequest request = mockHttpServletRequestWithServiceParameter("wps");
+		boolean isSupported = wpsServiceManager.isServiceTypeSupported(null, request);
 
-        assertThat( isSupported, is( true ) );
-    }
+		assertThat(isSupported, is(true));
+	}
 
-    @Test
-    public void testIsServiceTypeSupportedWithWcsServiceParameterShouldReturnFalse()
-                    throws Exception {
-        HttpServletRequest request = mockHttpServletRequestWithServiceParameter( "wms" );
-        boolean isSupported = wpsServiceManager.isServiceTypeSupported( null, request );
+	@Test
+	public void testIsServiceTypeSupportedWithWcsServiceParameterShouldReturnFalse() throws Exception {
+		HttpServletRequest request = mockHttpServletRequestWithServiceParameter("wms");
+		boolean isSupported = wpsServiceManager.isServiceTypeSupported(null, request);
 
-        assertThat( isSupported, is( false ) );
-    }
+		assertThat(isSupported, is(false));
+	}
 
-    @Test
-    public void testIsServiceTypeSupportedWithNoServiceParameterShouldReturnFalse()
-                    throws Exception {
-        HttpServletRequest request = mockHttpServletRequest();
-        boolean isSupported = wpsServiceManager.isServiceTypeSupported( null, request );
+	@Test
+	public void testIsServiceTypeSupportedWithNoServiceParameterShouldReturnFalse() throws Exception {
+		HttpServletRequest request = mockHttpServletRequest();
+		boolean isSupported = wpsServiceManager.isServiceTypeSupported(null, request);
 
-        assertThat( isSupported, is( false ) );
-    }
+		assertThat(isSupported, is(false));
+	}
 
-    @Test
-    public void testIsServiceTypeSupportedWithStringServiceParameterShouldReturnTrue()
-                    throws Exception {
-        HttpServletRequest request = mockHttpServletRequest();
-        boolean isSupported = wpsServiceManager.isServiceTypeSupported( "wps", request );
+	@Test
+	public void testIsServiceTypeSupportedWithStringServiceParameterShouldReturnTrue() throws Exception {
+		HttpServletRequest request = mockHttpServletRequest();
+		boolean isSupported = wpsServiceManager.isServiceTypeSupported("wps", request);
 
-        assertThat( isSupported, is( true ) );
-    }
+		assertThat(isSupported, is(true));
+	}
 
-    @Test
-    public void testIsServiceTypeSupportedWithStringServiceParameterShouldReturnFalse()
-                    throws Exception {
-        HttpServletRequest request = mockHttpServletRequestWithServiceParameter( "wps" );
-        boolean isSupported = wpsServiceManager.isServiceTypeSupported( "wms", request );
+	@Test
+	public void testIsServiceTypeSupportedWithStringServiceParameterShouldReturnFalse() throws Exception {
+		HttpServletRequest request = mockHttpServletRequestWithServiceParameter("wps");
+		boolean isSupported = wpsServiceManager.isServiceTypeSupported("wms", request);
 
-        assertThat( isSupported, is( false ) );
-    }
+		assertThat(isSupported, is(false));
+	}
 
-    private HttpServletRequest mockHttpServletRequest() {
-        return mock( HttpServletRequest.class );
-    }
+	private HttpServletRequest mockHttpServletRequest() {
+		return mock(HttpServletRequest.class);
+	}
 
-    private Authentication mockAuthentication() {
-        return mock( Authentication.class );
-    }
+	private Authentication mockAuthentication() {
+		return mock(Authentication.class);
+	}
 
-    private OwsRequest mockOwsRequest() {
-        return mock( OwsRequest.class );
-    }
+	private OwsRequest mockOwsRequest() {
+		return mock(OwsRequest.class);
+	}
 
-    private StatusCodeResponseBodyWrapper mockStatusCodeResponseBodyWrapper() {
-        return mock( StatusCodeResponseBodyWrapper.class );
-    }
+	private StatusCodeResponseBodyWrapper mockStatusCodeResponseBodyWrapper() {
+		return mock(StatusCodeResponseBodyWrapper.class);
+	}
 
-    private WpsServiceManager createWpsServiceMangerWithFilterManagers()
-                    throws IllegalArgumentException, ResponseFilterException {
-        List<ResponseFilterManager> filterManagers = asList( mockEnabledResponseFilterManager(),
-                                                             mockDisabledResponseFilterManager() );
-        return new WpsServiceManager( parser, requestAuthorizationManager, filterManagers, serviceExceptionWrapper );
-    }
+	private WpsServiceManager createWpsServiceMangerWithFilterManagers()
+			throws IllegalArgumentException, ResponseFilterException {
+		List<ResponseFilterManager> filterManagers = asList(mockEnabledResponseFilterManager(),
+				mockDisabledResponseFilterManager());
+		return new WpsServiceManager(parser, requestAuthorizationManager, filterManagers, serviceExceptionWrapper);
+	}
 
-    private ResponseFilterManager mockEnabledResponseFilterManager()
-                    throws IllegalArgumentException, ResponseFilterException {
-        ResponseFilterManager responseFilterManager = mock( ResponseFilterManager.class );
-        doReturn( true ).when( responseFilterManager ).canBeFiltered( Matchers.any( OwsRequest.class ) );
-        doReturn( response ).when( responseFilterManager ).filterResponse( Mockito.any( StatusCodeResponseBodyWrapper.class ),
-                                                                           Mockito.any( OwsRequest.class ),
-                                                                           Mockito.any( Authentication.class ) );
-        return responseFilterManager;
-    }
+	private ResponseFilterManager mockEnabledResponseFilterManager()
+			throws IllegalArgumentException, ResponseFilterException {
+		ResponseFilterManager responseFilterManager = mock(ResponseFilterManager.class);
+		doReturn(true).when(responseFilterManager).canBeFiltered(Matchers.any(OwsRequest.class));
+		doReturn(response).when(responseFilterManager)
+			.filterResponse(Mockito.any(StatusCodeResponseBodyWrapper.class), Mockito.any(OwsRequest.class),
+					Mockito.any(Authentication.class));
+		return responseFilterManager;
+	}
 
-    private ResponseFilterManager mockDisabledResponseFilterManager() {
-        ResponseFilterManager responseFilterManager = mock( ResponseFilterManager.class );
-        doReturn( false ).when( responseFilterManager ).canBeFiltered( Matchers.any( OwsRequest.class ) );
-        return responseFilterManager;
-    }
+	private ResponseFilterManager mockDisabledResponseFilterManager() {
+		ResponseFilterManager responseFilterManager = mock(ResponseFilterManager.class);
+		doReturn(false).when(responseFilterManager).canBeFiltered(Matchers.any(OwsRequest.class));
+		return responseFilterManager;
+	}
 
-    private HttpServletRequest mockHttpServletRequestWithServiceParameter( String serviceParameter ) {
-        HttpServletRequest request = mock( HttpServletRequest.class );
-        Map<String, String[]> kvpMap = createKvpMapWithServiceParameter( serviceParameter );
-        doReturn( kvpMap ).when( request ).getParameterMap();
-        doReturn( "GET" ).when( request ).getMethod();
-        return request;
-    }
+	private HttpServletRequest mockHttpServletRequestWithServiceParameter(String serviceParameter) {
+		HttpServletRequest request = mock(HttpServletRequest.class);
+		Map<String, String[]> kvpMap = createKvpMapWithServiceParameter(serviceParameter);
+		doReturn(kvpMap).when(request).getParameterMap();
+		doReturn("GET").when(request).getMethod();
+		return request;
+	}
 
-    private Map<String, String[]> createKvpMapWithServiceParameter( String serviceValue ) {
-        Map<String, String[]> kvpMap = new HashMap<String, String[]>();
-        String[] serviceTypes = { serviceValue };
-        kvpMap.put( "service", serviceTypes );
-        return kvpMap;
-    }
+	private Map<String, String[]> createKvpMapWithServiceParameter(String serviceValue) {
+		Map<String, String[]> kvpMap = new HashMap<String, String[]>();
+		String[] serviceTypes = { serviceValue };
+		kvpMap.put("service", serviceTypes);
+		return kvpMap;
+	}
+
 }

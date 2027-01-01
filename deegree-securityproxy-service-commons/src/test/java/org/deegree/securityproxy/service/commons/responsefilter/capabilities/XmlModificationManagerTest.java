@@ -54,132 +54,120 @@ import org.junit.Test;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class XmlModificationManagerTest {
 
-    private static final String NEW_VALUE = "newValue";
+	private static final String NEW_VALUE = "newValue";
 
-    private static final boolean IS_IGNORED = true;
+	private static final boolean IS_IGNORED = true;
 
-    @Test
-    public void testIsModificationRequiredWithAttributeModifierShouldReturnTrue()
-                            throws Exception {
-        XmlModificationManager xmlModificationManager = new XmlModificationManager( createAttributeModifier() );
-        boolean modificationRequired = xmlModificationManager.isModificationRequired();
+	@Test
+	public void testIsModificationRequiredWithAttributeModifierShouldReturnTrue() throws Exception {
+		XmlModificationManager xmlModificationManager = new XmlModificationManager(createAttributeModifier());
+		boolean modificationRequired = xmlModificationManager.isModificationRequired();
 
-        assertThat( modificationRequired, is( true ) );
-    }
+		assertThat(modificationRequired, is(true));
+	}
 
-    @Test
-    public void testIsModificationRequiredWithDecisionMakerShouldReturnTrue()
-                            throws Exception {
-        XmlModificationManager xmlModificationManager = new XmlModificationManager( createDecisionMaker() );
-        boolean modificationRequired = xmlModificationManager.isModificationRequired();
+	@Test
+	public void testIsModificationRequiredWithDecisionMakerShouldReturnTrue() throws Exception {
+		XmlModificationManager xmlModificationManager = new XmlModificationManager(createDecisionMaker());
+		boolean modificationRequired = xmlModificationManager.isModificationRequired();
 
-        assertThat( modificationRequired, is( true ) );
-    }
+		assertThat(modificationRequired, is(true));
+	}
 
-    @Test
-    public void testIsModificationRequiredWithBothShouldReturnTrue()
-                            throws Exception {
-        XmlModificationManager xmlModificationManager = new XmlModificationManager( createDecisionMaker(),
-                                                                                    createAttributeModifier() );
-        boolean modificationRequired = xmlModificationManager.isModificationRequired();
+	@Test
+	public void testIsModificationRequiredWithBothShouldReturnTrue() throws Exception {
+		XmlModificationManager xmlModificationManager = new XmlModificationManager(createDecisionMaker(),
+				createAttributeModifier());
+		boolean modificationRequired = xmlModificationManager.isModificationRequired();
 
-        assertThat( modificationRequired, is( true ) );
-    }
+		assertThat(modificationRequired, is(true));
+	}
 
-    @Test
-    public void testIsModificationRequiredAllNullShouldReturnTrue()
-                            throws Exception {
-        XmlModificationManager xmlModificationManager = new XmlModificationManager( null, null );
-        boolean modificationRequired = xmlModificationManager.isModificationRequired();
+	@Test
+	public void testIsModificationRequiredAllNullShouldReturnTrue() throws Exception {
+		XmlModificationManager xmlModificationManager = new XmlModificationManager(null, null);
+		boolean modificationRequired = xmlModificationManager.isModificationRequired();
 
-        assertThat( modificationRequired, is( false ) );
-    }
+		assertThat(modificationRequired, is(false));
+	}
 
-    @Test
-    public void testDetermineNewAttributeValueWithAllNullShouldReturnNull()
-                            throws Exception {
-        XmlModificationManager xmlModificationManager = new XmlModificationManager( null, null );
-        String newAttributeValue = xmlModificationManager.determineNewAttributeValue( nockReader(), mockStartElement(),
-                                                                                      mockAttribute(), mockList() );
+	@Test
+	public void testDetermineNewAttributeValueWithAllNullShouldReturnNull() throws Exception {
+		XmlModificationManager xmlModificationManager = new XmlModificationManager(null, null);
+		String newAttributeValue = xmlModificationManager.determineNewAttributeValue(nockReader(), mockStartElement(),
+				mockAttribute(), mockList());
 
-        assertThat( newAttributeValue, is( nullValue() ) );
-    }
+		assertThat(newAttributeValue, is(nullValue()));
+	}
 
-    @Test
-    public void testDetermineNewAttributeValueWithAllNullShouldReturnFalse()
-                            throws Exception {
-        XmlModificationManager xmlModificationManager = new XmlModificationManager( null, null );
-        boolean ignore = xmlModificationManager.ignore( nockReader(), mockEvent(), mockList() );
+	@Test
+	public void testDetermineNewAttributeValueWithAllNullShouldReturnFalse() throws Exception {
+		XmlModificationManager xmlModificationManager = new XmlModificationManager(null, null);
+		boolean ignore = xmlModificationManager.ignore(nockReader(), mockEvent(), mockList());
 
-        assertThat( ignore, is( false ) );
-    }
+		assertThat(ignore, is(false));
+	}
 
-    @Test
-    public void testDetermineNewAttributeValueWithAttributeModifier()
-                            throws Exception {
-        XmlModificationManager xmlModificationManager = new XmlModificationManager( createAttributeModifier() );
-        String newAttributeValue = xmlModificationManager.determineNewAttributeValue( nockReader(), mockStartElement(),
-                                                                                      mockAttribute(), mockList() );
+	@Test
+	public void testDetermineNewAttributeValueWithAttributeModifier() throws Exception {
+		XmlModificationManager xmlModificationManager = new XmlModificationManager(createAttributeModifier());
+		String newAttributeValue = xmlModificationManager.determineNewAttributeValue(nockReader(), mockStartElement(),
+				mockAttribute(), mockList());
 
-        assertThat( newAttributeValue, is( NEW_VALUE ) );
-    }
+		assertThat(newAttributeValue, is(NEW_VALUE));
+	}
 
-    @Test
-    public void testDetermineNewAttributeValueWithDecisionMaker()
-                            throws Exception {
-        XmlModificationManager xmlModificationManager = new XmlModificationManager( createDecisionMaker() );
-        boolean ignore = xmlModificationManager.ignore( nockReader(), mockEvent(), mockList() );
+	@Test
+	public void testDetermineNewAttributeValueWithDecisionMaker() throws Exception {
+		XmlModificationManager xmlModificationManager = new XmlModificationManager(createDecisionMaker());
+		boolean ignore = xmlModificationManager.ignore(nockReader(), mockEvent(), mockList());
 
-        assertThat( ignore, is( IS_IGNORED ) );
-    }
+		assertThat(ignore, is(IS_IGNORED));
+	}
 
-    @SuppressWarnings("unchecked")
-    private LinkedList<StartElement> mockList() {
-        return mock( LinkedList.class );
-    }
+	@SuppressWarnings("unchecked")
+	private LinkedList<StartElement> mockList() {
+		return mock(LinkedList.class);
+	}
 
-    private StartElement mockStartElement() {
-        return mock( StartElement.class );
-    }
+	private StartElement mockStartElement() {
+		return mock(StartElement.class);
+	}
 
-    private XMLEvent mockEvent() {
-        return mock( XMLEvent.class );
-    }
+	private XMLEvent mockEvent() {
+		return mock(XMLEvent.class);
+	}
 
-    private Attribute mockAttribute() {
-        return mock( Attribute.class );
-    }
+	private Attribute mockAttribute() {
+		return mock(Attribute.class);
+	}
 
-    private BufferingXMLEventReader nockReader() {
-        return mock( BufferingXMLEventReader.class );
-    }
+	private BufferingXMLEventReader nockReader() {
+		return mock(BufferingXMLEventReader.class);
+	}
 
-    private AttributeModifier createAttributeModifier()
-                            throws XMLStreamException {
-        return new AttributeModifier() {
-            @Override
-            public String determineNewAttributeValue( BufferingXMLEventReader reader, StartElement currentStartElement,
-                                                      Attribute attribute, LinkedList<StartElement> visitedElements )
-                                    throws XMLStreamException {
-                return NEW_VALUE;
-            }
-        };
-    }
+	private AttributeModifier createAttributeModifier() throws XMLStreamException {
+		return new AttributeModifier() {
+			@Override
+			public String determineNewAttributeValue(BufferingXMLEventReader reader, StartElement currentStartElement,
+					Attribute attribute, LinkedList<StartElement> visitedElements) throws XMLStreamException {
+				return NEW_VALUE;
+			}
+		};
+	}
 
-    private DecisionMaker createDecisionMaker()
-                            throws XMLStreamException {
-        return new DecisionMaker() {
-            @Override
-            public boolean ignore( BufferingXMLEventReader reader, XMLEvent event, List<StartElement> visitedElements )
-                                    throws XMLStreamException {
-                return IS_IGNORED;
-            }
-        };
-    }
+	private DecisionMaker createDecisionMaker() throws XMLStreamException {
+		return new DecisionMaker() {
+			@Override
+			public boolean ignore(BufferingXMLEventReader reader, XMLEvent event, List<StartElement> visitedElements)
+					throws XMLStreamException {
+				return IS_IGNORED;
+			}
+		};
+	}
 
 }

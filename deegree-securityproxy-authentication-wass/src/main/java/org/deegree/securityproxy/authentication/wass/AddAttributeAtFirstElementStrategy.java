@@ -49,64 +49,60 @@ import javax.xml.stream.events.XMLEvent;
 
 /**
  * Appends a new attribute in the root element of the xml.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class AddAttributeAtFirstElementStrategy implements PostStrategy {
 
-    private final XMLEventFactory newFactory = XMLEventFactory.newFactory();
+	private final XMLEventFactory newFactory = XMLEventFactory.newFactory();
 
-    private final XMLOutputFactory outputFactory = XMLOutputFactory.newFactory();
+	private final XMLOutputFactory outputFactory = XMLOutputFactory.newFactory();
 
-    private final XMLInputFactory inputFactory = XMLInputFactory.newFactory();
+	private final XMLInputFactory inputFactory = XMLInputFactory.newFactory();
 
-    private final String attributeName;
+	private final String attributeName;
 
-    /**
-     * @param attributeName
-     *            the name of the attribute, never <code>null</code> or empty
-     * @throws IllegalArgumentException
-     *             if the attributeName is <code>null</code> or empty
-     */
-    public AddAttributeAtFirstElementStrategy( String attributeName ) {
-        if ( attributeName == null || attributeName.isEmpty() )
-            throw new IllegalArgumentException( "attributeName must not be null or empty!" );
-        this.attributeName = attributeName;
-    }
+	/**
+	 * @param attributeName the name of the attribute, never <code>null</code> or empty
+	 * @throws IllegalArgumentException if the attributeName is <code>null</code> or empty
+	 */
+	public AddAttributeAtFirstElementStrategy(String attributeName) {
+		if (attributeName == null || attributeName.isEmpty())
+			throw new IllegalArgumentException("attributeName must not be null or empty!");
+		this.attributeName = attributeName;
+	}
 
-    @Override
-    public void modifyPostRequest( InputStream originalStream, OutputStream modifiedStream, String parameterValue )
-                            throws XMLStreamException {
-        XMLEventWriter xmlWriter = outputFactory.createXMLEventWriter( modifiedStream );
-        XMLEventReader xmlReader = inputFactory.createXMLEventReader( originalStream );
+	@Override
+	public void modifyPostRequest(InputStream originalStream, OutputStream modifiedStream, String parameterValue)
+			throws XMLStreamException {
+		XMLEventWriter xmlWriter = outputFactory.createXMLEventWriter(modifiedStream);
+		XMLEventReader xmlReader = inputFactory.createXMLEventReader(originalStream);
 
-        copyXmlAndAppendValue( parameterValue, xmlWriter, xmlReader );
-    }
+		copyXmlAndAppendValue(parameterValue, xmlWriter, xmlReader);
+	}
 
-    private void copyXmlAndAppendValue( String parameterValue, XMLEventWriter xmlWriter, XMLEventReader xmlReader )
-                            throws XMLStreamException {
-        boolean isFirstStartElement = true;
-        while ( xmlReader.hasNext() ) {
-            XMLEvent event = xmlReader.nextEvent();
-            xmlWriter.add( event );
-            if ( event.isStartElement() ) {
-                if ( isFirstStartElement ) {
-                    appendAttribute( parameterValue, xmlWriter );
-                }
-                isFirstStartElement = false;
-            }
-        }
-    }
+	private void copyXmlAndAppendValue(String parameterValue, XMLEventWriter xmlWriter, XMLEventReader xmlReader)
+			throws XMLStreamException {
+		boolean isFirstStartElement = true;
+		while (xmlReader.hasNext()) {
+			XMLEvent event = xmlReader.nextEvent();
+			xmlWriter.add(event);
+			if (event.isStartElement()) {
+				if (isFirstStartElement) {
+					appendAttribute(parameterValue, xmlWriter);
+				}
+				isFirstStartElement = false;
+			}
+		}
+	}
 
-    private void appendAttribute( String parameterValue, XMLEventWriter xmlWriter )
-                            throws XMLStreamException {
-        if ( parameterValue != null ) {
-            Attribute newAttribute = newFactory.createAttribute( attributeName, parameterValue );
-            xmlWriter.add( newAttribute );
-        }
-    }
+	private void appendAttribute(String parameterValue, XMLEventWriter xmlWriter) throws XMLStreamException {
+		if (parameterValue != null) {
+			Attribute newAttribute = newFactory.createAttribute(attributeName, parameterValue);
+			xmlWriter.add(newAttribute);
+		}
+	}
 
 }

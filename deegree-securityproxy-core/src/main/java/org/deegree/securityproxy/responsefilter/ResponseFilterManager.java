@@ -41,48 +41,42 @@ import org.deegree.securityproxy.responsefilter.logging.ResponseFilterReport;
 import org.springframework.security.core.Authentication;
 
 /**
- * Implementations provides filtering of {@link OwsRequest}s defined in the {@link #canBeFiltered(OwsRequest)} method.
- * 
+ * Implementations provides filtering of {@link OwsRequest}s defined in the
+ * {@link #canBeFiltered(OwsRequest)} method.
+ *
  * @author <a href="mailto:erben@lat-lon.de">Alexander Erben</a>
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public interface ResponseFilterManager {
 
-    /**
-     * Filters and adjusts the passed response if necessary.
-     * 
-     * @param servletResponse
-     *            the response to filter, the response may be adjusted during filtering, never <code>null</code>
-     * @param request
-     *            parsed request, never <code>null</code>; If not supported an {@link IllegalArgumentException} is
-     *            thrown
-     * @param auth
-     *            may be <code>null</code>
-     * @return the report containing detailed information about the filtering, never <code>null</code>
-     * @throws IllegalArgumentException
-     *             if one of the required arguments is <code>null</code> or the passed {@link OwsRequest} is not
-     *             supported
-     * @throws ResponseFilterException
-     *             if an error occured during writing in the real output stream
-     */
-    ResponseFilterReport filterResponse( StatusCodeResponseBodyWrapper servletResponse, OwsRequest request,
-                                         Authentication auth )
-                            throws IllegalArgumentException, ResponseFilterException;
+	/**
+	 * Filters and adjusts the passed response if necessary.
+	 * @param servletResponse the response to filter, the response may be adjusted during
+	 * filtering, never <code>null</code>
+	 * @param request parsed request, never <code>null</code>; If not supported an
+	 * {@link IllegalArgumentException} is thrown
+	 * @param auth may be <code>null</code>
+	 * @return the report containing detailed information about the filtering, never
+	 * <code>null</code>
+	 * @throws IllegalArgumentException if one of the required arguments is
+	 * <code>null</code> or the passed {@link OwsRequest} is not supported
+	 * @throws ResponseFilterException if an error occured during writing in the real
+	 * output stream
+	 */
+	ResponseFilterReport filterResponse(StatusCodeResponseBodyWrapper servletResponse, OwsRequest request,
+			Authentication auth) throws IllegalArgumentException, ResponseFilterException;
 
-    /**
-     * Checks if the passed request can be filtered or not.
-     * 
-     * @param request
-     *            to check if can handled by this {@link ResponseFilterManager}
-     * @return true if the {@link ResponseFilterManager} can handle the passed request, false otherwise
-     * @throws IllegalArgumentException
-     *             if the passed {@link OwsRequest} is <code>null</code>
-     */
-    boolean canBeFiltered( OwsRequest request )
-                            throws IllegalArgumentException;
+	/**
+	 * Checks if the passed request can be filtered or not.
+	 * @param request to check if can handled by this {@link ResponseFilterManager}
+	 * @return true if the {@link ResponseFilterManager} can handle the passed request,
+	 * false otherwise
+	 * @throws IllegalArgumentException if the passed {@link OwsRequest} is
+	 * <code>null</code>
+	 */
+	boolean canBeFiltered(OwsRequest request) throws IllegalArgumentException;
 
 }

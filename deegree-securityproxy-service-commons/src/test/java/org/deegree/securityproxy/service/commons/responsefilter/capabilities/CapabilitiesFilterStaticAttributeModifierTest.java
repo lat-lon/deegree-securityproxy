@@ -57,67 +57,64 @@ import org.junit.Test;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class CapabilitiesFilterStaticAttributeModifierTest {
 
-    private static final String NEW_ATT_VALUE = "newAttValue";
+	private static final String NEW_ATT_VALUE = "newAttValue";
 
-    private static final String NS_SIMPLE1 = "http://simple1.de";
+	private static final String NS_SIMPLE1 = "http://simple1.de";
 
-    private static final String NS_EXTENDED = "http://extended.de";
+	private static final String NS_EXTENDED = "http://extended.de";
 
-    @Test
-    public void testDetermineNewAttributeValue()
-                            throws Exception {
-        XmlModificationManager xmlModifier = createXmlModifier( NEW_ATT_VALUE, createPath() );
+	@Test
+	public void testDetermineNewAttributeValue() throws Exception {
+		XmlModificationManager xmlModifier = createXmlModifier(NEW_ATT_VALUE, createPath());
 
-        XmlFilter capabilitiesFilter = new XmlFilter();
-        ByteArrayOutputStream filteredCapabilities = new ByteArrayOutputStream();
-        StatusCodeResponseBodyWrapper response = mockResponse( "simpleResponse.xml", filteredCapabilities );
+		XmlFilter capabilitiesFilter = new XmlFilter();
+		ByteArrayOutputStream filteredCapabilities = new ByteArrayOutputStream();
+		StatusCodeResponseBodyWrapper response = mockResponse("simpleResponse.xml", filteredCapabilities);
 
-        capabilitiesFilter.filterXml( response, xmlModifier );
+		capabilitiesFilter.filterXml(response, xmlModifier);
 
-        assertThat( asXml( filteredCapabilities ), isEquivalentTo( expectedXml( "simpleModified.xml" ) ) );
-    }
+		assertThat(asXml(filteredCapabilities), isEquivalentTo(expectedXml("simpleModified.xml")));
+	}
 
-    @Test
-    public void testDetermineNewAttributeValueOnePahtMultipleMatches()
-                            throws Exception {
-        XmlModificationManager xmlModifier = createXmlModifier( NEW_ATT_VALUE, createPathMultipleMatches() );
+	@Test
+	public void testDetermineNewAttributeValueOnePahtMultipleMatches() throws Exception {
+		XmlModificationManager xmlModifier = createXmlModifier(NEW_ATT_VALUE, createPathMultipleMatches());
 
-        XmlFilter capabilitiesFilter = new XmlFilter();
-        ByteArrayOutputStream filteredCapabilities = new ByteArrayOutputStream();
-        StatusCodeResponseBodyWrapper response = mockResponse( "extendedResponse.xml", filteredCapabilities );
+		XmlFilter capabilitiesFilter = new XmlFilter();
+		ByteArrayOutputStream filteredCapabilities = new ByteArrayOutputStream();
+		StatusCodeResponseBodyWrapper response = mockResponse("extendedResponse.xml", filteredCapabilities);
 
-        capabilitiesFilter.filterXml( response, xmlModifier );
+		capabilitiesFilter.filterXml(response, xmlModifier);
 
-        assertThat( asXml( filteredCapabilities ), isEquivalentTo( expectedXml( "extendedModified.xml" ) ) );
-    }
+		assertThat(asXml(filteredCapabilities), isEquivalentTo(expectedXml("extendedModified.xml")));
+	}
 
-    private XmlModificationManager createXmlModifier( String staticValue, LinkedList<ElementPathStep> path ) {
-        List<AttributeModificationRule> rules = singletonList( new AttributeModificationRule( staticValue, path ) );
-        StaticAttributeModifier staticAttributeModifier = new StaticAttributeModifier( rules );
-        return new XmlModificationManager( staticAttributeModifier );
-    }
+	private XmlModificationManager createXmlModifier(String staticValue, LinkedList<ElementPathStep> path) {
+		List<AttributeModificationRule> rules = singletonList(new AttributeModificationRule(staticValue, path));
+		StaticAttributeModifier staticAttributeModifier = new StaticAttributeModifier(rules);
+		return new XmlModificationManager(staticAttributeModifier);
+	}
 
-    private LinkedList<ElementPathStep> createPath() {
-        LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( "A" ) ) );
-        path.add( new ElementPathStep( new QName( "B" ) ) );
-        path.add( new ElementPathStep( new QName( NS_SIMPLE1, "d" ), new QName( "datt" ) ) );
-        return path;
-    }
+	private LinkedList<ElementPathStep> createPath() {
+		LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName("A")));
+		path.add(new ElementPathStep(new QName("B")));
+		path.add(new ElementPathStep(new QName(NS_SIMPLE1, "d"), new QName("datt")));
+		return path;
+	}
 
-    private LinkedList<ElementPathStep> createPathMultipleMatches() {
-        LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
-        path.add( new ElementPathStep( new QName( NS_EXTENDED, "A" ) ) );
-        path.add( new ElementPathStep( new QName( NS_EXTENDED, "B" ) ) );
-        path.add( new ElementPathStep( new QName( NS_EXTENDED, "e" ) ) );
-        path.add( new ElementPathStep( new QName( NS_EXTENDED, "f" ) ) );
-        path.add( new ElementPathStep( new QName( NS_EXTENDED, "f" ), new QName( "att" ) ) );
-        return path;
-    }
+	private LinkedList<ElementPathStep> createPathMultipleMatches() {
+		LinkedList<ElementPathStep> path = new LinkedList<ElementPathStep>();
+		path.add(new ElementPathStep(new QName(NS_EXTENDED, "A")));
+		path.add(new ElementPathStep(new QName(NS_EXTENDED, "B")));
+		path.add(new ElementPathStep(new QName(NS_EXTENDED, "e")));
+		path.add(new ElementPathStep(new QName(NS_EXTENDED, "f")));
+		path.add(new ElementPathStep(new QName(NS_EXTENDED, "f"), new QName("att")));
+		return path;
+	}
 
 }

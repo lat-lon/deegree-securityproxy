@@ -21,97 +21,92 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
- * This is an implementation of a {@link ServiceManager} for wps-requests. It contains wps specific parser,
- * authorization-manager and filter-manager. It is possible to start parsing of wps-requests, wps-authorization,
- * wps-response-filtering and a check whether response-filtering is enabled.
- * 
+ * This is an implementation of a {@link ServiceManager} for wps-requests. It contains wps
+ * specific parser, authorization-manager and filter-manager. It is possible to start
+ * parsing of wps-requests, wps-authorization, wps-response-filtering and a check whether
+ * response-filtering is enabled.
+ *
  * @author <a href="wanhoff@lat-lon.de">Jeronimo Wanhoff</a>
  * @author last edited by: $Author: stenger $
  * @version $Revision: $, $Date: $
  */
 class WpsServiceManager implements ServiceManager, ServiceExceptionManager {
 
-    private final OwsRequestParser parser;
+	private final OwsRequestParser parser;
 
-    private final RequestAuthorizationManager requestAuthorizationManager;
+	private final RequestAuthorizationManager requestAuthorizationManager;
 
-    private final List<ResponseFilterManager> filterManagers;
+	private final List<ResponseFilterManager> filterManagers;
 
-    private final ServiceExceptionWrapper serviceExceptionWrapper;
+	private final ServiceExceptionWrapper serviceExceptionWrapper;
 
-    /**
-     * Creates a new instance of {@link WpsServiceManager} with default ServiceExceptionWrapper.
-     * 
-     * @param parser
-     *            never <code>null</code>
-     * @param requestAuthorizationManager
-     *            never <code>null</code>
-     * @param filterManagers
-     *            never <code>null</code>
-     * @param serviceExceptionWrapper
-     *            maybe <code>null</code>
-     */
-    public WpsServiceManager( OwsRequestParser parser, RequestAuthorizationManager requestAuthorizationManager,
-                              List<ResponseFilterManager> filterManagers,
-                              ServiceExceptionWrapper serviceExceptionWrapper ) {
-        this.parser = parser;
-        this.requestAuthorizationManager = requestAuthorizationManager;
-        this.filterManagers = filterManagers;
-        if ( serviceExceptionWrapper != null )
-            this.serviceExceptionWrapper = serviceExceptionWrapper;
-        else
-            this.serviceExceptionWrapper = new ServiceExceptionWrapper();
-    }
+	/**
+	 * Creates a new instance of {@link WpsServiceManager} with default
+	 * ServiceExceptionWrapper.
+	 * @param parser never <code>null</code>
+	 * @param requestAuthorizationManager never <code>null</code>
+	 * @param filterManagers never <code>null</code>
+	 * @param serviceExceptionWrapper maybe <code>null</code>
+	 */
+	public WpsServiceManager(OwsRequestParser parser, RequestAuthorizationManager requestAuthorizationManager,
+			List<ResponseFilterManager> filterManagers, ServiceExceptionWrapper serviceExceptionWrapper) {
+		this.parser = parser;
+		this.requestAuthorizationManager = requestAuthorizationManager;
+		this.filterManagers = filterManagers;
+		if (serviceExceptionWrapper != null)
+			this.serviceExceptionWrapper = serviceExceptionWrapper;
+		else
+			this.serviceExceptionWrapper = new ServiceExceptionWrapper();
+	}
 
-    @Override
-    public OwsRequest parse( HttpServletRequest httpRequest )
-                    throws UnsupportedRequestTypeException, RequestParsingException {
-        return parser.parse( httpRequest );
-    }
+	@Override
+	public OwsRequest parse(HttpServletRequest httpRequest)
+			throws UnsupportedRequestTypeException, RequestParsingException {
+		return parser.parse(httpRequest);
+	}
 
-    @Override
-    public AuthorizationReport authorize( Authentication authentication, OwsRequest owsRequest ) {
-        return requestAuthorizationManager.decide( authentication, owsRequest );
-    }
+	@Override
+	public AuthorizationReport authorize(Authentication authentication, OwsRequest owsRequest) {
+		return requestAuthorizationManager.decide(authentication, owsRequest);
+	}
 
-    @Override
-    public boolean isResponseFilterEnabled( OwsRequest owsRequest ) {
-        for ( ResponseFilterManager filterManager : filterManagers ) {
-            if ( filterManager.canBeFiltered( owsRequest ) )
-                return true;
-        }
-        return false;
-    }
+	@Override
+	public boolean isResponseFilterEnabled(OwsRequest owsRequest) {
+		for (ResponseFilterManager filterManager : filterManagers) {
+			if (filterManager.canBeFiltered(owsRequest))
+				return true;
+		}
+		return false;
+	}
 
-    @Override
-    public ResponseFilterReport filterResponse( StatusCodeResponseBodyWrapper wrappedResponse,
-                                                Authentication authentication, OwsRequest owsRequest )
-                    throws ResponseFilterException {
-        for ( ResponseFilterManager filterManager : filterManagers ) {
-            if ( filterManager.canBeFiltered( owsRequest ) )
-                return filterManager.filterResponse( wrappedResponse, owsRequest, authentication );
-        }
-        return createEmptyFilterReport();
-    }
+	@Override
+	public ResponseFilterReport filterResponse(StatusCodeResponseBodyWrapper wrappedResponse,
+			Authentication authentication, OwsRequest owsRequest) throws ResponseFilterException {
+		for (ResponseFilterManager filterManager : filterManagers) {
+			if (filterManager.canBeFiltered(owsRequest))
+				return filterManager.filterResponse(wrappedResponse, owsRequest, authentication);
+		}
+		return createEmptyFilterReport();
+	}
 
-    @Override
-    public ServiceExceptionWrapper retrieveServiceExceptionWrapper() {
-        return serviceExceptionWrapper;
-    }
+	@Override
+	public ServiceExceptionWrapper retrieveServiceExceptionWrapper() {
+		return serviceExceptionWrapper;
+	}
 
-    @Override
-    public boolean isServiceTypeSupported( String serviceType, HttpServletRequest request ) {
-        if ( serviceType != null )
-            return doesEqualWps( serviceType );
-        return doesEqualWps( new ServiceTypeParser().determineServiceType( request ) );
-    }
+	@Override
+	public boolean isServiceTypeSupported(String serviceType, HttpServletRequest request) {
+		if (serviceType != null)
+			return doesEqualWps(serviceType);
+		return doesEqualWps(new ServiceTypeParser().determineServiceType(request));
+	}
 
-    private boolean doesEqualWps( String serviceType ) {
-        return "wps".equalsIgnoreCase( serviceType );
-    }
+	private boolean doesEqualWps(String serviceType) {
+		return "wps".equalsIgnoreCase(serviceType);
+	}
 
-    private ResponseFilterReport createEmptyFilterReport() {
-        return new DefaultResponseFilterReport( "Response was not filtered! No response filter manager was found!" );
-    }
+	private ResponseFilterReport createEmptyFilterReport() {
+		return new DefaultResponseFilterReport("Response was not filtered! No response filter manager was found!");
+	}
 
 }

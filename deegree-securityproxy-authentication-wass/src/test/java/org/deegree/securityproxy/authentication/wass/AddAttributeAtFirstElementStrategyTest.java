@@ -54,76 +54,71 @@ import org.xmlmatchers.namespace.SimpleNamespaceContext;
 /**
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class AddAttributeAtFirstElementStrategyTest {
 
-    private static final String PARAMETER_VALUE = "paramValue";
+	private static final String PARAMETER_VALUE = "paramValue";
 
-    private AddAttributeAtFirstElementStrategy strategy = new AddAttributeAtFirstElementStrategy( "sessionID" );
+	private AddAttributeAtFirstElementStrategy strategy = new AddAttributeAtFirstElementStrategy("sessionID");
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testAddAttributeAtFirstElementStrategyWithNullAttributeNameShouldFail()
-                            throws Exception {
-        new AddAttributeAtFirstElementStrategy( null );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testAddAttributeAtFirstElementStrategyWithNullAttributeNameShouldFail() throws Exception {
+		new AddAttributeAtFirstElementStrategy(null);
+	}
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testAddAttributeAtFirstElementStrategyWithEmptyAttributeNameShouldFail()
-                            throws Exception {
-        new AddAttributeAtFirstElementStrategy( "" );
-    }
+	@Test(expected = IllegalArgumentException.class)
+	public void testAddAttributeAtFirstElementStrategyWithEmptyAttributeNameShouldFail() throws Exception {
+		new AddAttributeAtFirstElementStrategy("");
+	}
 
-    @Test
-    public void testModifyPostRequestShouldContainSessionId()
-                            throws Exception {
-        InputStream originalStream = AddAttributeAtFirstElementStrategy.class.getResourceAsStream( "wfsRequest.xml" );
-        ByteArrayOutputStream modifiedStream = new ByteArrayOutputStream();
-        strategy.modifyPostRequest( originalStream, modifiedStream, PARAMETER_VALUE );
+	@Test
+	public void testModifyPostRequestShouldContainSessionId() throws Exception {
+		InputStream originalStream = AddAttributeAtFirstElementStrategy.class.getResourceAsStream("wfsRequest.xml");
+		ByteArrayOutputStream modifiedStream = new ByteArrayOutputStream();
+		strategy.modifyPostRequest(originalStream, modifiedStream, PARAMETER_VALUE);
 
-        assertThat( theXml( modifiedStream ),
-                    hasXPath( "/wfs:GetFeature/@sessionID", nsContext(), returningAString(), is( PARAMETER_VALUE ) ) );
-    }
+		assertThat(theXml(modifiedStream),
+				hasXPath("/wfs:GetFeature/@sessionID", nsContext(), returningAString(), is(PARAMETER_VALUE)));
+	}
 
-    @Test
-    public void testModifyPostRequestShouldBeSameAsInputWithSessionId()
-                            throws Exception {
-        InputStream originalStream = AddAttributeAtFirstElementStrategyTest.class.getResourceAsStream( "wfsRequest.xml" );
-        ByteArrayOutputStream modifiedStream = new ByteArrayOutputStream();
-        strategy.modifyPostRequest( originalStream, modifiedStream, PARAMETER_VALUE );
+	@Test
+	public void testModifyPostRequestShouldBeSameAsInputWithSessionId() throws Exception {
+		InputStream originalStream = AddAttributeAtFirstElementStrategyTest.class.getResourceAsStream("wfsRequest.xml");
+		ByteArrayOutputStream modifiedStream = new ByteArrayOutputStream();
+		strategy.modifyPostRequest(originalStream, modifiedStream, PARAMETER_VALUE);
 
-        assertThat( theXml( modifiedStream ), equivalentTo( the( xmlWithSessionId() ) ) );
-    }
+		assertThat(theXml(modifiedStream), equivalentTo(the(xmlWithSessionId())));
+	}
 
-    @Test
-    public void testModifyPostRequestWithNullValueShouldBeSameAsInput()
-                            throws Exception {
-        InputStream originalStream = AddAttributeAtFirstElementStrategyTest.class.getResourceAsStream( "wfsRequest.xml" );
-        ByteArrayOutputStream modifiedStream = new ByteArrayOutputStream();
-        strategy.modifyPostRequest( originalStream, modifiedStream, null );
+	@Test
+	public void testModifyPostRequestWithNullValueShouldBeSameAsInput() throws Exception {
+		InputStream originalStream = AddAttributeAtFirstElementStrategyTest.class.getResourceAsStream("wfsRequest.xml");
+		ByteArrayOutputStream modifiedStream = new ByteArrayOutputStream();
+		strategy.modifyPostRequest(originalStream, modifiedStream, null);
 
-        assertThat( theXml( modifiedStream ), equivalentTo( the( xmlWithoutSessionId() ) ) );
-    }
+		assertThat(theXml(modifiedStream), equivalentTo(the(xmlWithoutSessionId())));
+	}
 
-    private Source xmlWithSessionId() {
-        InputStream resource = AddAttributeAtFirstElementStrategyTest.class.getResourceAsStream( "wfsRequestWithSessionId.xml" );
-        return new StreamSource( resource );
-    }
+	private Source xmlWithSessionId() {
+		InputStream resource = AddAttributeAtFirstElementStrategyTest.class
+			.getResourceAsStream("wfsRequestWithSessionId.xml");
+		return new StreamSource(resource);
+	}
 
-    private Source xmlWithoutSessionId() {
-        InputStream resource = AddAttributeAtFirstElementStrategyTest.class.getResourceAsStream( "wfsRequest.xml" );
-        return new StreamSource( resource );
-    }
+	private Source xmlWithoutSessionId() {
+		InputStream resource = AddAttributeAtFirstElementStrategyTest.class.getResourceAsStream("wfsRequest.xml");
+		return new StreamSource(resource);
+	}
 
-    private SimpleNamespaceContext nsContext() {
-        SimpleNamespaceContext nsContext = SimpleNamespaceContext.aNamespaceContext();
-        nsContext.bind( "wfs", "http://www.opengis.net/wfs" );
-        return nsContext;
-    }
+	private SimpleNamespaceContext nsContext() {
+		SimpleNamespaceContext nsContext = SimpleNamespaceContext.aNamespaceContext();
+		nsContext.bind("wfs", "http://www.opengis.net/wfs");
+		return nsContext;
+	}
 
-    private Source theXml( ByteArrayOutputStream modifiedStream ) {
-        return the( modifiedStream.toString() );
-    }
+	private Source theXml(ByteArrayOutputStream modifiedStream) {
+		return the(modifiedStream.toString());
+	}
 
 }

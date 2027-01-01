@@ -47,72 +47,70 @@ import javax.servlet.http.HttpServletRequestWrapper;
 
 /**
  * {@link HttpServletRequestWrapper} to add a new header.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class AddHeaderHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
-    private final Map<String, String> additionalHeader = new HashMap<String, String>();
+	private final Map<String, String> additionalHeader = new HashMap<String, String>();
 
-    /**
-     * @param request
-     *            to wrap, never <code>null</code>
-     */
-    public AddHeaderHttpServletRequestWrapper( HttpServletRequest request ) {
-        super( request );
-    }
+	/**
+	 * @param request to wrap, never <code>null</code>
+	 */
+	public AddHeaderHttpServletRequestWrapper(HttpServletRequest request) {
+		super(request);
+	}
 
-    public void addHeader( String name, String value ) {
-        additionalHeader.put( name, value );
-    }
+	public void addHeader(String name, String value) {
+		additionalHeader.put(name, value);
+	}
 
-    @Override
-    public String getHeader( String name ) {
-        if ( additionalHeader.containsKey( name ) )
-            return additionalHeader.get( name );
-        return super.getHeader( name );
-    }
+	@Override
+	public String getHeader(String name) {
+		if (additionalHeader.containsKey(name))
+			return additionalHeader.get(name);
+		return super.getHeader(name);
+	}
 
-    @SuppressWarnings("rawtypes")
-    @Override
-    public Enumeration getHeaderNames() {
-        List<String> names = initHeaderNamesFrom();
-        names.addAll( additionalHeader.keySet() );
-        return Collections.enumeration( names );
-    }
+	@SuppressWarnings("rawtypes")
+	@Override
+	public Enumeration getHeaderNames() {
+		List<String> names = initHeaderNamesFrom();
+		names.addAll(additionalHeader.keySet());
+		return Collections.enumeration(names);
+	}
 
-    @SuppressWarnings({ "unchecked", "rawtypes" })
-    private List<String> initHeaderNamesFrom() {
-        Enumeration originalHeaderNames = super.getHeaderNames();
-        List<String> names = new ArrayList<String>();
-        if ( originalHeaderNames != null )
-            names.addAll( Collections.list( originalHeaderNames ) );
-        return names;
-    }
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private List<String> initHeaderNamesFrom() {
+		Enumeration originalHeaderNames = super.getHeaderNames();
+		List<String> names = new ArrayList<String>();
+		if (originalHeaderNames != null)
+			names.addAll(Collections.list(originalHeaderNames));
+		return names;
+	}
 
-    @SuppressWarnings("rawtypes")
-    @Override
-    public Enumeration getHeaders( String name ) {
-        List<String> values = new ArrayList<String>();
-        addOriginalHeader( name, values );
-        addAdditionalHeader( name, values );
-        return Collections.enumeration( values );
-    }
+	@SuppressWarnings("rawtypes")
+	@Override
+	public Enumeration getHeaders(String name) {
+		List<String> values = new ArrayList<String>();
+		addOriginalHeader(name, values);
+		addAdditionalHeader(name, values);
+		return Collections.enumeration(values);
+	}
 
-    private void addAdditionalHeader( String name, List<String> values ) {
-        String additionalHeaderValue = additionalHeader.get( name );
-        if ( additionalHeaderValue != null )
-            values.add( additionalHeaderValue );
-    }
+	private void addAdditionalHeader(String name, List<String> values) {
+		String additionalHeaderValue = additionalHeader.get(name);
+		if (additionalHeaderValue != null)
+			values.add(additionalHeaderValue);
+	}
 
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-    private void addOriginalHeader( String name, List<String> values ) {
-        Enumeration headers = super.getHeaders( name );
-        if ( headers != null )
-            values.addAll( Collections.list( headers ) );
-    }
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private void addOriginalHeader(String name, List<String> values) {
+		Enumeration headers = super.getHeaders(name);
+		if (headers != null)
+			values.addAll(Collections.list(headers));
+	}
 
 }

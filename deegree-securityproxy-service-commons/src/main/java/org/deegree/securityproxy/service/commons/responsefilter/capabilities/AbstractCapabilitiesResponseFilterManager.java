@@ -51,75 +51,73 @@ import org.deegree.securityproxy.service.commons.responsefilter.AbstractResponse
 import org.springframework.security.core.Authentication;
 
 /**
- * Abstract {@link ResponseFilterManager} using a {@link XmlModificationManagerCreator} to create the
- * {@link XmlModificationManager}s containing the rules for filtering.
- * 
+ * Abstract {@link ResponseFilterManager} using a {@link XmlModificationManagerCreator} to
+ * create the {@link XmlModificationManager}s containing the rules for filtering.
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public abstract class AbstractCapabilitiesResponseFilterManager extends AbstractResponseFilterManager {
 
-    public static final String SUCCESSFUL_FILTERING_MESSAGE = "Capabilities of request were filtered successfully.";
+	public static final String SUCCESSFUL_FILTERING_MESSAGE = "Capabilities of request were filtered successfully.";
 
-    public static final String FILTERING_NOT_REQUIRED_MESSAGE = "Capabilities of request must not be filtered.";
+	public static final String FILTERING_NOT_REQUIRED_MESSAGE = "Capabilities of request must not be filtered.";
 
-    private final XmlFilter capabilitiesFilter;
+	private final XmlFilter capabilitiesFilter;
 
-    private final XmlModificationManagerCreator xmlModificationManagerCreator;
+	private final XmlModificationManagerCreator xmlModificationManagerCreator;
 
-    /**
-     * @param capabilitiesFilter
-     *            never <code>null</code>
-     * @param xmlModificationManagerCreator
-     *            never <code>null</code>
-     */
-    public AbstractCapabilitiesResponseFilterManager( XmlFilter capabilitiesFilter,
-                                                      XmlModificationManagerCreator xmlModificationManagerCreator ) {
-        this.capabilitiesFilter = capabilitiesFilter;
-        this.xmlModificationManagerCreator = xmlModificationManagerCreator;
-    }
+	/**
+	 * @param capabilitiesFilter never <code>null</code>
+	 * @param xmlModificationManagerCreator never <code>null</code>
+	 */
+	public AbstractCapabilitiesResponseFilterManager(XmlFilter capabilitiesFilter,
+			XmlModificationManagerCreator xmlModificationManagerCreator) {
+		this.capabilitiesFilter = capabilitiesFilter;
+		this.xmlModificationManagerCreator = xmlModificationManagerCreator;
+	}
 
-    @Override
-    protected ResponseFilterReport applyFilter( StatusCodeResponseBodyWrapper servletResponse, OwsRequest owsRequest,
-                                                Authentication auth )
-                    throws ResponseFilterException, IOException {
-        XmlModificationManager xmlModificationManager = xmlModificationManagerCreator.createXmlModificationManager( owsRequest,
-                                                                                                                    auth );
-        if ( xmlModificationManager.isModificationRequired() ) {
-            try {
-                capabilitiesFilter.filterXml( servletResponse, xmlModificationManager );
-                return createResponseAfterModification( xmlModificationManager );
-            } catch ( XMLStreamException e ) {
-                throw new ResponseFilterException( e );
-            }
-        } else {
-            copyBufferedStream( servletResponse );
-            return new DefaultResponseFilterReport( FILTERING_NOT_REQUIRED_MESSAGE );
-        }
-    }
+	@Override
+	protected ResponseFilterReport applyFilter(StatusCodeResponseBodyWrapper servletResponse, OwsRequest owsRequest,
+			Authentication auth) throws ResponseFilterException, IOException {
+		XmlModificationManager xmlModificationManager = xmlModificationManagerCreator
+			.createXmlModificationManager(owsRequest, auth);
+		if (xmlModificationManager.isModificationRequired()) {
+			try {
+				capabilitiesFilter.filterXml(servletResponse, xmlModificationManager);
+				return createResponseAfterModification(xmlModificationManager);
+			}
+			catch (XMLStreamException e) {
+				throw new ResponseFilterException(e);
+			}
+		}
+		else {
+			copyBufferedStream(servletResponse);
+			return new DefaultResponseFilterReport(FILTERING_NOT_REQUIRED_MESSAGE);
+		}
+	}
 
-    @Override
-    protected ResponseFilterReport handleIOException( StatusCodeResponseBodyWrapper response, IOException e )
-                    throws ResponseFilterException {
-        throw new ResponseFilterException( e );
-    }
+	@Override
+	protected ResponseFilterReport handleIOException(StatusCodeResponseBodyWrapper response, IOException e)
+			throws ResponseFilterException {
+		throw new ResponseFilterException(e);
+	}
 
-    /**
-     * @return the xmlModificationManagerCreator, never <code>null</code>
-     */
-    public XmlModificationManagerCreator getXmlModificationManagerCreator() {
-        return xmlModificationManagerCreator;
-    }
+	/**
+	 * @return the xmlModificationManagerCreator, never <code>null</code>
+	 */
+	public XmlModificationManagerCreator getXmlModificationManagerCreator() {
+		return xmlModificationManagerCreator;
+	}
 
-    /**
-     * @param xmlModificationManager
-     *            used for modification, never <code>null</code>
-     * @return a {@link DefaultResponseFilterReport}, may be overwritten by subclasses, never return <code>null</code>
-     */
-    protected ResponseFilterReport createResponseAfterModification( XmlModificationManager xmlModificationManager ) {
-        return new DefaultResponseFilterReport( SUCCESSFUL_FILTERING_MESSAGE, true );
-    }
+	/**
+	 * @param xmlModificationManager used for modification, never <code>null</code>
+	 * @return a {@link DefaultResponseFilterReport}, may be overwritten by subclasses,
+	 * never return <code>null</code>
+	 */
+	protected ResponseFilterReport createResponseAfterModification(XmlModificationManager xmlModificationManager) {
+		return new DefaultResponseFilterReport(SUCCESSFUL_FILTERING_MESSAGE, true);
+	}
 
 }

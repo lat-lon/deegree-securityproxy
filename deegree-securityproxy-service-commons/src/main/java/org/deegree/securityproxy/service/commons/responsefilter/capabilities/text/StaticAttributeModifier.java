@@ -51,74 +51,69 @@ import org.deegree.securityproxy.service.commons.responsefilter.capabilities.ele
 
 /**
  * returns a static text if one of the {@link ElementPathStep} matches
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class StaticAttributeModifier implements AttributeModifier {
 
-    private final List<AttributeModificationRule> attributeModificationRules;
+	private final List<AttributeModificationRule> attributeModificationRules;
 
-    private final String attributeName;
+	private final String attributeName;
 
-    private final String attributeNamespace;
+	private final String attributeNamespace;
 
-    /**
-     * Instantiates a new {@link StaticAttributeModifier} which does not check the attribute.
-     * 
-     * @param attributeModificationRules
-     *            never <code>null</code>
-     */
-    public StaticAttributeModifier( List<AttributeModificationRule> attributeModificationRules ) {
-        this( attributeModificationRules, null, null );
-    }
+	/**
+	 * Instantiates a new {@link StaticAttributeModifier} which does not check the
+	 * attribute.
+	 * @param attributeModificationRules never <code>null</code>
+	 */
+	public StaticAttributeModifier(List<AttributeModificationRule> attributeModificationRules) {
+		this(attributeModificationRules, null, null);
+	}
 
-    /**
-     * @param attributeModificationRules
-     *            never <code>null</code>
-     * @param attributeName
-     *            , must not be <code>null</code> (if <code>null</code> the attribute is not checked)
-     * @param attributeNamespace
-     *            may be <code>null</code> for attributes without namespace
-     */
-    public StaticAttributeModifier( List<AttributeModificationRule> attributeModificationRules, String attributeName,
-                                    String attributeNamespace ) {
-        this.attributeModificationRules = attributeModificationRules;
-        this.attributeName = attributeName;
-        this.attributeNamespace = attributeNamespace;
-    }
+	/**
+	 * @param attributeModificationRules never <code>null</code>
+	 * @param attributeName , must not be <code>null</code> (if <code>null</code> the
+	 * attribute is not checked)
+	 * @param attributeNamespace may be <code>null</code> for attributes without namespace
+	 */
+	public StaticAttributeModifier(List<AttributeModificationRule> attributeModificationRules, String attributeName,
+			String attributeNamespace) {
+		this.attributeModificationRules = attributeModificationRules;
+		this.attributeName = attributeName;
+		this.attributeNamespace = attributeNamespace;
+	}
 
-    @Override
-    public String determineNewAttributeValue( BufferingXMLEventReader reader, StartElement currentStartElement,
-                                              Attribute attribute, LinkedList<StartElement> visitedElements )
-                    throws XMLStreamException {
-        LinkedList<StartElement> extendedPath = extendPathByCurrentStartElement( currentStartElement, visitedElements );
-        for ( AttributeModificationRule rule : attributeModificationRules ) {
-            boolean isPathMatching = isPathMatching( rule.getPath(), extendedPath );
-            if ( isPathMatching && isAttributeMatching( attribute ) )
-                return rule.getValue();
-        }
-        return null;
-    }
+	@Override
+	public String determineNewAttributeValue(BufferingXMLEventReader reader, StartElement currentStartElement,
+			Attribute attribute, LinkedList<StartElement> visitedElements) throws XMLStreamException {
+		LinkedList<StartElement> extendedPath = extendPathByCurrentStartElement(currentStartElement, visitedElements);
+		for (AttributeModificationRule rule : attributeModificationRules) {
+			boolean isPathMatching = isPathMatching(rule.getPath(), extendedPath);
+			if (isPathMatching && isAttributeMatching(attribute))
+				return rule.getValue();
+		}
+		return null;
+	}
 
-    private LinkedList<StartElement> extendPathByCurrentStartElement( StartElement currentStartElement,
-                                                                      LinkedList<StartElement> visitedElements ) {
-        LinkedList<StartElement> extendedPath = new LinkedList<StartElement>( visitedElements );
-        extendedPath.add( currentStartElement );
-        return extendedPath;
-    }
+	private LinkedList<StartElement> extendPathByCurrentStartElement(StartElement currentStartElement,
+			LinkedList<StartElement> visitedElements) {
+		LinkedList<StartElement> extendedPath = new LinkedList<StartElement>(visitedElements);
+		extendedPath.add(currentStartElement);
+		return extendedPath;
+	}
 
-    private boolean isAttributeMatching( Attribute attribute ) {
-        return attributeName == null || PathUtils.isAttributeMatching( attribute, attributeName, attributeNamespace );
-    }
+	private boolean isAttributeMatching(Attribute attribute) {
+		return attributeName == null || PathUtils.isAttributeMatching(attribute, attributeName, attributeNamespace);
+	}
 
-    /**
-     * @return the attributeModificationRules, never <code>null</code>
-     */
-    public List<AttributeModificationRule> getAttributeModificationRules() {
-        return Collections.unmodifiableList( attributeModificationRules );
-    }
+	/**
+	 * @return the attributeModificationRules, never <code>null</code>
+	 */
+	public List<AttributeModificationRule> getAttributeModificationRules() {
+		return Collections.unmodifiableList(attributeModificationRules);
+	}
 
 }

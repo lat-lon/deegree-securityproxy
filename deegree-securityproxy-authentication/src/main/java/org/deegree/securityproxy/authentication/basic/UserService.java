@@ -42,36 +42,33 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 /**
- * Implementation of a {@link UserDetailsService} using a {@link UserDao} to retrieve {@link UserDetails} by the user
- * name.
- * 
+ * Implementation of a {@link UserDetailsService} using a {@link UserDao} to retrieve
+ * {@link UserDetails} by the user name.
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class UserService implements UserDetailsService {
 
-    private static final Logger LOG = Logger.getLogger( UserService.class );
+	private static final Logger LOG = Logger.getLogger(UserService.class);
 
-    private final UserDao userDao;
+	private final UserDao userDao;
 
-    /**
-     * @param userDao
-     *            used to retrieve {@link UserDetails}, never <code>null</code>
-     */
-    public UserService( UserDao userDao ) {
-        this.userDao = userDao;
-    }
+	/**
+	 * @param userDao used to retrieve {@link UserDetails}, never <code>null</code>
+	 */
+	public UserService(UserDao userDao) {
+		this.userDao = userDao;
+	}
 
-    @Override
-    public UserDetails loadUserByUsername( String userName )
-                            throws UsernameNotFoundException {
-        LOG.info( "Search user " + userName );
-        UserDetails user = userDao.retrieveUserByName( userName );
-        if ( user != null )
-            return user;
-        throw new UsernameNotFoundException( "User with name " + userName + " not found!" );
-    }
+	@Override
+	public UserDetails loadUserByUsername(String userName) throws UsernameNotFoundException {
+		LOG.info("Search user " + userName);
+		UserDetails user = userDao.retrieveUserByName(userName);
+		if (user != null)
+			return user;
+		throw new UsernameNotFoundException("User with name " + userName + " not found!");
+	}
 
 }

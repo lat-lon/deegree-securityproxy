@@ -43,108 +43,102 @@ import javax.xml.stream.events.StartElement;
 
 /**
  * Contains some useful methods to check path and attributes.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public final class PathUtils {
 
-    private PathUtils() {
-    }
+	private PathUtils() {
+	}
 
-    /**
-     * Checks if the passed path matches.
-     * 
-     * @param path
-     *            to match, never <code>null</code>
-     * @param visitedElements
-     *            list of already visited elements, may be {@link PathUtils} empty but never <code>null</code>
-     * @return <code>true</code> if the passed path matches, <code>false</code> otherwise
-     */
-    public static boolean isPathMatching( List<ElementPathStep> path, List<StartElement> visitedElements ) {
-        if ( path != null ) {
-            return evaluatePath( path, visitedElements );
-        }
-        return false;
-    }
+	/**
+	 * Checks if the passed path matches.
+	 * @param path to match, never <code>null</code>
+	 * @param visitedElements list of already visited elements, may be {@link PathUtils}
+	 * empty but never <code>null</code>
+	 * @return <code>true</code> if the passed path matches, <code>false</code> otherwise
+	 */
+	public static boolean isPathMatching(List<ElementPathStep> path, List<StartElement> visitedElements) {
+		if (path != null) {
+			return evaluatePath(path, visitedElements);
+		}
+		return false;
+	}
 
-    /**
-     * Checks if the attribute has the same name and namespace uri as the passed values.
-     * 
-     * @param attribute
-     *            never <code>null</code>
-     * @param attributeName
-     *            expected name of the attribute, never <code>null</code>
-     * @param attributeNamespace
-     *            expected namespace of the attribute, may be <code>null</code>
-     * @return <code>true</code> if name and namespace are the same as the attributes name and namespace,
-     *         <code>false</code> otherwise
-     * @throws {@link IllegalArgumentException} - attribute Name or attribute is <code>null</code>
-     */
-    public static boolean isAttributeMatching( Attribute attribute, String attributeName, String attributeNamespace ) {
-        if ( attribute == null )
-            throw new IllegalArgumentException( "attribute must not be null!" );
-        if ( attributeName == null )
-            throw new IllegalArgumentException( "attributeName must not be null!" );
-        return isSameAttributeName( attribute, attributeName )
-               && isSameAttributeNamespace( attribute, attributeNamespace );
-    }
+	/**
+	 * Checks if the attribute has the same name and namespace uri as the passed values.
+	 * @param attribute never <code>null</code>
+	 * @param attributeName expected name of the attribute, never <code>null</code>
+	 * @param attributeNamespace expected namespace of the attribute, may be
+	 * <code>null</code>
+	 * @return <code>true</code> if name and namespace are the same as the attributes name
+	 * and namespace, <code>false</code> otherwise
+	 * @throws {@link IllegalArgumentException} - attribute Name or attribute is
+	 * <code>null</code>
+	 */
+	public static boolean isAttributeMatching(Attribute attribute, String attributeName, String attributeNamespace) {
+		if (attribute == null)
+			throw new IllegalArgumentException("attribute must not be null!");
+		if (attributeName == null)
+			throw new IllegalArgumentException("attributeName must not be null!");
+		return isSameAttributeName(attribute, attributeName) && isSameAttributeNamespace(attribute, attributeNamespace);
+	}
 
-    private static boolean evaluatePath( List<ElementPathStep> path, List<StartElement> visitedElements ) {
-        if ( path.size() != visitedElements.size() )
-            return false;
-        for ( int pathIndex = 0; pathIndex < path.size(); pathIndex++ ) {
-            ElementPathStep ruleElementPathStep = path.get( pathIndex );
-            StartElement visitedElement = visitedElements.get( pathIndex );
-            if ( !( hasSameName( ruleElementPathStep, visitedElement ) && hasSameAttribute( ruleElementPathStep,
-                                                                                            visitedElement ) ) )
-                return false;
-        }
-        return true;
-    }
+	private static boolean evaluatePath(List<ElementPathStep> path, List<StartElement> visitedElements) {
+		if (path.size() != visitedElements.size())
+			return false;
+		for (int pathIndex = 0; pathIndex < path.size(); pathIndex++) {
+			ElementPathStep ruleElementPathStep = path.get(pathIndex);
+			StartElement visitedElement = visitedElements.get(pathIndex);
+			if (!(hasSameName(ruleElementPathStep, visitedElement)
+					&& hasSameAttribute(ruleElementPathStep, visitedElement)))
+				return false;
+		}
+		return true;
+	}
 
-    private static boolean hasSameName( ElementPathStep ruleElementPathStep, StartElement visitedElement ) {
-        return ruleElementPathStep.getElementName().equals( visitedElement.getName() );
-    }
+	private static boolean hasSameName(ElementPathStep ruleElementPathStep, StartElement visitedElement) {
+		return ruleElementPathStep.getElementName().equals(visitedElement.getName());
+	}
 
-    private static boolean hasSameAttribute( ElementPathStep ruleElementPathStep, StartElement visitedElement ) {
-        QName stepAttributeName = ruleElementPathStep.getAttributeName();
-        if ( stepAttributeName == null )
-            return true;
-        Attribute attributeByName = visitedElement.getAttributeByName( stepAttributeName );
-        if ( attributeByName != null ) {
-            return hasSameAttributeValueOrSteppAttributeValueIsNull( ruleElementPathStep, attributeByName );
-        }
-        return false;
-    }
+	private static boolean hasSameAttribute(ElementPathStep ruleElementPathStep, StartElement visitedElement) {
+		QName stepAttributeName = ruleElementPathStep.getAttributeName();
+		if (stepAttributeName == null)
+			return true;
+		Attribute attributeByName = visitedElement.getAttributeByName(stepAttributeName);
+		if (attributeByName != null) {
+			return hasSameAttributeValueOrSteppAttributeValueIsNull(ruleElementPathStep, attributeByName);
+		}
+		return false;
+	}
 
-    private static boolean hasSameAttributeValueOrSteppAttributeValueIsNull( ElementPathStep ruleElementPathStep,
-                                                                             Attribute attributeByName ) {
-        if ( ruleElementPathStep.getAttributeValue() != null )
-            return ruleElementPathStep.getAttributeValue().equals( attributeByName.getValue() );
-        return true;
-    }
+	private static boolean hasSameAttributeValueOrSteppAttributeValueIsNull(ElementPathStep ruleElementPathStep,
+			Attribute attributeByName) {
+		if (ruleElementPathStep.getAttributeValue() != null)
+			return ruleElementPathStep.getAttributeValue().equals(attributeByName.getValue());
+		return true;
+	}
 
-    private static boolean isSameAttributeName( Attribute attribute, String attributeName ) {
-        String localPart = attribute.getName().getLocalPart();
-        if ( localPart != null && localPart.equals( attributeName ) )
-            return true;
-        if ( attributeName == null && localPart == null )
-            return true;
-        return false;
-    }
+	private static boolean isSameAttributeName(Attribute attribute, String attributeName) {
+		String localPart = attribute.getName().getLocalPart();
+		if (localPart != null && localPart.equals(attributeName))
+			return true;
+		if (attributeName == null && localPart == null)
+			return true;
+		return false;
+	}
 
-    private static boolean isSameAttributeNamespace( Attribute attribute, String attributeNamespace ) {
-        String namespaceUri = attribute.getName().getNamespaceURI();
-        if ( namespaceUri != null && namespaceUri.isEmpty() && attributeNamespace == null )
-            return true;
-        if ( namespaceUri != null && namespaceUri.equals( attributeNamespace ) )
-            return true;
-        if ( attributeNamespace == null && namespaceUri == null )
-            return true;
-        return false;
-    }
+	private static boolean isSameAttributeNamespace(Attribute attribute, String attributeNamespace) {
+		String namespaceUri = attribute.getName().getNamespaceURI();
+		if (namespaceUri != null && namespaceUri.isEmpty() && attributeNamespace == null)
+			return true;
+		if (namespaceUri != null && namespaceUri.equals(attributeNamespace))
+			return true;
+		if (attributeNamespace == null && namespaceUri == null)
+			return true;
+		return false;
+	}
 
 }

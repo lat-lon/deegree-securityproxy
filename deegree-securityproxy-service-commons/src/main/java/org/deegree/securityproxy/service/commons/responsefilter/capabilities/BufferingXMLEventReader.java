@@ -44,146 +44,136 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.events.XMLEvent;
 
 /**
- * Encapsulates a {@link XMLEventReader} and allows to look ahead the coming {@link XMLEvent}.
- * 
+ * Encapsulates a {@link XMLEventReader} and allows to look ahead the coming
+ * {@link XMLEvent}.
+ *
  * This class is not thread safe!
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class BufferingXMLEventReader implements XMLEventReader {
 
-    private final XMLEventReader reader;
+	private final XMLEventReader reader;
 
-    private final LinkedList<XMLEvent> events = new LinkedList<XMLEvent>();
+	private final LinkedList<XMLEvent> events = new LinkedList<XMLEvent>();
 
-    /**
-     * @param reader
-     *            wrapped reader to buffer, never <code>null</code>
-     */
-    public BufferingXMLEventReader( XMLEventReader reader ) {
-        this.reader = reader;
-    }
+	/**
+	 * @param reader wrapped reader to buffer, never <code>null</code>
+	 */
+	public BufferingXMLEventReader(XMLEventReader reader) {
+		this.reader = reader;
+	}
 
-    @Override
-    public Object next() {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public Object next() {
+		throw new UnsupportedOperationException();
+	}
 
-    @Override
-    public void remove() {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public void remove() {
+		throw new UnsupportedOperationException();
+	}
 
-    @Override
-    public XMLEvent nextEvent()
-                    throws XMLStreamException {
-        if ( !events.isEmpty() )
-            return events.pollFirst();
-        return reader.nextEvent();
-    }
+	@Override
+	public XMLEvent nextEvent() throws XMLStreamException {
+		if (!events.isEmpty())
+			return events.pollFirst();
+		return reader.nextEvent();
+	}
 
-    @Override
-    public boolean hasNext() {
-        return !events.isEmpty() || reader.hasNext();
-    }
+	@Override
+	public boolean hasNext() {
+		return !events.isEmpty() || reader.hasNext();
+	}
 
-    @Override
-    public XMLEvent peek()
-                    throws XMLStreamException {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public XMLEvent peek() throws XMLStreamException {
+		throw new UnsupportedOperationException();
+	}
 
-    @Override
-    public String getElementText()
-                    throws XMLStreamException {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public String getElementText() throws XMLStreamException {
+		throw new UnsupportedOperationException();
+	}
 
-    @Override
-    public XMLEvent nextTag()
-                    throws XMLStreamException {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public XMLEvent nextTag() throws XMLStreamException {
+		throw new UnsupportedOperationException();
+	}
 
-    @Override
-    public Object getProperty( String name )
-                    throws IllegalArgumentException {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public Object getProperty(String name) throws IllegalArgumentException {
+		throw new UnsupportedOperationException();
+	}
 
-    @Override
-    public void close()
-                    throws XMLStreamException {
-        reader.close();
-    }
+	@Override
+	public void close() throws XMLStreamException {
+		reader.close();
+	}
 
-    /**
-     * Peek to the next {@link XMLEvent}. May be called multiple times to retrieve the next one... Use
-     * #retrievePeekIterator() to control the start element. This method starts at the position of the underlying
-     * {@link XMLEventReader}.
-     * 
-     * @return the next {@link XMLEvent}, never <code>null</code>
-     * @throws XMLStreamException
-     *             -if there is an error with the underlying XML
-     * @throws NoSuchElementException
-     *             - iteration has no more elements.
-     */
-    public XMLEvent peekNextEvent()
-                    throws XMLStreamException {
-        XMLEvent nextEvent = reader.nextEvent();
-        events.add( nextEvent );
-        return nextEvent;
-    }
+	/**
+	 * Peek to the next {@link XMLEvent}. May be called multiple times to retrieve the
+	 * next one... Use #retrievePeekIterator() to control the start element. This method
+	 * starts at the position of the underlying {@link XMLEventReader}.
+	 * @return the next {@link XMLEvent}, never <code>null</code>
+	 * @throws XMLStreamException -if there is an error with the underlying XML
+	 * @throws NoSuchElementException - iteration has no more elements.
+	 */
+	public XMLEvent peekNextEvent() throws XMLStreamException {
+		XMLEvent nextEvent = reader.nextEvent();
+		events.add(nextEvent);
+		return nextEvent;
+	}
 
-    /**
-     * @param event
-     *            used as start element if this event is already read from underlying {@link XMLEventReader}
-     * @return the {@link Iterator} over all {@link XMLEvent}s beginning at the passed position or at the already
-     *         retrieved {@link XMLEvent} if the passed event is null or not yet read. Iterates until the end of the
-     *         xml.
-     */
-    public Iterator<XMLEvent> retrievePeekIterator( XMLEvent event ) {
-        return new PeekIterator( event );
-    }
+	/**
+	 * @param event used as start element if this event is already read from underlying
+	 * {@link XMLEventReader}
+	 * @return the {@link Iterator} over all {@link XMLEvent}s beginning at the passed
+	 * position or at the already retrieved {@link XMLEvent} if the passed event is null
+	 * or not yet read. Iterates until the end of the xml.
+	 */
+	public Iterator<XMLEvent> retrievePeekIterator(XMLEvent event) {
+		return new PeekIterator(event);
+	}
 
-    class PeekIterator implements Iterator<XMLEvent> {
+	class PeekIterator implements Iterator<XMLEvent> {
 
-        private int indexOfNextEvents = 0;
+		private int indexOfNextEvents = 0;
 
-        /**
-         * @param event
-         *            current event, may be <code>null</code>
-         */
-        public PeekIterator( XMLEvent event ) {
-            if ( event != null && events.contains( event ) )
-                indexOfNextEvents = events.indexOf( event );
-        }
+		/**
+		 * @param event current event, may be <code>null</code>
+		 */
+		public PeekIterator(XMLEvent event) {
+			if (event != null && events.contains(event))
+				indexOfNextEvents = events.indexOf(event);
+		}
 
-        @Override
-        public boolean hasNext() {
-            if ( !events.isEmpty() )
-                return true;
-            return reader.hasNext();
-        }
+		@Override
+		public boolean hasNext() {
+			if (!events.isEmpty())
+				return true;
+			return reader.hasNext();
+		}
 
-        @Override
-        public XMLEvent next() {
-            if ( indexOfNextEvents < events.size() )
-                return events.get( indexOfNextEvents++ );
-            try {
-                return peekNextEvent();
-            } catch ( XMLStreamException e ) {
-                throw new NoSuchElementException();
-            }
-        }
+		@Override
+		public XMLEvent next() {
+			if (indexOfNextEvents < events.size())
+				return events.get(indexOfNextEvents++);
+			try {
+				return peekNextEvent();
+			}
+			catch (XMLStreamException e) {
+				throw new NoSuchElementException();
+			}
+		}
 
-        @Override
-        public void remove() {
-            throw new IllegalArgumentException();
-        }
-    }
+		@Override
+		public void remove() {
+			throw new IllegalArgumentException();
+		}
+
+	}
 
 }

@@ -43,70 +43,61 @@ import org.deegree.securityproxy.request.OwsServiceVersion;
 
 /**
  * Encapsulates a WPS request.
- * 
+ *
  * @author <a href="wanhoff@lat-lon.de">Jeronimo Wanhoff</a>
  * @author last edited by: $Author: stenger $
  * @version $Revision: $, $Date: $
  */
 public class WpsRequest extends OwsRequest {
 
-    private static final String WPS_TYPE = "wps";
+	private static final String WPS_TYPE = "wps";
 
-    private final String serviceName;
+	private final String serviceName;
 
-    private final List<String> identifiers;
+	private final List<String> identifiers;
 
-    /**
-     * Instantiates a new {@link WpsRequest} with an empty {@link List} of identifiers.
-     * 
-     * @param operationType
-     *            the type of the operation, never <code>null</code>
-     * @param serviceVersion
-     *            the version of the service, never <code>null</code>
-     * @param serviceName
-     *            the name of the service, never <code>null</code>
-     */
-    public WpsRequest( String operationType, OwsServiceVersion serviceVersion, String serviceName ) {
-        this( operationType, serviceVersion, serviceName, Collections.<String>emptyList() );
-    }
+	/**
+	 * Instantiates a new {@link WpsRequest} with an empty {@link List} of identifiers.
+	 * @param operationType the type of the operation, never <code>null</code>
+	 * @param serviceVersion the version of the service, never <code>null</code>
+	 * @param serviceName the name of the service, never <code>null</code>
+	 */
+	public WpsRequest(String operationType, OwsServiceVersion serviceVersion, String serviceName) {
+		this(operationType, serviceVersion, serviceName, Collections.<String>emptyList());
+	}
 
-    /**
-     * Instantiates a new {@link WpsRequest}.
-     * 
-     * @param operationType
-     *            the type of the operation, never <code>null</code>
-     * @param serviceVersion
-     *            the version of the service, never <code>null</code>
-     * @param serviceName
-     *            the name of the service, never <code>null</code>
-     * @param identifiers
-     *            the identifiers of the process, never <code>null</code>
-     */
-    public WpsRequest( String operationType, OwsServiceVersion serviceVersion, String serviceName,
-                       List<String> identifiers ) {
-        super( WPS_TYPE, operationType, serviceVersion );
-        this.serviceName = serviceName;
-        this.identifiers = identifiers;
-    }
+	/**
+	 * Instantiates a new {@link WpsRequest}.
+	 * @param operationType the type of the operation, never <code>null</code>
+	 * @param serviceVersion the version of the service, never <code>null</code>
+	 * @param serviceName the name of the service, never <code>null</code>
+	 * @param identifiers the identifiers of the process, never <code>null</code>
+	 */
+	public WpsRequest(String operationType, OwsServiceVersion serviceVersion, String serviceName,
+			List<String> identifiers) {
+		super(WPS_TYPE, operationType, serviceVersion);
+		this.serviceName = serviceName;
+		this.identifiers = identifiers;
+	}
 
-    /**
-     * @return the serviceName, never <code>null</code>
-     */
-    public String getServiceName() {
-        return serviceName;
-    }
+	/**
+	 * @return the serviceName, never <code>null</code>
+	 */
+	public String getServiceName() {
+		return serviceName;
+	}
 
-    /**
-     * @return the list of identifiers, never <code>null</code>
-     */
-    public List<String> getIdentifiers() {
-        return identifiers;
-    }
+	/**
+	 * @return the list of identifiers, never <code>null</code>
+	 */
+	public List<String> getIdentifiers() {
+		return identifiers;
+	}
 
-    @Override
-    public String toString() {
-        return "WpsRequest [operationType=" + getOperationType() + ", serviceVersion=" + getServiceVersion()
-               + ", serviceName=" + serviceName + "]";
-    }
+	@Override
+	public String toString() {
+		return "WpsRequest [operationType=" + getOperationType() + ", serviceVersion=" + getServiceVersion()
+				+ ", serviceName=" + serviceName + "]";
+	}
 
 }

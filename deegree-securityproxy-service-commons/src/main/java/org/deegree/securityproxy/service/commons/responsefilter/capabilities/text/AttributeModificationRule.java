@@ -41,29 +41,28 @@ import org.deegree.securityproxy.service.commons.responsefilter.capabilities.ele
 
 /**
  * Encapsulates a path and the new value
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author last edited by: $Author: lyn $
- * 
  * @version $Revision: $, $Date: $
  */
 public class AttributeModificationRule {
 
-    private final String value;
+	private final String value;
 
-    private final LinkedList<ElementPathStep> path;
+	private final LinkedList<ElementPathStep> path;
 
-    public AttributeModificationRule( String value, LinkedList<ElementPathStep> path ) {
-        this.value = value;
-        this.path = path;
-    }
+	public AttributeModificationRule(String value, LinkedList<ElementPathStep> path) {
+		this.value = value;
+		this.path = path;
+	}
 
-    public String getValue() {
-        return value;
-    }
+	public String getValue() {
+		return value;
+	}
 
-    public LinkedList<ElementPathStep> getPath() {
-        return path;
-    }
+	public LinkedList<ElementPathStep> getPath() {
+		return path;
+	}
 
 }

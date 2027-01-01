@@ -11,17 +11,15 @@ import static org.mockito.Mockito.mock;
  *
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
- *
  * @version $Revision: $, $Date: $
  */
 public abstract class ServiceManagerAbstractTest {
 
-    @Test
-    public void testIsServiceTypeSupportedWithNullServiceType()
-                    throws Exception {
-        createServiceManager().isServiceTypeSupported( null, mock( HttpServletRequest.class ) );
-    }
+	@Test
+	public void testIsServiceTypeSupportedWithNullServiceType() throws Exception {
+		createServiceManager().isServiceTypeSupported(null, mock(HttpServletRequest.class));
+	}
 
-    protected abstract ServiceManager createServiceManager();
+	protected abstract ServiceManager createServiceManager();
 
 }

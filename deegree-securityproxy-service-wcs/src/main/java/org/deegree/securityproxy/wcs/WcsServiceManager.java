@@ -21,10 +21,11 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
- * This is an implementation of a {@link ServiceManager} for wcs-requests. It contains wcs specific parser,
- * authorization-manager and filter-manager. It is possible to start parsing of wcs-requests, wcs-authorization,
- * wcs-response-filtering and a check whether response-filtering is enabled.
- * 
+ * This is an implementation of a {@link ServiceManager} for wcs-requests. It contains wcs
+ * specific parser, authorization-manager and filter-manager. It is possible to start
+ * parsing of wcs-requests, wcs-authorization, wcs-response-filtering and a check whether
+ * response-filtering is enabled.
+ *
  * @author <a href="goltz@lat-lon.de">Lyn Goltz</a>
  * @author <a href="stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
@@ -32,76 +33,74 @@ import java.util.List;
  */
 class WcsServiceManager implements ServiceManager, ServiceExceptionManager {
 
-    private final OwsRequestParser parser;
+	private final OwsRequestParser parser;
 
-    private final RequestAuthorizationManager requestAuthorizationManager;
+	private final RequestAuthorizationManager requestAuthorizationManager;
 
-    private final List<ResponseFilterManager> filterManagers;
+	private final List<ResponseFilterManager> filterManagers;
 
-    private final ServiceExceptionWrapper serviceExceptionWrapper;
+	private final ServiceExceptionWrapper serviceExceptionWrapper;
 
-    public WcsServiceManager( OwsRequestParser parser, RequestAuthorizationManager requestAuthorizationManager,
-                              List<ResponseFilterManager> filterManagers,
-                              ServiceExceptionWrapper serviceExceptionWrapper ) {
-        this.parser = parser;
-        this.requestAuthorizationManager = requestAuthorizationManager;
-        this.filterManagers = filterManagers;
+	public WcsServiceManager(OwsRequestParser parser, RequestAuthorizationManager requestAuthorizationManager,
+			List<ResponseFilterManager> filterManagers, ServiceExceptionWrapper serviceExceptionWrapper) {
+		this.parser = parser;
+		this.requestAuthorizationManager = requestAuthorizationManager;
+		this.filterManagers = filterManagers;
 
-        if ( serviceExceptionWrapper != null )
-            this.serviceExceptionWrapper = serviceExceptionWrapper;
-        else
-            this.serviceExceptionWrapper = new ServiceExceptionWrapper();
-    }
+		if (serviceExceptionWrapper != null)
+			this.serviceExceptionWrapper = serviceExceptionWrapper;
+		else
+			this.serviceExceptionWrapper = new ServiceExceptionWrapper();
+	}
 
-    @Override
-    public OwsRequest parse( HttpServletRequest httpRequest )
-                    throws UnsupportedRequestTypeException, RequestParsingException {
-        return parser.parse( httpRequest );
-    }
+	@Override
+	public OwsRequest parse(HttpServletRequest httpRequest)
+			throws UnsupportedRequestTypeException, RequestParsingException {
+		return parser.parse(httpRequest);
+	}
 
-    @Override
-    public AuthorizationReport authorize( Authentication authentication, OwsRequest owsRequest ) {
-        return requestAuthorizationManager.decide( authentication, owsRequest );
-    }
+	@Override
+	public AuthorizationReport authorize(Authentication authentication, OwsRequest owsRequest) {
+		return requestAuthorizationManager.decide(authentication, owsRequest);
+	}
 
-    @Override
-    public boolean isResponseFilterEnabled( OwsRequest owsRequest ) {
-        for ( ResponseFilterManager filterManager : filterManagers ) {
-            if ( filterManager.canBeFiltered( owsRequest ) )
-                return true;
-        }
-        return false;
-    }
+	@Override
+	public boolean isResponseFilterEnabled(OwsRequest owsRequest) {
+		for (ResponseFilterManager filterManager : filterManagers) {
+			if (filterManager.canBeFiltered(owsRequest))
+				return true;
+		}
+		return false;
+	}
 
-    @Override
-    public ResponseFilterReport filterResponse( StatusCodeResponseBodyWrapper wrappedResponse,
-                                                Authentication authentication, OwsRequest owsRequest )
-                    throws ResponseFilterException {
-        for ( ResponseFilterManager filterManager : filterManagers ) {
-            if ( filterManager.canBeFiltered( owsRequest ) )
-                return filterManager.filterResponse( wrappedResponse, owsRequest, authentication );
-        }
-        return createEmptyFilterReport();
-    }
+	@Override
+	public ResponseFilterReport filterResponse(StatusCodeResponseBodyWrapper wrappedResponse,
+			Authentication authentication, OwsRequest owsRequest) throws ResponseFilterException {
+		for (ResponseFilterManager filterManager : filterManagers) {
+			if (filterManager.canBeFiltered(owsRequest))
+				return filterManager.filterResponse(wrappedResponse, owsRequest, authentication);
+		}
+		return createEmptyFilterReport();
+	}
 
-    @Override
-    public boolean isServiceTypeSupported( String serviceType, HttpServletRequest request ) {
-        if ( serviceType != null )
-            return doesEqualWcs( serviceType );
-        return doesEqualWcs( new ServiceTypeParser().determineServiceType( request ) );
-    }
+	@Override
+	public boolean isServiceTypeSupported(String serviceType, HttpServletRequest request) {
+		if (serviceType != null)
+			return doesEqualWcs(serviceType);
+		return doesEqualWcs(new ServiceTypeParser().determineServiceType(request));
+	}
 
-    private boolean doesEqualWcs( String serviceType ) {
-        return "wcs".equalsIgnoreCase( serviceType );
-    }
+	private boolean doesEqualWcs(String serviceType) {
+		return "wcs".equalsIgnoreCase(serviceType);
+	}
 
-    @Override
-    public ServiceExceptionWrapper retrieveServiceExceptionWrapper() {
-        return serviceExceptionWrapper;
-    }
+	@Override
+	public ServiceExceptionWrapper retrieveServiceExceptionWrapper() {
+		return serviceExceptionWrapper;
+	}
 
-    private ResponseFilterReport createEmptyFilterReport() {
-        return new DefaultResponseFilterReport( "Response was not filtered! No response filter manager was found!" );
-    }
+	private ResponseFilterReport createEmptyFilterReport() {
+		return new DefaultResponseFilterReport("Response was not filtered! No response filter manager was found!");
+	}
 
 }

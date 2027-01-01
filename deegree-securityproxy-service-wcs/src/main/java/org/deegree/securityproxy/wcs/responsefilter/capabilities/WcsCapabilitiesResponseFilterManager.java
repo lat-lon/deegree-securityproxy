@@ -47,33 +47,32 @@ import org.deegree.securityproxy.wcs.request.WcsRequest;
 
 /**
  * {@link ResponseFilterManager} filtering capabilities documents by user permissions.
- * 
+ *
  * @author <a href="mailto:goltz@lat-lon.de">Lyn Goltz</a>
  * @author <a href="mailto:stenger@lat-lon.de">Dirk Stenger</a>
  * @author last edited by: $Author: stenger $
- * 
  * @version $Revision: $, $Date: $
  */
 public class WcsCapabilitiesResponseFilterManager extends AbstractCapabilitiesResponseFilterManager {
 
-    /**
-     * @param capabilitiesFilter
-     *            used to filter the capabilities, never <code>null</code>
-     * @param decisionMakerCreator
-     *            used to create the {@link DecisionMaker}, never <code>null</code>
-     */
-    public WcsCapabilitiesResponseFilterManager( XmlFilter capabilitiesFilter, XmlModificationManagerCreator decisionMakerCreator ) {
-        super( capabilitiesFilter, decisionMakerCreator );
-    }
+	/**
+	 * @param capabilitiesFilter used to filter the capabilities, never <code>null</code>
+	 * @param decisionMakerCreator used to create the {@link DecisionMaker}, never
+	 * <code>null</code>
+	 */
+	public WcsCapabilitiesResponseFilterManager(XmlFilter capabilitiesFilter,
+			XmlModificationManagerCreator decisionMakerCreator) {
+		super(capabilitiesFilter, decisionMakerCreator);
+	}
 
-    @Override
-    protected boolean isCorrectServiceType( OwsRequest owsRequest ) {
-        return WcsRequest.class.equals( owsRequest.getClass() );
-    }
+	@Override
+	protected boolean isCorrectServiceType(OwsRequest owsRequest) {
+		return WcsRequest.class.equals(owsRequest.getClass());
+	}
 
-    @Override
-    protected boolean isCorrectRequestParameter( OwsRequest owsRequest ) {
-        return GETCAPABILITIES.equals( owsRequest.getOperationType() );
-    }
+	@Override
+	protected boolean isCorrectRequestParameter(OwsRequest owsRequest) {
+		return GETCAPABILITIES.equals(owsRequest.getOperationType());
+	}
 
 }
