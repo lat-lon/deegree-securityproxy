@@ -1,0 +1,36 @@
+= Introduction
+
+== About deegree security proxy (DSP)
+
+The deegree security proxy (DSP) is lightweight security framework for protecting OGC Web Services against
+unauthorised access using the Spring Security framework.
+
+== Technical Requirements
+
+The deegree security proxy requires http://projects.spring.io/spring-framework/[Spring 3.2] with http://projects.spring.io/spring-security/[Spring Security 3.1] as a minimum and also requires
+Java SE 8 or higher. It can be installed on every Java EE 5 compliant web container such as Apache Tomcat 9.0.x.
+The deegree security proxy provides protection against unauthorised access for OGC Web Services such as WMS,
+WMTS, WCS, WFS, WPS, CSW served by deegree, GeoServer, MapServer, or any other blackbox system which is
+compliant to the OGC standards.
+
+== License
+
+deegree security proxy is distributed under the GNU Affero General Public License, Version 3.0 (AGPL).
+
+Permission is granted to copy and distribute this document and / or modify it under the terms of the GNU Free Documentation License, Version 1.3 or any later version, published by the Free Software Foundation; without immutable Sections with no front cover texts and no back cover texts. The license is available from http://www.gnu.org/licenses/fdl-1.3.
+
+© Copyright 2014-2027 lat/lon gesellschaft für raumbezogene Informationssysteme mbH, Im Ellig 1, 53343 Wachtberg, Germany
+info@lat-lon.de
+https://www.lat-lon.de/
+
+== Architecture Overview
+
+TODO: add architecture overview.
+
+== Main concepts
+
+=== User
+
+=== Privileges
+
+=== Filter

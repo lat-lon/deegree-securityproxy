@@ -1,0 +1,55 @@
+= Test scenarios
+
+== Automatic system verification
+
+The DSP comes with scripts which can verify the correct behaviour of the system.
+
+== Functional testing with soapUI
+
+TODO: add functional testing details.
+
+== Performance and Load Tests with soapUI and loadUI
+
+=== Required Software
+
+We have chosen loadUI [1] as the software solution for verifying [OWS-Firewall_160] and [OWS-Firewall_170]. LoadUI is easy to use. It is possible to simulate stress to the software environment with different scenarios of stress which could be individually created. LoadUI offers his own logs to get an overview about the current running results an well as the results about the whole test run. LoadUI is available under  http://www.loadui.org/.
+
+System requirements are given in  http://www.loadui.org/About-loadUI/system-requirements.html.
+
+[1] "loadUI is a open source API load testing solution that is free and cross-platform. With a visual, drag-and-drop interface, it allows you to create, configure and redistribute your load tests interactively and in real-time. In a single test environment, LoadUI provides complete test coverage and supports all the standard protocols and technologies. And it’s so powerful, it generates scalable, high-volume and real-world load from any number of local and remote computers. Meet LoadUI, the future of Load Testing."
+
+=== Setup
+
+Download the loadUI software corresponding for your operating system and you can start the setup.
+
+* Fist make sure that the downloaded \*.sh file is executable.
+* Execute the \*.sh file.
+* Follow the instructions which are given in a dialog.
+* Finished: Now you can start the program!
+
+=== Make a test scenario
+
+* Start the program.
+* Choose Create a new project in the given dialog.
+* A GUI is the result for the new project.
+* Choose a SoapUIRunner under Point Runners on the left side in the menu Components per drag&drop.
+* Choose a Generator under Point Generators on the left side in the menu Components per drag&drop.
+* Connect your chosen Generator with the runner at the grey round connecting points with pressed mouse button and drag&drop until they are linked with a grey cable (SoapUIRunner upper grey point with Generators below grey point).
+* Additionally you can put Output as TableLog to the grey points below the TestRunner with the same procedure. The information, what the Runner will give as output, is given when you cross the mouse a second on the grey connecting point.
+
+=== Configure your scenario
+
+* To add your soapUI Project: Open Project at soapUIRunner.
+* A dialog is mentioned. Here you easily browse on your harddisk to the chosen soapUI Test
+* Beware to have all settings of your soapUI file done by using the software soapUI for example to give the endpoint.
+* Furthermore you have to choose the TestSuite and TestCase to be executed which exclude all other TestCases / TestSuites.
+* The result is the added soapUI file shown in the middle of the TestRunner with all TestSteps that will be executed while performing the LoadUI Test.
+* To configure the requests:
+* First go to soapUIRunner: menu -> settings -> advanced. Choose your appreciate settings.
+* Second go Generator and choose the rate in count (number of request) and unit (given context for example minute)
+* To configure output you find the options in menu
+
+=== Start the scenario
+
+* First set a time, request or failure limit for the scenario: This is done by set limit. If the limit is reached the scenario is stopped.
+* For finally start the execution of your scenario press the upper grey play button.

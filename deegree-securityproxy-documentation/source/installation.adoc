@@ -1,0 +1,43 @@
+= Installation
+
+== System requirements
+
+To build DSP you need:
+
+* Oracle or OpenJDK 1.8 or higher
+* Apache Maven 3.9.0 or higher
+
+To run DSP you need:
+
+* Oracle or OpenJDK 1.8 or higher
+* A web container supporting Servlet API 2.5 or higher (for example Apache Tomcat 9.0.x or higher)
+
+== Building from source
+
+Clone the deegree-securityproxy repository:
+
+[source,bash]
+----
+git clone https://github.com/lat-lon/deegree-securityproxy.git
+----
+
+Clone the j2ep repository:
+
+[source,bash]
+----
+git clone https://github.com/lat-lon/j2ep.git
+----
+
+j2ep is reverse proxy which can be run within a webcontainer such as Apache Tomcat.
+deegree-securityproxy uses j2ep as a dependency.
+
+Build order:
+
+. Build j2ep: `mvn clean install`
+. Build deegree-securityproxy: `mvn clean install`
+
+== Deployment
+
+Before deploying, complete the configuration steps described in the xref:configuration.adoc[Configuration] section (set up the database, set the `PROXY_CONFIG` environment variable, and adjust the configuration files).
+
+Deploy the created WAR file `deegree-securityproxy-webservice-$VERSION.war` to an application server for example Apache Tomcat.

@@ -1,0 +1,45 @@
+= Best practices for protecting OGC web services
+
+The deegree security proxy sits in front of one or more OGC back-end services (WMS, WFS, WCS, WPS) and enforces authentication, authorization, and response filtering. The following best practices help operate it securely and reliably in production.
+
+== General security
+
+* *Keep software up to date.* Run the latest stable deegree security proxy release, a supported Java runtime, and a maintained servlet container (for example Apache Tomcat). Apply operating system and security patches regularly.
+* *Use HTTPS.* Terminate TLS at a reverse proxy or enable HTTPS in the servlet container so credentials and service requests are not transmitted in clear text.
+* *Run behind a reverse proxy / gateway.* Expose only the required service endpoints to clients. Do not expose administration interfaces of the servlet container to the public internet; restrict access by IP/network where possible.
+* *Run with least privilege.* Run the servlet container as a dedicated non-root user with minimal file-system permissions. Restrict outbound network access to the configured back-end services and required databases.
+* *Protect credentials and keys.* Store database passwords, API keys, and other secrets outside version control. Limit read access to configuration files that contain sensitive information.
+
+== Service and access configuration
+
+* *Deny by default.* Configure `config.xml` so only intended OGC requests are proxied. Limit allowed service types, versions, operations, and back-end endpoints; do not create broad catch-all rules.
+* *Use strong authentication/authorization.* Choose the authentication mechanism appropriate for your environment (for example WASS or OWS user/rights databases) and grant users only the layers/operations they need.
+* *Validate back-end services.* Proxy only trusted back-end services and use HTTPS for back-end connections where supported.
+* *Limit exposed capabilities.* Configure GetCapabilities response filtering so clients only see services, layers, and operations they are authorized to use.
+
+== Operations
+
+* *Separate environments.* Test configuration changes (new services, rights, filters) in a staging environment before applying them to production.
+* *Monitor and log.* Enable access and application logging, monitor error rates and response times, and review logs for failed authentication or unexpected requests.
+* *Back up configuration.* Keep the proxy configuration (`config.xml`, spring security configuration, databases/schemas, and container configuration) under version control or in regular backups.
+* *Plan for failure.* Document restart procedures, health checks, and (for high availability) run multiple proxy instances behind a load balancer.
+
+== Capacity planning
+
+deegree security proxy is a Java web application (Servlet API 2.5+) that runs in a servlet container such as Apache Tomcat. The baseline system requirements are therefore the same as for the underlying Java and container runtime (see the https://download.deegree.org/documentation/3.6.17/html/#system-requirements[deegree webservices system requirements] for a reference on supported Java versions and platforms).
+
+The actual resource demand depends mainly on the number of concurrent requests, the size of transferred requests/responses, and the enabled security checks (authentication lookups, geometry clipping, GetCapabilities filtering). The proxy itself does not store geospatial data, but it does buffer/process OGC XML responses and may perform spatial operations.
+
+For a single host acting as a proxy for up to 100 back-end services, the following starting point is recommended:
+
+* *CPU*: 4 CPU cores (or more for high concurrency / CPU-intensive response filtering such as WCS clipping).
+* *RAM*: 8 GB RAM for the host. Assign a dedicated JVM heap to the servlet container (for example 2–4 GB, tuned with `-Xms`/`-Xmx`) and leave enough memory for the operating system and file-system cache.
+* *Java runtime*: Use a supported Java 17 runtime as recommended by the deegree webservices documentation.
+* *Disk*: Provide sufficient local disk space for container logs and temporary files. Log volume can grow quickly with high request rates.
+* *Network*: Ensure low-latency, sufficient bandwidth connectivity to all protected back-end services, because every proxied request adds an additional network hop.
+
+These values are a baseline for planning. Before production rollout, validate the sizing with a load test that reflects the expected request mix (WMS/WFS/WCS/WPS), authentication method, response sizes, and peak concurrency. Monitor CPU usage, JVM heap/GC behaviour, response times, and error rates, and scale vertically (more CPU/RAM) or horizontally (multiple proxy instances behind a load balancer) if limits are reached.
+
+== Tuning for performance
+
+TODO: add performance tuning guidance.
