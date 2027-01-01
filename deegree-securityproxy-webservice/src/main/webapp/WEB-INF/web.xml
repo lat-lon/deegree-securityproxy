@@ -4,7 +4,7 @@
   version="2.4">
 
   <display-name>deegree security proxy</display-name>
-  <description>deegree Security Web Application</description>
+  <description>deegree Security Proxy Web Application</description>
 
   <context-param>
     <param-name>contextConfigLocation</param-name>

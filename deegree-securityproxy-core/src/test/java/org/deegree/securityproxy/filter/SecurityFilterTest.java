@@ -71,7 +71,7 @@ public class SecurityFilterTest {
 
     private static final String CLIENT_IP_ADDRESS = "127.0.0.1";
 
-    private static final String TARGET_URL = "devcloud.blackbridge.com";
+    private static final String TARGET_URL = "deegree.org";
 
     private static final String QUERY_STRING = "service=WMS&request=GetCapabilities";
 

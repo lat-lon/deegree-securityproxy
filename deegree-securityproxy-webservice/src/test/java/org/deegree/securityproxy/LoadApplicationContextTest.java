@@ -17,7 +17,7 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
  * Checks if the applicationContext.xml could be loaded successful.
  * 
  * Therefore a new temp directory is created as configuration directory. The required properties file is copied into
- * this and the system property 'PROXY_CONFIG' is set to this configuration directory. After the test is finshed the
+ * this and the system property 'PROXY_CONFIG' is set to this configuration directory. After the test is finished the
  * property is set to the old value.
  * 
  * @author <a href="goltz@lat-lon.de">Lyn Goltz</a>
@@ -34,7 +34,7 @@ public class LoadApplicationContextTest {
     private static String oldProperty;
 
     @BeforeClass
-    public static void copyPropertiesFileAndSetProxyConfigSystemVaraiable()
+    public static void copyPropertiesFileAndSetProxyConfigSystemVariable()
                     throws IOException {
         File configDir = copyPropertiesFileToNewConfigDir();
         oldProperty = System.getProperty( PROXY_CONFIG_PROPERTY_KEY );
@@ -72,7 +72,7 @@ public class LoadApplicationContextTest {
 
     private static File createConfigDirectory()
                     throws IOException {
-        File configDirectory = createTempFile( "blackbridge-config", "" );
+        File configDirectory = createTempFile( "test-config", "" );
         configDirectory.delete();
         configDirectory.mkdir();
         return configDirectory;
