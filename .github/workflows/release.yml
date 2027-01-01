@@ -78,8 +78,8 @@ jobs:
         run: |
           mvn -B -ntp -Dresume=false -DreleaseVersion=${{ inputs.release_version }} \
               -DdevelopmentVersion=${{ inputs.next_version }} -DreleaseProfiles=release,docker \
-              -DdeployAtEnd=true -Dgoals=deploy -Ddocker-image.namePrefix=ghcr.io/${{ github.repository_owner }} \
-              -Darguments="-DdeployAtEnd=true -Ddocker-image.namePrefix=ghcr.io/${{ github.repository_owner }}" \
+              -Dgoals=deploy -Ddocker-image.namePrefix=ghcr.io/${{ github.repository_owner }} \
+              -Darguments="-Ddocker-image.namePrefix=ghcr.io/${{ github.repository_owner }}" \
               release:clean release:prepare release:perform
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

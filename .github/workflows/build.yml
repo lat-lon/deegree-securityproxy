@@ -37,7 +37,9 @@ jobs:
           name: deegree-security-proxy
           path: deegree-securityproxy-webservice/target/deegree-securityproxy-*.war
   deploy:
-    if: success() && github.ref_name == 'main'
+    # In release.yml the release:prepare pushes a versioned commit to main; release:perform
+    # deploys that version. Deploying here too causes a 409 on GitHub Packages (immutable versions).
+    if: success() && github.ref_name == 'main' && !startsWith(github.event.head_commit.message, '[maven-release-plugin] prepare release')
     runs-on: ubuntu-latest
     permissions:
       contents: read
