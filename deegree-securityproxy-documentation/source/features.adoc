@@ -1,0 +1,221 @@
+= Features
+
+== Feature List
+
+The following list gives an overview on the high-level features implemented by the DSP:
+
+. *deegree security proxy supporting authentication mechanism*
+* The DSP supports several authentication mechanism.
+
+. *Support for Http-Basic authentication*
+* The DSP supports HTTP BASIC authentication with username and password.
+
+. *Support for pre-authentication*
+* The DSP supports pre-authentication scenarios where a user has been pre-authenticated in any other security provider and a security token has been added to the HTTP header.
+
+. *Support for WCS 1.0.0*
+* The DSP supports protection of WCS 1.0.0 as specified in http://www.opengeospatial.org/standards/wcs.
+
+. *Support for POST KVP/XML encoding WCS 1.0.0*
+* The DSP supports POST KVP/XML encoding for WCS 1.0.0.
+
+. *Support for WMS 1.3.0*
+* The DSP supports protection of WMS 1.3.0 as specified in http://www.opengeospatial.org/standards/wms.
+
+. *Configuration of available layers*
+* The DSP supports the declaration of available/ non-available layers for WMS.
+
+. *Support for spatial restrictions on WMS Layers*
+* The DSP supports spatial restrictions on WMS layers.
+
+. *Support for rewriting LegendURL value of GetCapabilities response*
+* The DSP supports rewriting of LegendURL valued for WMS GetCapabilities responses.
+
+. *Support for WFS 1.1.0*
+* The DSP supports protection of WFS 1.1.0 as specified in http://www.opengeospatial.org/standards/wfs.
+
+. *Support for CSW 2.0.2*
+* The DSP supports protection of CSW 2.0.2 as specified in http://www.opengeospatial.org/standards/cat.
+
+. *Support for WPS 1.0.0*
+* The DSP supports protection of WPS 1.0.0 as specified in http://www.opengeospatial.org/standards/wps.
+
+. *Support for WPS response manipulation on GetCapabilities operation*
+* The DSP supports to apply response filter on “GetCapabilities” requests to eliminate not granted processes in the Capabilities document.
+
+. *Support for restriction on execute operation for WPS*
+* The DSP supports to block requests on not granted processes in context of “Execute” requests.
+
+. *Support for request validation of WPS requests*
+* The DSP supports request validation for WPS.
+
+. *Support for access restriction on DescribeProcess operation for WPS*
+* The DSP supports to block request on DescribeProcess operation for not granted processes.
+
+. *Support for users, groups, roles, rights and resources stored in database*
+* The DSP supports users, groups, roles, rights and resources stored in database.
+
+. *Support for unbounded number of OWS instances*
+* The DSP supports to manage theoretically an unbounded number of OWS and unbounded number of user access roles per OWS. The number of supported background services depends on the hardware resources  provided and influences the non-functional requirement for Performance.
+
+. *Write logs into database*
+* The DSP supports writing of logs into a database.
+
+. *Content of logs for OWS requests*
+* The DSP supports to log the following contents of OWS requests:
+** all requests: request user account IP address date and time of request type of request service request duration.
+
+. *Support for restrictions on service operations*
+* The DSP supports restrictions on specific OGC services operations specified within the privileges for each user.
+
+. *Support for hiding service location*
+* The DSP supports hiding of original service location for secured services.
+
+. *Logging of request duration*
+* The DSP supports logging of duration of requests.
+
+. *Support for request validation*
+* The DSP supports validation of incoming requests and only valid requests are forwarded to the remote OWS.
+
+== Implemented requirements (detailed overview)
+
+. *[OWS-Firewall_110] - Support of and Compliance to OGC Standards*
+* The DSP supports the following services and service operations:
+** Services:
+*** Web Map Service (WMS), Version 1.3.0
+**** Service operations:
+***** GetCapabilities
+***** GetMap
+***** GetFeatureInfo
+*** Web Coverage Service (WCS), Version 1.0.0
+**** Service operations:
+***** GetCapabilities
+***** DescribeCoverage
+***** GetCoverage
+*** Web Feature Service (WFS), Version 1.1.0
+**** Service operations:
+***** GetCapabilities
+***** GetFeature
+***** DescribeFeature
+*** Catalog Service for Web (CSW), Version 2.0.2
+**** Service operations:
+***** GetCapabilities
+***** GetFeature
+***** DescribeFeature
+*** Web Processing Service (WPS), Version 1.0.0
+**** Service operations:
+***** GetCapabilities
+***** Execute
+***** DescribeProcess
+
+. *[OWS-Firewall_011] - Support configurable error message*
+* The DSP supports a configurable error message in XML format. The file is located in the file system of the host where the component is installed. The path to the file is configurable. The encoding is UTF-8 the mime type is for WCS 1.0.0 "application/vnd.ogc.se_xml" and compliant to ServiceExceptionReport as specified in appendix "A.6 Service exception schema" in  OpenGIS Web Coverage Service (WCS) Implementation Specification 1.0.0 (03-065r6).
+
+. *[OWS-Firewall_020] - Request Forwarding*
+* The DSP supports to forward (pre-)authorized requests from outside to the internal (underlying) geodata servers.
+
+. *[OWS-Firewall_030] - Response Forwarding*
+* The DSP supports to pass through all outgoing responses (as processed from the underlying geodata servers). This ensures that there is one and only one gate visible to the outside world.
+
+. *[OWS-Firewall_040] - User Management*
+* The DSP supports to read from an existing access control database schema.
+
+. *[OWS-Firewall_050] - User Management Details*
+* The DSP supports Users, groups, privileges, filters which are stored in a user management DB.
+
+. *[OWS-Firewall_054] - Domain type SpatialResponseFilter*
+* The DSP supports a SpatialResponseFilter having a geometry defined as a WKT Polygon or Multipolygon.
+
+. *[OWS-Firewall_060] - User Database*
+* The DSP supports access to PostgreSQL 9.1.6 via JDBC. The JDBC driver type IV supporting JDBC 4 can be used, such as  9.1-903 JDBC 4.
+* References:
+** http://www.postgresql.org/docs/9.1/static/
+** http://jdbc.postgresql.org/download.html
+
+. *[OWS-Firewall_070] - Configuration interface*
+* The DSP supports a REST interface for managing the service.
+
+. *[OWS-Firewall_080] - Filter Capability for WCS*
+* The DSP supports user-specific filters for request and response processing. The filter are restricted to OGC WCS 1.0.0.
+
+. *[OWS-Firewall_081] - GetCapabilities Response Filter for WCS*
+* The GetCapabilities response filter removes all coverages and operations that are not granted to the requesting user from the GetCapabilities response returned by the underlying WCS service.
+
+. *[OWS-Firewall_082] - GetCoverage Response Filter for WCS*
+* The GetCoverage response filter applies a clipping mask as defined in the database as a MultiPolygon whenever a requested extend intersects with the clipping geometry by applying the 'NODATA' value stored in the image or '0' by default on all bands. The filter returns the geometry which is the result out of a difference operation between request bbox and clipping geometry in the HTTP response header as as WKT (Well Known Text) string with the element name "request_area" (the CRS shall epsg:4326).
+* The filter does not modify the geotiff header tags as provided by the geodataserver which has produced the image.
+
+. *[OWS-Firewall_090] - Filter Details for WCS*
+* The DSP supports for WCS the following filter formats:
+** GetCoverage response filtering the following formats: GeoTiff Standard (compressed) 1bit, 8bit, 16bit, and 32bit.
+** GetCapabilities filtering: text/xml
+
+. *[OWS-Firewall_100] - Firewall Capacity*
+* The DSP supports managing theoretically unbounded number of OWS and unbounded number of user access roles per OWS. The number of supported background services depends on the hardware resources and influences the non-functional requirement for Performance.
+
+. *[OWS-Firewall_110] - Interoperability with OGC-compliant SW*
+* The DSP supports only OGC-compliant requests and background services.
+
+. *[OWS-Firewall_120] - Access denied exception*
+* The DSP raises an exception if access to a resource is denied. The exception is in XML format and compliant OGC standards. Further requirements on format and encoding are supported for the list of OWS services as in [OWS-Firewall_110].
+
+. *[OWS-Firewall_121] - Support for pre-authentication*
+* The DSP supports pre-authentication scenarios where a user has been pre-authenticated by the existing NGINX gateway server and the user can be identified by a HTTP header element 'access_token'.
+
+. *[OWS-Firewall_130] - OGC Compliance of Forwarded Requests*
+* The DSP supports validation of incoming requests against the OWS service protocol XSD and furthermore the outgoing requests to the background services must be OGC-compliant and therefore validation against OWS service protocol XSD shall be enabled by configuration. Schema validation for both shall be independently enabled/disabled by configuration.
+
+. *[OWS-Firewall_140] - Logging*
+* The DSP creates machine-readable and comprehensible log messages. The deegree security proxy has a enhanced logging mechanism based on a configurable Apache log4j 1.2 logging sub-system.
+* References:
+** http://logging.apache.org/log4j/1.2/
+
+. *[OWS-Firewall_150] - Configuration based logging mechanism*
+* The DSP stores the log messages in a database. Connection and contents are configurable. The component uses the Apache org.apache.log4j.jdbc.JDBCAppender.
+* References:
+** http://logging.apache.org/log4j/1.2/apidocs/org/apache/log4j/jdbc/JDBCAppender.html
+* Known restriction:
+** exception stack trace can't be logged
+
+. *[OWS-Firewall_151] - OWS ows_securityproxy_log table*
+* The DSP logs the following properties to the ows_securityproxy_log table:
+** column ID - generated ID
+** column SERIAL_UUID - set by application
+** column LEVEL - log level set by application
+** column MESSAGE - comma separated list of
+** authenticated request (yes/no)
+** authorized (yes/no)
+** which filter applied
+** which request (OWS operation)
+** requested area (bounding box)
+** area after clipping (bounding box)
+* constraints:
+** ID and SERIAL_UUID are UNIQUE
+** Composite Primary Key consists out of ID and SERIAL_UUID
+
+. *[OWS-Firewall_152] - Add serial_uuid to HTTP header in response*
+* The DSP creates a unique ID (GUID/UUID) with java.util.UUID at the time when the HTTP incoming request is received. And adds this UUID to the HTTP header with name serial_uuid when sending the response back to the requesting client/server.
+
+. *[OWS-Firewall_160] - Performance*
+* The DSP was desinged to add less than 30% to the overall response time. The impact on the System Performance depends on hardware resources. The following terms are used:
+** response time - The time between the submission of a request and the completion of the response.
+** service time - The time between the initiation and completion of the response to a request.
+** think time - The time the user is not engaged in actual use of the processor.
+** wait time - The time between the submission of the request and initiation of the response.
+** latency - The time that one system component spends waiting for another component in order to complete the entire task. Latency can be defined as wasted time. In networking discussions, latency is defined as the travel time of a packet from source to destination.
+** throughput - The number of requests processed per unit of time.
+** concurrency - The ability to handle multiple requests simultaneously. Threads and processes are examples of concurrency mechanisms.
+** scalability - The ability of a system to provide throughput in proportion to, and limited only by, available hardware resources. A scalable system is one that can handle increasing numbers of requests without adversely affecting response time and throughput.
+** The goal is to tune the deegree security proxy component for response time (not for throughput!). Because response time equals service time plus wait time, the service time of the deegree security component is compared to the response time of a request send to the target service directly (without the deegree security proxy as an intermediary).
+
+. *[OWS-Firewall_170] - Support for high-availability*
+* The DSP is designed to support high-availability 24/7.
+
+. *[OWS-Firewall_190] - Extensibility*
+* The DSP has a modular and extendable design. The DSP supports a very straight forward way to extend the system. The systems architecture provides hooks and extension points for expanding/enhancing the system with anticipated capabilities without having to make major changes to the whole system. Adding a OWS protocol security filter is possible by adding an implementation (JAR artifact) and changes in the system configuration.
+
+. *[OWS-Firewall_200] - Platform compatibility*
+* The DSP is compatible with:
+** OS: any 64bit OS
+** Java SE: 8 (OpenJDK)
+** Jakarta EE: 5, 6, 7 web profile (Apache Tomcat 9.0.35 or higher)

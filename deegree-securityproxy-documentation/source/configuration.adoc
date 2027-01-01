@@ -1,0 +1,200 @@
+= Configuration
+
+Before deploying there are several steps to take. First of all set up a database. Second set environment variables to configuration folder `proxy_config`. Third the configuration files must be adapted to the currently used environment.
+
+== Create configuration
+
+The DSP is divided into three parts. This means there are three artifacts required to install the DSP within in webcontainer:
+
+. j2ep
+. deegree-securityproxy
+. configuration artifact
+
+This configuration artifact `dsp-configuration-$VERSION-uat.zip` contains all project specific configurations and other customization of DSP.
+
+== Set up database
+
+Navigate to folder `/$DSP_CONFIG/sql` and execute the DDL script `create_table.sql` on the `ows_system_log` schema (for Postgresql). This table is used to store the log messages.
+Alternatively it is possible to use any database (requires adjustment on the DDL script).
+
+== Set environment variables
+
+The environment variable `proxy_config` must be set. The variable must point to the folder `dsp-distribution-$VERSION/proxy_config`.
+For example exporting the variable works by enter:
+
+[source,bash]
+----
+export PROXY_CONFIG="$PATH/dsp-distribution-$VERSION/proxy_config"
+----
+
+in a command line interface (bash).
+
+== Adjust configuration files
+
+In folder `$PATH/dsp-distribution-$VERSION/proxy_config` exists several configuration files.
+
+* `clipping_failed_exception`: Set the Exception text of the response body which is set in case of failed clipping.
+* `config.properties`: This is the main config file. Set paths to the exception files. Here you configure what http response code is given when authentication/authorization failed. The database connection is configured (driver, url, username, password). This must point to the ows_access_control database (customer database).
+* `config.xml`: This is j2ep configuration. Set the url, which the proxy redirect to.
+* `log4j.properties`: Set the logging properties and change log level. The logging includes requests of the user and responses of the system. The logging is saved in a database (DB appender). It is necessary that the logger points to the database ows_access_control. The general logging is written in a log file (file appender).
+* `ogc_wcs_100_serviceexception`: Set the Exception text of the response body which is set in case of the proxy denied to redirect the request.
+
+=== Main config file (config.properties)
+
+This is the main config file. In the following the properties are explained in detail:
+
+* The database connection is configured (driver, url, username, password). This must point to the `ows_access_control` database (customer database):
+
+[source,properties]
+----
+jdbc.driver=org.postgresql.Driver
+jdbc.url=jdbc:postgresql://localhost:5432/ows_access_control
+jdbc.username=postgres
+jdbc.password=postgres
+----
+
+* Set paths to the exception files. Here you configure what http response code is given when authentication/authorization failed:
+
+[source,properties]
+----
+common-exception-file-path=/path/to/exception/ogc_ows_200_serviceexception.xml
+common-exception-status-code=400
+
+wms_exception_file_path=/path/to/exception/ogc_wms_130_serviceexception.xml
+wms_authentication_denied_status_code=401
+wms_authorization_denied_status_code=403
+
+wms_clipping_exception_file_path=/path/to/exception/wms_clipping_failed_exception.xml
+wms_clipping_failed_status_code=500
+
+wcs_exception_file_path=/path/to/exception/ogc_wcs_100_serviceexception.xml
+wcs_authentication_denied_status_code=401
+wcs_authorization_denied_status_code=403
+
+wcs_clipping_exception_file_path=/path/to/exception/wcs_clipping_failed_exception.xml
+wcs_clipping_failed_status_code=500
+
+wps_exception_file_path=/path/to/exception/ogc_wps_100_serviceexception.xml
+wps_authentication_denied_status_code=401
+wps_authorization_denied_status_code=403
+----
+
+* The DCP URLs in the Capabilities can be configured for POST and GET to replace the one from the original Capabilities document. If the configuration parameters are missing, the DCP URLs of the service are not replaced and the original DCP URLs are returned:
+
+[source,properties]
+----
+wms_dcp_url_get=http://deegree-securityproxy/services?
+wms_dcp_url_post=http://deegree-securityproxy/services
+
+wcs_dcp_url_get=http://deegree-securityproxy/services?
+wcs_dcp_url_post=http://deegree-securityproxy/services
+
+wps_dcp_url_get=http://deegree-securityproxy/services?
+wps_dcp_url_post=http://deegree-securityproxy/services
+----
+
+* Additional parameters can be configured as comma separated list. The values of this parameters are read from the database and passed as further parameters of the forwarded request to the server. The column name in the database and forwarded request parameter must have the same name:
+
+[source,properties]
+----
+additional_request_parameters=contract_id
+----
+
+KVP parameter: `contract_id=`
+
+* The name of the header field that contains the token that is the result of a pre-authentication:
+
+[source,properties]
+----
+access_token_header_field_name=access_token
+----
+
+=== j2ep configuration (config.xml)
+
+This is the j2ep configuration. Usually the proxy redirects to the service url from the database. The service url from the database is stored as header field in requests forwarded to the j2ep. In case the header field is missing or empty (e.g. if the service url field is empty) j2ep forwards to the url configured in this configuration file.
+
+Example `config.xml`:
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <server className="net.sf.j2ep.servers.BaseServer"
+          domainName="devcloud.domain.com"
+          path="/wcs/service"
+          isRewriting="true">
+    <rule className="net.sf.j2ep.rules.DirectoryRule"
+          isAppendTrailingSlash="false"
+          directory="/wcs" />
+  </server>
+</config>
+----
+
+=== Exceptions mapping to OGC Service Exception Report
+
+Exception files referenced in the main config file:
+
+* `ogc_ows_200_serviceexception.xml`: Set the Exception text of the response body which is set in case the service type is missing or not supported.
+* `ogc_wcs_100_serviceexception.xml`: Set the Exception text of the response body to WCS 1.0.0 requests which is set in case of the proxy denied to redirect the request.
+* `ogc_wms_130_serviceexception.xml`: Set the Exception text of the response body to WMS 1.3.0 requests which is set in case of the proxy denied to redirect the request.
+* `ogc_wps_100_serviceexception.xml`: Set the Exception text of the response body to WPS 1.0.0 requests which is set in case of the proxy denied to redirect the request.
+* `wcs_clipping_failed_exception.xml`: Set the Exception text of the response body to WCS requests which is set in case of failed clipping.
+* `wms_clipping_failed_exception.xml`: Set the Exception text of the response body to WMS requests which is set in case of failed clipping.
+
+=== Logging (log4j.properties)
+
+Set the logging properties and change log level. The logging includes requests of the user and responses of the system. The logging is saved in a database (*DB appender*). It is necessary that the logger points to the database `ows_access_control`. The general logging is written in a log file (*file appender*).
+
+== How to add privileges to the database
+
+To add new privileges for a user you can use the following SQL statement:
+
+[source,sql]
+----
+INSERT INTO ows_system_admin.user_access_info (
+  user_id,
+  user_name,
+  password, -- Password (md5)
+  contract_id,
+  access_token,
+  group_id,
+  group_name,
+  subscription_start_date,
+  subscription_end_date,
+  service_name,
+  online_resource,
+  internal_service_url,
+  service_layer_name,
+  layer_service_type_name,
+  layer_service_type_version_hint,
+  ogc_layer_service_operation_type_name,
+  mapproxy_layer_service_operation_type_name
+) VALUES (
+  '1',
+  'latlon',
+  'e4d220a05c86f3d8c182e9a57a5fedab', -- password: latlon
+  'contract_id',
+  'c7d7e8e3-8ff5-46a2-b876-893926ef416d#9af604fc-3473-4e06-80e0-c3cf8c60cbc1',
+  '1',
+  'OWS-Security-Proxy Admins',
+  '2013-10-09',
+  '2015-10-09',
+  'strassennetz_wfs',
+  'http://localhost:8080/deegree-securityproxy-webservice/strassennetz_wfs',
+  'http://inspire.brandenburg.de/services/strassennetz_wfs?',
+  'app:Bundesautobahnen',
+  'WFS',
+  '1.1.0',
+  'getcapabilities',
+  'capabilities'
+);
+----
+
+This statement adds a privilege for user latlon to access the WFS published under the URL `http://inspire.brandenburg.de/services/strassennetz_wfs?` (column: `internal_service_url`).
+The protected WFS service is available under the service identifier `strassennetz_wfs` (column: `service_name`) and can be accessed via the URL
+`http://localhost:8080/deegree-securityproxy-webservice/strassennetz_wfs` (column: `online_resource`). The user can access the GetCapabilities operation (column: `ogc_layer_service_operation_type_name`)
+within the time range from 2013-10-09 (column: `subscription_start_date`) until the 2015-10-09 (column: `subscription_end_date`).
+
+== How to add a new back-end service
+
+TODO: add instructions for adding a new back-end service.

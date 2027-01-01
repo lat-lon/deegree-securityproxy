@@ -1,0 +1,211 @@
+= Usage Scenarios
+
+== Environment
+
+=== US01: Setup and installation
+
+The DSP can be setup and installed with Puppet or Docker in any OS (host or VM) which provides at least Java SE 6.
+
+The test environment is a virtual machine with:
+
+* guest OS as specified in [OWS-Firewall_200]
+
+The virtual machine is set up with Puppet containing
+
+* a database as specified in [OWS-Firewall_060]
+* a JVM as specified in [OWS-Firewall_200]
+* a Servlet Container as specified in [OWS-Firewall_200]
+
+== Monitoring
+
+=== US03: Simple Logging Facade for OWS
+
+As a geodata provider I want to log all requests towards a OWS services so that I can retrieve from the log database the information who has accessed which operation of the OWS service.
+
+Steps:
+
+* A client sends a OWS request towards the DSP which logs all access as specified in [OWS-Firewall_140] and [OWS-Firewall_150]
+* The incoming request is forwarded to the remote OWS as specified in [OWS-Firewall_020] and [OWS-Firewall_130]
+* The outgoing response is forwarded to the requesting client as specified in [OWS-Firewall_030] and [OWS-Firewall_130]
+* The requests are logged specified in [OWS-Firewall_151]
+
+== Simple Security Filter
+
+=== US04: Simple Security Filter for OWS
+
+As a geodata provider I want to protect all requests towards a OWS services so that restrict access to authenticated users.
+
+Steps:
+
+* The DSP checks if a incoming request contains a valid access token as specified in [OWS-Firewall_121]
+** The incoming request is routed over the gateway server (intermediary)
+** The DSP evaluates the header attribute access_token and checks if the token is valid against the database table user_access_info
+*** In case the token is valid
+**** Then the incoming request is forwarded to the target OWS
+**** The outgoing response is forwarded to the requesting client via the intermediary
+*** In case the token is invalid
+**** An error message as specified in [OWS-Firewall_011] and [OWS-Firewall_120] is returned
+
+=== US05: Extended Security Filter on OWS requests
+
+As a geodata provider I want to use a security filter for all incoming requests towards a OWS services so that defined privileges are evaluated at runtime.
+
+Steps:
+
+* The DSP SecurityFilter evaluates the
+** access token and username to retrieve a Privilege from the DB as defined in [OWS-Firewall_050]
+** serial_uuid is added to response and is written to log table as defined in [OWS-Firewall_152]
+* User-specific Privileges are retrieved from the User-Management DB as defined in [OWS-Firewall_040]
+
+== Protecting WCS
+
+=== US06: Response Filter for WCS GetCoverage requests
+
+As a geodata provider I want to use a clipping security filter for all GetCoverage responses received from WCS services so that the returned image can be manipulated depending on the defined graphical filter.
+
+Steps:
+
+* The DSP SecurityFilter evaluates for
+* GetCoverage requests only
+** The response filter supports image formats in GetCoverage response as defined in [OWS-Firewall_090]
+** Then the clipping filter is applied as defined in [OWS-Firewall_082]
+** The manipulated image is returned to the requesting client.
+
+== Protecting WMS
+
+=== US07: Simple Security Filter for WMS protocol
+
+As a geodata provider I want to protect all requests towards a WMS 1.3.0 services so that only authenticated users can access the back-end service.
+
+Steps:
+
+* A client sends a request towards a WMS and the DSP as the intermediary.
+* If a client sends a valid WMS request (GetCapabilities, GetMap, GetFeatureInfo) towards the DSP
+** then the DSP evaluates the authentication token and retrieves the privileges from the User-Management DB
+** and forwards the request to the target back-end service.
+** In case the authentication token is invalid or the request is invalid the DSP return an error message as defined in error message as specified in [OWS-Firewall_011] with a valid ServiceException as specified in the OGC WMS 1.3.0 spec.
+*** ServiceException shall have code="InvalidRequest"
+** For all requests an entry in the system log table ows_system_log.ows_access_log is created
+
+=== US09: Filter on layer level for GetMap requests
+
+As a geodata provider I want to protect GetMap requests towards a WMS services so that restrict access to authenticated users.
+
+Steps:
+
+* As in US07
+* Only granted layers can be accessed by authenticated users.
+
+=== US10: Support security check on access time interval
+
+As a geodata provider I want to protect all requests towards a WMS services so that restrict access to authenticated users.
+
+Steps:
+
+* As in US07
+* Access is only granted when current time is inside subscription time.
+
+=== US11: Filter on layer level for GetCapabilities response
+
+As a geodata provider I want to protect GetCapabilites responses to filter operations and layers.
+
+Steps:
+
+* As in US07
+* Optional operations of the response are filtered depending on column ogc_layer_service_operation_type_name.
+* Layers of the response are filtered depending on column service_layer_name.
+
+=== US12: Clipping Filter for WMS GetMap requests
+
+As a geodata provider I want to use a clipping security filter for all GetMap responses received from WMS 1.3.0 services so that the returned image can be manipulated depending on the defined graphical filter.
+
+Steps:
+
+* The SecurityFilter evaluates for GetMap requests only
+** User-specific Privileges are retrieved from the User-Management DB as defined in [OWS-Firewall_060] and [OWS-Firewall_040]
+** The request is forwared to the remote WMS in case the user has granted privileges to access the target service
+** The response filter shall support image formats in GetMap response: png or jpeg
+** Then the clipping filter is applied: user_layer_limited_to-column
+** The manipulated image is returned to the requesting client.
+
+== Protecting WPS
+
+=== US13: Simple Security Filter for WPS protocol
+
+As a geodata provider I want to protect all requests towards a WPS 1.0.0 services so that only authenticated users can access the back-end service.
+
+Steps:
+
+* If a client sends a valid WPS request (GetCapabilities, DescribeProcess, Execute) towards the DSP
+** then the DSP evaluates the authentication token and retrieves the privileges from the User-Management DB
+** and forwards the request to the target back-end service.
+** In case the authentication token is invalid or the request is invalid the DSP return an error message as defined in error message as specified in [OWS-Firewall_011] with a valid ServiceException as specified in the OGC WPS 1.0.0 spec.
+*** ServiceException shall have code="InvalidRequest"
+** For all requests an entry in the system log table ows_system_log.ows_access_log is created
+
+=== US14: Response filter for WPS GetCapabilities
+
+As a geodata provider I want to filter a WPS GetCapabilites of the underlying back-end service responses so that the response document contains only the processes that have been granted to the requesting user.
+
+Steps:
+
+* If a client sends a valid WPS request and
+** when a user with valid credentials (username+password or session_token) executes a GetCapabilities request against a WPS than
+*** The section <ProcessOfferings> contains only <Process> elements where the user has granted permissions for
+*** Processes are filtered depending on column ows_system_admin.user_access_info.service_layer_name.
+
+=== US15: Restrict access to WPS DescribeProcess and Execute operations
+
+As a geodata provider I want to restrict the access to the WPS operations DescribeProcess and Execute so that only those processes can be executed where the requesting user has privileges for.
+
+Steps:
+
+* If a client sends a valid WPS request and
+** When a user with valid credentials (username+password or access_token) executes a DescribeProcess or Execute (optional HTTP GET method using KVP) operation against a WPS than
+*** the request is forwarded only if the user has privileges for the requested process.
+*** Permissions for a process are stored in the column ows_system_admin.user_access_info.service_layer_name.
+
+=== US16: Support for HTTP POST method using XML encoding for WPS Execute operation
+
+As a geodata provider I want to restrict the access to the WPS operation Execute so that only those processes can be executed where the requesting user has privileges for.
+
+Steps:
+
+* If a client sends a valid WPS request and
+** When a user with valid credentials (username+password or access_token) executes the WPS Execute operation with HTTP POST method using XML than
+*** the request is forwarded only if the user has privileges for the requested process.
+*** Permissions for a process are stored in the column ows_system_admin.user_access_info.service_layer_name.
+
+== Protecting WFS
+
+=== US17: Simple Security Filter for WFS
+
+As a geodata provider I want to protect all requests towards a WFS 1.1.0 services so that only authenticated users can access the back-end service.
+
+Steps:
+
+* If a client sends a valid WFS request (GetCapabilities, GetFeature, DescribeFeature) towards the DSP
+** then the DSP evaluates the authentication token and retrieves the privileges from the User-Management DB
+** and forwards the request to the target back-end service with session ID.
+** In case the authentication token is invalid or the request is invalid the DSP return an error message as defined in error message as specified in [OWS-Firewall_011] with a valid ServiceException as specified in the OGC WFS 1.1.0 spec.
+*** ServiceException shall have code="InvalidRequest"
+** For all requests an entry in the system log table ows_system_log.ows_access_log is created
+
+== Client Integration with WAS
+
+=== US18: DSP provides WAS Interface
+
+As a geodata provider I want to use the DSP to authenticate users within client applications using a GDI NRW WAS-compliant interface (v1.1).
+
+Steps:
+
+* When a user requests access to a protected resource within a client application such as a geoportal
+* The client can access the WAS-compliant interface of the DSP and the
+* supporting the operations are:
+** GetSession
+** CloseSession
+** DescribeUser
+* to authenticate a user either by
+** username/password or
+** token
+* in case the credentials are valid the DSP returns a session ID.

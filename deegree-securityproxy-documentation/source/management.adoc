@@ -1,0 +1,37 @@
+= Administration
+
+== Starting and stopping
+
+deegree security proxy is deployed as a web application (`.war`) in a servlet container such as Apache Tomcat. Starting and stopping the proxy is therefore done through the servlet container.
+
+=== Starting
+
+. Deploy the `deegree-securityproxy-webservice-<VERSION>.war` to your servlet container (for example, copy it to the `webapps/` directory of Apache Tomcat).
+. Start the servlet container.
++
+Example for Apache Tomcat:
++
+[source,bash]
+----
+$CATALINA_HOME/bin/startup.sh
+----
++
+On Windows, use `$CATALINA_HOME\bin\startup.bat`.
+. Verify that the application is running by calling a configured service endpoint (for example with a browser or `curl`) and checking the container logs for startup errors.
+
+=== Stopping
+
+. Stop the servlet container, or undeploy the web application using the container's management interface.
++
+Example for Apache Tomcat:
++
+[source,bash]
+----
+$CATALINA_HOME/bin/shutdown.sh
+----
++
+On Windows, use `$CATALINA_HOME\bin\shutdown.bat`.
+
+== REST API
+
+TODO: add REST API documentation.

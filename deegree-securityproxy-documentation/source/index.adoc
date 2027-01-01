@@ -1,0 +1,27 @@
+= deegree security proxy
+:doctype: book
+:encoding: utf-8
+:toc: left
+:toclevels: 3
+:numbered:
+:imagesdir: images
+:source-highlighter: coderay
+:title-logo-image: images/logo_latlon.png
+
+== Table of Contents
+
+include::introduction.adoc[leveloffset=+1]
+
+include::features.adoc[leveloffset=+1]
+
+include::usage_scenarios.adoc[leveloffset=+1]
+
+include::installation.adoc[leveloffset=+1]
+
+include::configuration.adoc[leveloffset=+1]
+
+include::test_scenarios.adoc[leveloffset=+1]
+
+include::management.adoc[leveloffset=+1]
+
+include::bestpractices.adoc[leveloffset=+1]

@@ -369,6 +369,7 @@
   </distributionManagement>
 
   <modules>
+    <module>deegree-matcher</module>
     <module>deegree-securityproxy-authentication</module>
     <module>deegree-securityproxy-authentication-ows</module>
     <module>deegree-securityproxy-authentication-wass</module>
@@ -379,7 +380,7 @@
     <module>deegree-securityproxy-service-wms</module>
     <module>deegree-securityproxy-service-wfs</module>
     <module>deegree-securityproxy-service-wps</module>
-    <module>deegree-matcher</module>
+    <module>deegree-securityproxy-documentation</module>
   </modules>
 
   <profiles>
