@@ -76,7 +76,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Prepare and release
         run: |
-          mvn -B -Dresume=false -DreleaseVersion=${{ inputs.release_version }} \
+          mvn -B -ntp -Dresume=false -DreleaseVersion=${{ inputs.release_version }} \
               -DdevelopmentVersion=${{ inputs.next_version }} -DreleaseProfiles=release,docker \
               -DdeployAtEnd=true -Dgoals=deploy -Ddocker-image.namePrefix=ghcr.io/${{ github.repository_owner }} \
               -Darguments="-DdeployAtEnd=true -Ddocker-image.namePrefix=ghcr.io/${{ github.repository_owner }}" \

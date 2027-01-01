@@ -28,7 +28,7 @@ jobs:
           server-username-env-var: GITHUB_ACTOR
           server-password-env-var: GITHUB_TOKEN
       - name: Build with Maven
-        run: mvn -B verify --file pom.xml
+        run: mvn -B -ntp verify --file pom.xml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish artifacts
@@ -86,7 +86,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and Publish
-        run: mvn -B deploy -P docker,release -Ddocker-image.namePrefix=ghcr.io/${{ github.repository_owner }}
+        run: mvn -B -ntp deploy -P docker,release -Ddocker-image.namePrefix=ghcr.io/${{ github.repository_owner }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
